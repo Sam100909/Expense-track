@@ -3646,9 +3646,9 @@ function updateGreeting() {
 
     const greeting = hour >= 5 && hour < 12
         ? "Good morning"
-        : hour < 18
+        : hour >= 12 && hour < 18
             ? "Good afternoon"
-            : hour < 22
+            : hour >= 18 && hour < 22
                 ? "Good evening"
                 : "Good night";
 
