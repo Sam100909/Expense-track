@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.14.3 — 2026-12-30
+
+- Removed the dark balance card's coloured glow shadow from Bryan's screenshot: it cast a teal band into the gap above the breakdown card, the same seam removed in 1.8.3. Balance card uses the soft neutral card shadow in dark too, so the two cards stay visually independent.
+
 ## 1.14.2 — 2026-12-30
 
 - Dark theme now coordinates with the chosen theme instead of going all black (Bryan's report). Root cause: a legacy `body.dark` rule replaced `--primary`/`--secondary` with light grey, killing every accent surface in dark mode. Removed; dark surfaces are now tinted by the theme — ambient primary/secondary glows in the background, cards carry a whisper of primary with accent-tinted borders, the balance card keeps its full gradient with a coloured glow shadow, the active Light/Dark segment and bottom nav pick up the accent, and Analysis heat/trend colours follow the theme in dark too.

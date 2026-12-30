@@ -2605,7 +2605,10 @@ body.dark .settings-card, body.dark .summary-card, body.dark .chart-card, body.d
 }
 body.dark .balance-card {
     background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 88%, #000), color-mix(in srgb, var(--secondary) 82%, #000));
-    box-shadow: 0 16px 38px color-mix(in srgb, var(--primary) 38%, transparent);
+    /* No coloured glow shadow: it cast a teal band into the gap
+       above the breakdown card (same seam Bryan had removed in
+       1.8.3). The two cards stay visually independent. */
+    box-shadow: var(--shadow-small);
 }
 body.dark .primary-button, body.dark .mobile-nav-add {
     background: linear-gradient(135deg, var(--primary), var(--secondary));
