@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.12.2 — 2026-12-30
+
+- Analysis calendar month swipe reworked to match the page swipe (Bryan's request): the current month slides out under the finger while the neighbouring month slides in beside it, continuously, with no fade-out/fade-in flash. Implemented as a fixed clone of the outgoing month plus the real page re-rendered as the neighbouring month; commit threshold and velocity match the page swipe, and cancelling restores the original month and selected day.
+
 ## 1.12.1 — 2026-12-30
 
 - Transactions date-group headers now label yesterday "Yesterday · <date>", matching the existing Today label (the date picker already had both, and the Chinese 昨天 string already existed).

@@ -4804,16 +4804,52 @@ function setupAddMenu() {
     let analyzeSwipe = null, analyzeSwipeSuppressClickUntil = 0;
     const calendarCard = document.getElementById("analyzeCalendar");
     const analyzePage = document.getElementById("analyzePage");
-    const shiftAnalyzeMonth = function (delta) {
-        const [year, month] = state.analyzeMonth.split("-").map(Number);
+    // Month swipe mirrors the page swipe: the current month slides out
+    // under the finger while the neighbouring month slides in beside it,
+    // with no fade and no blank gap. The outgoing month is a fixed clone;
+    // the real page re-renders as the neighbouring month and slides in.
+    // Cancelling restores the original month and selected day.
+    const monthKeyShifted = function (key, delta) {
+        const [year, month] = key.split("-").map(Number);
         const index = year * 12 + month - 1 + delta;
-        if (index < 12 || index > 9999 * 12 + 11) return;
-        state.analyzeMonth = String(Math.floor(index / 12)).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0");
+        if (index < 12 || index > 9999 * 12 + 11) return null;
+        return String(Math.floor(index / 12)).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0");
+    };
+    const applyAnalyzeDrag = function (dx) {
+        if (!analyzeSwipe || !analyzeSwipe.clone) return;
+        analyzeSwipe.clone.style.transform = "translateX(" + dx + "px)";
+        analyzePage.style.transform = "translateX(" + (dx + analyzeSwipe.direction * analyzeSwipe.width) + "px)";
+    };
+    const beginAnalyzeDrag = function (dx) {
+        const direction = dx < 0 ? 1 : -1;
+        const neighborMonth = monthKeyShifted(state.analyzeMonth, direction);
+        if (!neighborMonth || !analyzePage) return false;
+        const rect = analyzePage.getBoundingClientRect();
+        const clone = analyzePage.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
+        clone.setAttribute("aria-hidden", "true");
+        clone.classList.add("analyze-month-clone", "no-page-enter");
+        clone.style.top = rect.top + "px";
+        clone.style.left = rect.left + "px";
+        clone.style.width = rect.width + "px";
+        clone.style.height = rect.height + "px";
+        document.body.appendChild(clone);
+        analyzeSwipe.direction = direction;
+        analyzeSwipe.width = rect.width;
+        analyzeSwipe.clone = clone;
+        analyzeSwipe.fromMonth = state.analyzeMonth;
+        analyzeSwipe.fromSelectedDate = analyzeSelectedDate;
+        analyzePage.classList.add("no-page-enter");
+        analyzePage.style.transition = "none";
+        analyzePage.style.willChange = "transform";
+        state.analyzeMonth = neighborMonth;
         renderAnalyzePage();
+        return true;
     };
     calendarCard?.addEventListener("touchstart", function (event) {
         if (event.touches.length !== 1) return;
-        analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false };
+        analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false, startTime: Date.now(), clone: null, direction: 0, width: 0 };
     }, { passive: true });
     calendarCard?.addEventListener("touchmove", function (event) {
         if (!analyzeSwipe || event.touches.length !== 1) return;
@@ -4822,45 +4858,36 @@ function setupAddMenu() {
         if (!analyzeSwipe.horizontal) {
             if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { analyzeSwipe = null; return; }
             if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+            if (!beginAnalyzeDrag(dx)) { analyzeSwipe = null; return; }
             analyzeSwipe.horizontal = true;
-            analyzePage.style.animation = "none";
-            analyzePage.style.transition = "none";
-            analyzePage.style.willChange = "transform, opacity";
         }
         if (event.cancelable) event.preventDefault();
         analyzeSwipe.dx = dx;
-        analyzePage.style.transform = "translateX(" + dx + "px)";
-        analyzePage.style.opacity = String(1 - Math.min(Math.abs(dx) / window.innerWidth, 0.35));
+        applyAnalyzeDrag(dx);
     }, { passive: false });
     const finishAnalyzeSwipe = function () {
         if (!analyzeSwipe) return;
-        const dx = analyzeSwipe.dx, wasHorizontal = analyzeSwipe.horizontal;
+        const swipe = analyzeSwipe;
         analyzeSwipe = null;
-        if (!wasHorizontal) return;
+        if (!swipe.horizontal || !swipe.clone) return;
         analyzeSwipeSuppressClickUntil = Date.now() + 500;
-        const width = window.innerWidth;
-        if (Math.abs(dx) > 50) {
-            const direction = dx < 0 ? 1 : -1;
-            analyzePage.style.transition = "transform .18s ease-out, opacity .18s ease-out";
-            analyzePage.style.transform = "translateX(" + (-direction * width * 0.3) + "px)";
-            analyzePage.style.opacity = "0";
-            setTimeout(function () {
-                shiftAnalyzeMonth(direction);
-                analyzePage.style.transition = "none";
-                analyzePage.style.transform = "translateX(" + (direction * width * 0.3) + "px)";
-                requestAnimationFrame(function () {
-                    analyzePage.style.transition = "transform .22s ease-out, opacity .22s ease-out";
-                    analyzePage.style.transform = "translateX(0)";
-                    analyzePage.style.opacity = "1";
-                    setTimeout(function () { analyzePage.style.transform = ""; analyzePage.style.opacity = ""; analyzePage.style.transition = ""; analyzePage.style.willChange = ""; }, 240);
-                });
-            }, 190);
-        } else {
-            analyzePage.style.transition = "transform .22s ease-out, opacity .22s ease-out";
-            analyzePage.style.transform = "translateX(0)";
-            analyzePage.style.opacity = "1";
-            setTimeout(function () { analyzePage.style.transform = ""; analyzePage.style.opacity = ""; analyzePage.style.transition = ""; analyzePage.style.willChange = ""; }, 240);
-        }
+        const velocity = Math.abs(swipe.dx) / Math.max(1, Date.now() - swipe.startTime);
+        const commit = Math.abs(swipe.dx) > swipe.width * 0.28 || (Math.abs(swipe.dx) > 45 && velocity > 0.45);
+        analyzeSwipe = swipe;
+        [swipe.clone, analyzePage].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
+        applyAnalyzeDrag(commit ? -swipe.direction * swipe.width : 0);
+        analyzeSwipe = null;
+        setTimeout(function () {
+            swipe.clone.remove();
+            analyzePage.style.transform = "";
+            analyzePage.style.transition = "";
+            analyzePage.style.willChange = "";
+            if (!commit) {
+                state.analyzeMonth = swipe.fromMonth;
+                analyzeSelectedDate = swipe.fromSelectedDate;
+                renderAnalyzePage();
+            }
+        }, 250);
     };
     calendarCard?.addEventListener("touchend", finishAnalyzeSwipe, { passive: true });
     calendarCard?.addEventListener("touchcancel", finishAnalyzeSwipe, { passive: true });
