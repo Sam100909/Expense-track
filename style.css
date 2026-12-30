@@ -3884,3 +3884,11 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 /* v108 Settings menu buttons stack vertically */
 #settingsPage .settings-menu-card { display: flex !important; flex-direction: column !important; align-items: stretch !important; }
 #settingsPage .settings-menu-item { width: 100%; }
+
+/* v109 Settings section rows compact: icon left, text right, control below */
+.settings-section-modal-card .setting-row { gap: 10px; padding: 10px 0; min-height: 0; }
+.settings-section-modal-card .setting-row-main { display: flex !important; flex-direction: row !important; align-items: center !important; }
+.settings-section-modal-card .setting-row-main .tx-row-icon { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; margin: 0 12px 0 0 !important; display: grid !important; place-items: center; }
+.settings-section-modal-card .setting-row-main > div span { display: block !important; }
+.settings-section-modal-card .divider { margin: 2px 0; }
+.settings-section-modal-card .settings-card { padding: 8px 16px; }

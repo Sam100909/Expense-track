@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v109 — 2026-12-30
+
+- Settings section rows are compact: icon on the left, title and subtitle on the right, full-width control below, with tighter spacing so the modal is not mostly empty space.
+
 ## v108 — 2026-12-30
 
 - Fixed Settings menu card laying Tools/Preferences/Appearance out horizontally: the three buttons now stack vertically, one per row.
