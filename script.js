@@ -959,12 +959,14 @@ function setupSwipeNavigation() {
         neighborEl = document.getElementById(target + "Page");
         if (!neighborEl) return false;
         const rect = currentEl.getBoundingClientRect();
-        pageWidth = rect.width;
-        neighborEl.style.left = rect.left + "px";
-        neighborEl.style.top = rect.top + "px";
-        neighborEl.style.width = rect.width + "px";
-        neighborEl.style.height = rect.height + "px";
+        pageWidth = window.innerWidth;
         neighborEl.classList.add("swipe-neighbor");
+        neighborEl.style.left = "-9999px"; neighborEl.style.top = "0px";
+        neighborEl.style.width = rect.width + "px"; neighborEl.style.height = "auto";
+        const naturalTop = neighborEl.getBoundingClientRect().top;
+        neighborEl.style.left = rect.left + "px";
+        neighborEl.style.top = Math.max(0, naturalTop) + "px";
+        neighborEl.style.height = (window.innerHeight - Math.max(0, naturalTop)) + "px";
         return true;
     }
     document.addEventListener("touchstart", function (event) {

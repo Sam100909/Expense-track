@@ -4086,3 +4086,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-highlight strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #analyzePage .analyze-highlight em { font-style: normal; color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .page.no-page-enter { animation: none !important; }
+
+/* 1.1.8 opaque swipe neighbor */
+.page.swipe-neighbor { background: var(--background); box-shadow: 0 0 40px rgba(0,0,0,.12); }

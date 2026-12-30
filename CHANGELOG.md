@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.8 — 2026-12-30
+
+- Page swipe: incoming page is opaque, full-height and aligned to its natural position, so pages no longer ghost through each other or jump on settle.
+
 ## 1.1.7 — 2026-12-30
 
 - Page swipe no longer flashes on settle (navigation happens under the dragged page, enter animation suppressed). Dashboard: month swipe zone is the Expense Breakdown header strip only, so swiping anywhere else on the card changes page instead of fighting the month gesture.
