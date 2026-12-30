@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.8.0 — 2026-12-30
+
+- Category list dialog (tap the doughnut) redesigned at Bryan's request; nothing else changed. Rows are now soft category-tinted cards with a larger icon tile, darker semibold name and amount, and the percentage in a tinted pill. Each row's stronger tint fills up to that category's share of the month, so the biggest category reads at a glance like the ring. The budget progress line stays under its row with a visible track. The transaction sub-list inside the same dialog uses the same row design (date in the pill). Light and dark themes both covered; narrow screens shrink the icon and text so long names still fit.
+
 ## 1.7.3 — 2026-12-30
 
 - Analyze calendar readability: date numbers are darker/bolder. The spending heat tint is capped at 55% so the highest-spending day no longer becomes a solid block hiding its number when another day is selected; the selected day is now a filled accent cell with white number/amount, and today keeps an accent outline.

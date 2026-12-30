@@ -4273,7 +4273,7 @@ function renderSpendingBreakdown() {
                 const used = Math.round(entry[1] / budget * 100);
                 budgetLine = '<span class="legend-budget' + (entry[1] > budget ? " over" : "") + '"><span class="legend-budget-bar"><span style="width:' + Math.min(used, 100) + '%;background:' + meta.color + '"></span></span><span>' + escapeHTML(formatCurrency(entry[1])) + " / " + escapeHTML(formatCurrency(budget)) + " · " + used + "% " + t("used") + "</span></span>";
             }
-            return '<button type="button" class="chart-legend-item" data-category="' + escapeHTML(entry[0]) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small>' + budgetLine + '</button>';
+            return '<button type="button" class="chart-legend-item" data-category="' + escapeHTML(entry[0]) + '" style="--category-color:' + meta.color + ';--share:' + percentage.toFixed(1) + '%"><span class="legend-icon"><i class="fa-solid ' + meta.icon + '"></i></span><span class="legend-name">' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong class="legend-amount">' + escapeHTML(formatCurrency(entry[1])) + '</strong><small class="legend-percent">' + label + '%</small>' + budgetLine + '</button>';
         }).join("");
         legend.scrollTop = 0;
     }
@@ -4375,7 +4375,7 @@ function setupCategoryListModal() {
         const meta = categoryMeta[category] || categoryMeta["Other"];
         legend.innerHTML = items.map(function (item) {
             const label = item.note || getCategoryDisplayName(category) + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
-            return '<button type="button" class="chart-legend-item" data-transaction-id="' + escapeHTML(item.id) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(formatCurrency(item.amount)) + '</strong><small>' + escapeHTML(String(item.date || "").slice(5)) + '</small></button>';
+            return '<button type="button" class="chart-legend-item" data-transaction-id="' + escapeHTML(item.id) + '" style="--category-color:' + meta.color + ';--share:0%"><span class="legend-icon"><i class="fa-solid ' + meta.icon + '"></i></span><span class="legend-name">' + escapeHTML(label) + '</span><strong class="legend-amount">' + escapeHTML(formatCurrency(item.amount)) + '</strong><small class="legend-percent">' + escapeHTML(String(item.date || "").slice(5)) + '</small></button>';
         }).join("");
         legend.scrollTop = 0;
     });
