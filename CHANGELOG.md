@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.16 — 2026-12-30
+
+- Category legend always starts at the top (largest first) after render; scroll position no longer hides the top rows.
+
 ## 1.2.15 — 2026-12-30
 
 - Doughnut centred with equal label padding (Shopping label no longer clipped). Expense Analysis modal removed. Breakdown month-swipe removed; horizontal swipe switches pages everywhere on dashboard.
