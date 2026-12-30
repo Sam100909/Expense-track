@@ -1009,6 +1009,34 @@ async function deleteTransaction(id) {
    NAVIGATION
 ========================================================= */
 
+// One horizontal gesture, one owner. The page swipe and the Analysis
+// month swipe must never run together (Bryan's video, 1.12.3/1.12.4:
+// the calendar moved first, then the whole page joined in and slid to
+// Dashboard). Zone exclusion alone cannot guarantee that: when the
+// month drag re-rendered the calendar, the touched date cell was
+// destroyed mid-gesture, and the browser could start a fresh touch
+// sequence on whatever was under the finger by then — outside the
+// calendar card, so the page swipe claimed it. Two defences now:
+// the month drag no longer destroys the touched element (see
+// setupAddMenu), and whichever swipe claims a gesture locks the
+// other out until the gesture and its settle animation are over,
+// including any touch sequence the browser synthesises in between.
+let swipeGestureOwner = null;
+let swipeGestureLockUntil = 0;
+function claimSwipeGesture(owner) {
+    if (swipeGestureOwner && swipeGestureOwner !== owner) return false;
+    if (swipeGestureOwner !== owner && Date.now() < swipeGestureLockUntil) return false;
+    swipeGestureOwner = owner;
+    return true;
+}
+function releaseSwipeGesture(owner, lockMs) {
+    // Only the owner can release (and set the settle lock); the other
+    // swipe's touchend for the same finger must not clear it.
+    if (swipeGestureOwner !== owner) return;
+    swipeGestureOwner = null;
+    swipeGestureLockUntil = lockMs ? Date.now() + lockMs : 0;
+}
+
 function setupSwipeNavigation() {
     const pageOrder = ["dashboard", "analyze", "transactions", "settings"];
     let startX = 0, startY = 0, startTime = 0, tracking = false, dragging = false, startPage = null;
@@ -1059,20 +1087,26 @@ function setupSwipeNavigation() {
         if (!pageOrder.includes(state.currentPage)) return;
         const target = event.target;
         if (target.closest("input, textarea, select, [data-no-page-swipe], .analyze-calendar-card, .mobile-floating-nav")) return;
+        // The month swipe owns this gesture (or just finished settling):
+        // a touch starting now, even outside the calendar card, is not
+        // a page swipe.
+        if (!claimSwipeGesture("page")) return;
         const touch = event.touches[0];
-        if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
+        if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) { releaseSwipeGesture("page", 0); return; }
         startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage; lastDx = 0;
         currentEl = document.getElementById(startPage + "Page");
         tracking = Boolean(currentEl);
+        if (!tracking) releaseSwipeGesture("page", 0);
     }, { passive: true });
     document.addEventListener("touchmove", function (event) {
         if (!tracking || event.touches.length !== 1) return;
+        if (swipeGestureOwner !== "page") { tracking = false; clearDragStyles(); return; }
         const touch = event.touches[0];
         const dx = touch.clientX - startX, dy = touch.clientY - startY;
         if (!dragging) {
-            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
+            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; releaseSwipeGesture("page", 0); return; }
             if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-            if (!beginDrag(dx)) { tracking = false; return; }
+            if (!beginDrag(dx)) { tracking = false; releaseSwipeGesture("page", 0); return; }
             dragging = true;
         }
         if (event.cancelable) event.preventDefault();
@@ -1080,8 +1114,12 @@ function setupSwipeNavigation() {
         applyDrag(dx);
     }, { passive: false });
     function finish() {
-        if (!tracking) return;
+        if (!tracking) { releaseSwipeGesture("page", 0); return; }
         tracking = false;
+        // No settle lock for the page swipe: it never destroys the
+        // touched element, so no synthesised touch follows it, and a
+        // quick swipe back must work immediately.
+        releaseSwipeGesture("page", 0);
         if (!dragging || !neighborEl) { clearDragStyles(); return; }
         const dx = lastDx, width = window.innerWidth;
         const velocity = Math.abs(dx) / Math.max(1, Date.now() - startTime);
@@ -4802,7 +4840,6 @@ function setupAddMenu() {
     document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("expense"); });
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
     let analyzeSwipe = null, analyzeSwipeSuppressClickUntil = 0;
-    const calendarCard = document.getElementById("analyzeCalendar");
     const calendarSection = document.querySelector(".analyze-calendar-card");
     // Month swipe: only the calendar card moves. It slides out under the
     // finger while the neighbouring month's calendar slides in beside it,
@@ -4816,16 +4853,7 @@ function setupAddMenu() {
         if (index < 12 || index > 9999 * 12 + 11) return null;
         return String(Math.floor(index / 12)).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0");
     };
-    const applyAnalyzeDrag = function (dx) {
-        if (!analyzeSwipe || !analyzeSwipe.clone) return;
-        analyzeSwipe.clone.style.transform = "translateX(" + dx + "px)";
-        calendarSection.style.transform = "translateX(" + (dx + analyzeSwipe.direction * analyzeSwipe.width) + "px)";
-    };
-    const beginAnalyzeDrag = function (dx) {
-        const direction = dx < 0 ? 1 : -1;
-        const neighborMonth = monthKeyShifted(state.analyzeMonth, direction);
-        if (!neighborMonth || !calendarSection) return false;
-        const rect = calendarSection.getBoundingClientRect();
+    const makeCalendarClone = function (rect) {
         const clone = calendarSection.cloneNode(true);
         clone.removeAttribute("id");
         clone.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
@@ -4836,70 +4864,103 @@ function setupAddMenu() {
         clone.style.width = rect.width + "px";
         clone.style.height = rect.height + "px";
         document.body.appendChild(clone);
+        return clone;
+    };
+    const applyAnalyzeDrag = function (dx) {
+        if (!analyzeSwipe || !analyzeSwipe.clone || !analyzeSwipe.incoming) return;
+        analyzeSwipe.clone.style.transform = "translateX(" + dx + "px)";
+        analyzeSwipe.incoming.style.transform = "translateX(" + (dx + analyzeSwipe.direction * analyzeSwipe.width) + "px)";
+    };
+    const beginAnalyzeDrag = function (dx) {
+        const direction = dx < 0 ? 1 : -1;
+        const neighborMonth = monthKeyShifted(state.analyzeMonth, direction);
+        if (!neighborMonth || !calendarSection) return false;
+        const rect = calendarSection.getBoundingClientRect();
+        // Both months are clones; the real card stays untouched (only
+        // hidden) until the swipe commits. Re-rendering it mid-drag —
+        // the old approach — destroyed the date cell under the finger,
+        // after which the browser could hand the rest of the gesture
+        // to whatever was under the finger, i.e. the page swipe.
+        // Summary/trend keep the old month until commit, as before.
+        const clone = makeCalendarClone(rect);
+        const incoming = makeCalendarClone(rect);
+        // The neighbouring month may have one more calendar row; let
+        // the incoming clone size to its own content instead of
+        // cropping its last row to the current card's height.
+        incoming.style.height = "auto";
+        const preview = analyzeCalendarPreview(neighborMonth);
+        const heading = incoming.querySelector(".analyze-card-heading");
+        if (heading) {
+            const title = heading.querySelector("h3");
+            const average = heading.querySelector("span");
+            if (title) title.textContent = preview.monthLabel;
+            if (average) average.textContent = preview.dailyAverage;
+        }
+        const grid = incoming.querySelector(".analyze-calendar");
+        if (grid) grid.innerHTML = preview.calendarHTML;
+        const summary = incoming.querySelector(".analyze-day-summary");
+        if (summary) { summary.disabled = preview.daySummaryDisabled; summary.innerHTML = preview.daySummaryHTML; }
         analyzeSwipe.direction = direction;
         analyzeSwipe.width = rect.width;
         analyzeSwipe.clone = clone;
-        analyzeSwipe.fromMonth = state.analyzeMonth;
-        analyzeSwipe.fromSelectedDate = analyzeSelectedDate;
-        calendarSection.style.transition = "none";
-        calendarSection.style.willChange = "transform";
-        // Keep summary/trend on the old month while only the calendar moves.
-        const keepIds = ["analyzeIncome", "analyzeExpenses", "analyzeSaved", "analyzeSavedRate", "analyzeVsLastMonth", "analyzeTrendPeak"];
-        const kept = keepIds.map(function (id) { const el = document.getElementById(id); return el ? { el: el, text: el.textContent, className: el.className } : null; });
-        const trendChart = document.getElementById("analyzeTrendChart");
-        const keptTrend = trendChart ? trendChart.innerHTML : null;
-        state.analyzeMonth = neighborMonth;
-        renderAnalyzePage();
-        kept.forEach(function (item) { if (item) { item.el.textContent = item.text; item.el.className = item.className; } });
-        if (trendChart && keptTrend !== null) trendChart.innerHTML = keptTrend;
+        analyzeSwipe.incoming = incoming;
+        analyzeSwipe.neighborMonth = neighborMonth;
+        calendarSection.style.visibility = "hidden";
         return true;
     };
-    calendarSection?.addEventListener("touchstart", function (event) {
-        // The whole calendar card is month-swipe territory: never let the
-        // page swipe see touches that start here.
-        event.stopPropagation();
-        if (event.touches.length !== 1) return;
+    const clearAnalyzeClones = function () {
         document.querySelectorAll(".analyze-month-clone").forEach(function (el) { el.remove(); });
-        analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false, startTime: Date.now(), clone: null, direction: 0, width: 0 };
+        if (calendarSection) calendarSection.style.visibility = "";
+    };
+    calendarSection?.addEventListener("touchstart", function (event) {
+        if (event.touches.length !== 1) return;
+        // Claim the gesture for the month swipe. No stopPropagation:
+        // the document handlers must still reset their own state, and
+        // the claim (not the zone) is what keeps the page swipe out,
+        // even if a fresh touch sequence starts outside the card.
+        if (!claimSwipeGesture("analyze-month")) { analyzeSwipe = null; return; }
+        clearAnalyzeClones();
+        analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false, startTime: Date.now(), clone: null, incoming: null, direction: 0, width: 0, neighborMonth: null };
     }, { passive: true });
     document.addEventListener("touchmove", function (event) {
         if (!analyzeSwipe || event.touches.length !== 1) return;
         const dx = event.touches[0].clientX - analyzeSwipe.x;
         const dy = event.touches[0].clientY - analyzeSwipe.y;
         if (!analyzeSwipe.horizontal) {
-            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { analyzeSwipe = null; return; }
+            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { analyzeSwipe = null; releaseSwipeGesture("analyze-month", 0); return; }
             if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-            if (!beginAnalyzeDrag(dx)) { analyzeSwipe = null; return; }
+            if (!beginAnalyzeDrag(dx)) { analyzeSwipe = null; releaseSwipeGesture("analyze-month", 0); return; }
             analyzeSwipe.horizontal = true;
         }
         if (event.cancelable) event.preventDefault();
         analyzeSwipe.dx = dx;
         applyAnalyzeDrag(dx);
     }, { passive: false });
-    const finishAnalyzeSwipe = function () {
+    const finishAnalyzeSwipe = function (event) {
         if (!analyzeSwipe) return;
         const swipe = analyzeSwipe;
         analyzeSwipe = null;
-        if (!swipe.horizontal || !swipe.clone) return;
+        if (!swipe.horizontal || !swipe.clone) { releaseSwipeGesture("analyze-month", 0); return; }
         analyzeSwipeSuppressClickUntil = Date.now() + 500;
         const velocity = Math.abs(swipe.dx) / Math.max(1, Date.now() - swipe.startTime);
         const commit = Math.abs(swipe.dx) > swipe.width * 0.28 || (Math.abs(swipe.dx) > 45 && velocity > 0.45);
         analyzeSwipe = swipe;
-        [swipe.clone, calendarSection].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
+        [swipe.clone, swipe.incoming].forEach(function (el) { if (el) el.style.transition = "transform .24s ease-out"; });
         applyAnalyzeDrag(commit ? -swipe.direction * swipe.width : 0);
         analyzeSwipe = null;
+        // Hold the lock through the settle animation. A touchcancel
+        // mid-drag gets a longer lock: the finger may still be down
+        // and moving, and none of that may become a page swipe.
+        releaseSwipeGesture("analyze-month", event && event.type === "touchcancel" ? 900 : 300);
         setTimeout(function () {
-            swipe.clone.remove();
-            calendarSection.style.transform = "";
-            calendarSection.style.transition = "";
-            calendarSection.style.willChange = "";
-            if (!commit) {
-                state.analyzeMonth = swipe.fromMonth;
-                analyzeSelectedDate = swipe.fromSelectedDate;
+            if (commit) {
+                // Render the new month into the real card while the
+                // clones still cover it, then reveal: no flash of the
+                // old month, and summary/trend update now.
+                state.analyzeMonth = swipe.neighborMonth;
+                renderAnalyzePage();
             }
-            // Commit: summary/trend now catch up to the new month.
-            // Cancel: everything is back to the original month.
-            renderAnalyzePage();
+            clearAnalyzeClones();
         }, 250);
     };
     document.addEventListener("touchend", finishAnalyzeSwipe, { passive: true });
@@ -4920,13 +4981,59 @@ function compactAmount(amount) {
     return String(Math.round(value));
 }
 
+// Calendar-card contents for one month, without touching the live DOM
+// or analyzeSelectedDate. renderAnalyzePage uses it for the real card;
+// the month swipe uses it to fill the incoming clone, so the real card
+// (and the date cell under the finger) is never re-rendered mid-drag.
+function analyzeCalendarPreview(monthKey) {
+    const [year, month] = monthKey.split("-").map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const firstWeekday = new Date(year, month - 1, 1).getDay();
+    const items = state.transactions.filter(function (item) { return String(item.date || "").slice(0, 7) === monthKey; });
+    const expenses = items.filter(function (item) { return item.type === "expense"; });
+    const spent = expenses.reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
+    const byDay = {};
+    expenses.forEach(function (item) {
+        const day = Number(String(item.date).slice(8, 10));
+        if (day >= 1 && day <= daysInMonth) byDay[day] = (byDay[day] || 0) + Number(item.amount || 0);
+    });
+    const maxDayAmount = Math.max(0, ...Object.values(byDay));
+    const todayKey = getDateKey(new Date());
+    const selectedDate = analyzeSelectedDate && analyzeSelectedDate.slice(0, 7) === monthKey
+        ? analyzeSelectedDate
+        : todayKey.slice(0, 7) === monthKey ? todayKey : monthKey + "-" + String(daysInMonth).padStart(2, "0");
+    const elapsedDays = todayKey.slice(0, 7) === monthKey ? Number(todayKey.slice(8, 10)) : daysInMonth;
+    let calendarHTML = "";
+    for (let i = 0; i < firstWeekday; i += 1) calendarHTML += '<span class="analyze-day empty"></span>';
+    for (let day = 1; day <= daysInMonth; day += 1) {
+        const dateKey = monthKey + "-" + String(day).padStart(2, "0");
+        const amount = byDay[day] || 0;
+        const intensity = maxDayAmount > 0 ? amount / maxDayAmount : 0;
+        const style = amount > 0 ? ' style="--heat:' + (0.12 + intensity * 0.88).toFixed(2) + '"' : "";
+        calendarHTML += '<button class="analyze-day' + (amount > 0 ? " has-spend" : "") + (dateKey === selectedDate ? " selected" : "") + (dateKey === todayKey ? " today" : "") + '" type="button" data-analyze-date="' + dateKey + '"' + style + ' aria-label="' + dateKey + '"><span class="analyze-day-num">' + day + '</span>' + (amount > 0 ? '<span class="analyze-day-amount">' + compactAmount(amount) + '</span>' : '') + '</button>';
+    }
+    const dayItems = items.filter(function (item) { return String(item.date) === selectedDate; });
+    const dayTotal = dayItems.filter(function (item) { return item.type === "expense"; }).reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
+    const dayLabel = new Date(selectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
+    return {
+        selectedDate: selectedDate,
+        monthLabel: monthLabel(monthKey),
+        dailyAverage: spent > 0 ? "Avg " + formatCurrency(spent / Math.max(1, elapsedDays)) + " / day" : "",
+        calendarHTML: calendarHTML,
+        daySummaryDisabled: !dayItems.length,
+        daySummaryHTML:
+            '<span class="analyze-day-summary-label"><strong>' + escapeHTML(dayLabel) + '</strong>' +
+            (dayItems.length ? '<small>' + dayItems.length + (dayItems.length === 1 ? " record" : " records") + '</small>' : '<small>No transactions</small>') + '</span>' +
+            (dayItems.length ? '<span class="analyze-day-summary-total">' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span><i class="fa-solid fa-chevron-right analyze-day-summary-chevron"></i>' : "")
+    };
+}
+
 function renderAnalyzePage() {
     const page = document.getElementById("analyzePage");
     if (!page) return;
     const monthKey = state.analyzeMonth;
     const [year, month] = monthKey.split("-").map(Number);
     const daysInMonth = new Date(year, month, 0).getDate();
-    const firstWeekday = new Date(year, month - 1, 1).getDay();
     const items = state.transactions.filter(function (item) { return String(item.date || "").slice(0, 7) === monthKey; });
     const expenses = items.filter(function (item) { return item.type === "expense"; });
     const income = items.filter(function (item) { return item.type === "income"; }).reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
@@ -4957,33 +5064,17 @@ function renderAnalyzePage() {
     });
     const maxDayAmount = Math.max(0, ...Object.values(byDay));
     const todayKey = getDateKey(new Date());
-    if (!analyzeSelectedDate || analyzeSelectedDate.slice(0, 7) !== monthKey) {
-        analyzeSelectedDate = todayKey.slice(0, 7) === monthKey ? todayKey : monthKey + "-" + String(daysInMonth).padStart(2, "0");
-    }
+    const preview = analyzeCalendarPreview(monthKey);
+    analyzeSelectedDate = preview.selectedDate;
     const elapsedDays = todayKey.slice(0, 7) === monthKey ? Number(todayKey.slice(8, 10)) : daysInMonth;
-    document.getElementById("analyzeDailyAverage").textContent = spent > 0 ? "Avg " + formatCurrency(spent / Math.max(1, elapsedDays)) + " / day" : "";
-    let calendarHTML = "";
-    for (let i = 0; i < firstWeekday; i += 1) calendarHTML += '<span class="analyze-day empty"></span>';
-    for (let day = 1; day <= daysInMonth; day += 1) {
-        const dateKey = monthKey + "-" + String(day).padStart(2, "0");
-        const amount = byDay[day] || 0;
-        const intensity = maxDayAmount > 0 ? amount / maxDayAmount : 0;
-        const style = amount > 0 ? ' style="--heat:' + (0.12 + intensity * 0.88).toFixed(2) + '"' : "";
-        calendarHTML += '<button class="analyze-day' + (amount > 0 ? " has-spend" : "") + (dateKey === analyzeSelectedDate ? " selected" : "") + (dateKey === todayKey ? " today" : "") + '" type="button" data-analyze-date="' + dateKey + '"' + style + ' aria-label="' + dateKey + '"><span class="analyze-day-num">' + day + '</span>' + (amount > 0 ? '<span class="analyze-day-amount">' + compactAmount(amount) + '</span>' : '') + '</button>';
-    }
-    document.getElementById("analyzeCalendar").innerHTML = calendarHTML;
-    const dayItems = items.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsNewestFirst);
-    const dayTotal = dayItems.filter(function (item) { return item.type === "expense"; }).reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
-    const dayLabel = new Date(analyzeSelectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
+    document.getElementById("analyzeDailyAverage").textContent = preview.dailyAverage;
+    document.getElementById("analyzeCalendar").innerHTML = preview.calendarHTML;
     const daySummary = document.getElementById("analyzeDaySummary");
     if (daySummary) {
         // One summary line under the calendar; the day's records themselves
         // open in a dialog so the month trend stays on the page.
-        daySummary.disabled = !dayItems.length;
-        daySummary.innerHTML =
-            '<span class="analyze-day-summary-label"><strong>' + escapeHTML(dayLabel) + '</strong>' +
-            (dayItems.length ? '<small>' + dayItems.length + (dayItems.length === 1 ? " record" : " records") + '</small>' : '<small>No transactions</small>') + '</span>' +
-            (dayItems.length ? '<span class="analyze-day-summary-total">' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span><i class="fa-solid fa-chevron-right analyze-day-summary-chevron"></i>' : "");
+        daySummary.disabled = preview.daySummaryDisabled;
+        daySummary.innerHTML = preview.daySummaryHTML;
     }
     // Daily spending trend: one bar per day, dashed average line, highest
     // day labelled in the heading. Tapping a bar selects that day, in sync

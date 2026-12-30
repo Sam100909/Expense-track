@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.12.5 — 2026-12-30
+
+- Analysis month swipe still triggered the page swipe on Bryan's phone in 1.12.4. Frame-by-frame, the calendar moved first and the whole page joined in afterwards, so zone exclusion was not the (only) problem: starting the month drag re-rendered the real calendar card, destroying the date cell under the finger mid-gesture, after which the rest of the gesture could be handed to whatever was under the finger by then — outside the card, where the page swipe claims it. Fixed two ways: the month drag now slides two clones (current month out, neighbouring month in, filled by a new analyzeCalendarPreview helper shared with renderAnalyzePage) and leaves the real card untouched until commit, so the touched element is never destroyed; and both swipes now share a gesture lock — whichever claims a touch locks the other out until the gesture and its settle animation end (longer after a touchcancel), so no touch sequence starting outside the card mid-drag can become a page swipe. The calendar touchstart no longer stops propagation, so document handlers always reset their state. Regression checks added to scripts/verify-month-navigation.cjs.
+
 ## 1.12.4 — 2026-12-30
 
 - Analysis swipe zones fixed (Bryan's video): swiping the calendar also triggered the page swipe, so the month changed and the page switched to Dashboard at the same time. The whole calendar card (heading, weekdays, grid, day summary) is now month-swipe territory only — it carries data-no-page-swipe, the page-swipe handler excludes it explicitly, and its touchstart stops propagation. Everywhere else on the page still switches pages.

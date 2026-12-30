@@ -101,4 +101,70 @@ assert.equal(state.selectedMonth, monthBefore);
 swipe('control', -90); // controls keep their own gestures; no crash, no month change
 assert.equal(state.selectedMonth, monthBefore);
 modalOpen = true; swipe('page', -90); modalOpen = false; // blocked while a modal is open
-console.log('PASS: month rollover, income/expense separation, cumulative balance, newest-first list, combined filters, static markup, swipe click suppression, no month swipe.');
+// Swipe arbitration (1.12.5): while the Analysis month swipe owns a
+// gesture, a touch starting outside the calendar card must not become
+// a page swipe — that is how the page used to join in mid-drag and
+// slide to Dashboard. After the month gesture and its settle lock
+// end, page swiping works again.
+{
+    const lockStart = source.indexOf('let swipeGestureOwner');
+    const navEnd = source.indexOf('\nfunction setupNavigation');
+    assert(lockStart >= 0 && navEnd > lockStart, 'swipe lock + navigation present');
+    let fakeNow = 100000;
+    const FakeDate = function (...args) { return new Date(...args); };
+    FakeDate.now = () => fakeNow;
+    const pageListeners = {};
+    const pageEls = {};
+    const makePageEl = () => ({
+        style: {}, classes: new Set(),
+        classList: { add(c) { this.owner.classes.add(c); }, remove(...cs) { cs.forEach(c => this.owner.classes.delete(c)); } },
+        getBoundingClientRect: () => ({ top: 0, left: 0, width: 360, height: 640 }),
+    });
+    for (const id of ['dashboardPage', 'analyzePage', 'transactionsPage', 'settingsPage']) {
+        pageEls[id] = makePageEl();
+        pageEls[id].classList.owner = pageEls[id];
+    }
+    const navigated = [];
+    const swipeContext = vm.createContext({
+        console, Date: FakeDate, Math, Number, String, Object, Array,
+        state: { currentPage: 'analyze', activeModal: null },
+        window: { innerWidth: 360 },
+        navigateToPage: page => navigated.push(page),
+        setTimeout: fn => { fn(); return 0; },
+        document: {
+            body: { classList: { contains: () => false } },
+            querySelector: () => null,
+            getElementById: id => pageEls[id] || null,
+            addEventListener: (name, fn) => { (pageListeners[name] ||= []).push(fn); },
+        },
+    });
+    vm.runInContext(source.slice(lockStart, navEnd), swipeContext);
+    swipeContext.setupSwipeNavigation();
+    const fire = (name, event) => (pageListeners[name] || []).forEach(fn => fn(event));
+    const outsideTarget = { closest: () => null };
+    const pageSwipeRight = () => {
+        fire('touchstart', { touches: [{ clientX: 100, clientY: 300 }], target: outsideTarget });
+        fire('touchmove', { touches: [{ clientX: 250, clientY: 300 }], cancelable: true, preventDefault() {} });
+        const dragging = pageEls.dashboardPage.classes.has('swipe-neighbor');
+        fire('touchend', { changedTouches: [{ clientX: 250, clientY: 300 }] });
+        return dragging;
+    };
+    assert.equal(swipeContext.claimSwipeGesture('analyze-month'), true);
+    assert.equal(pageSwipeRight(), false, 'page swipe blocked while month swipe owns the gesture');
+    assert.deepEqual(navigated, []);
+    swipeContext.releaseSwipeGesture('analyze-month', 300);
+    assert.equal(pageSwipeRight(), false, 'page swipe blocked during month settle lock');
+    fakeNow += 301;
+    assert.equal(pageSwipeRight(), true, 'page swipe works after the lock expires');
+    assert.deepEqual(navigated, ['dashboard']);
+    // The month drag must not re-render the real calendar card (that
+    // destroyed the touched date cell), and must claim the gesture
+    // instead of stopping propagation.
+    const beginDrag = source.slice(source.indexOf('const beginAnalyzeDrag'), source.indexOf('const clearAnalyzeClones'));
+    assert(beginDrag.includes('analyzeCalendarPreview(neighborMonth)'));
+    assert(!beginDrag.includes('renderAnalyzePage()'), 'no mid-drag re-render of the real card');
+    const calTouch = source.slice(source.indexOf('calendarSection?.addEventListener("touchstart"'), source.indexOf('document.addEventListener("touchmove"', source.indexOf('calendarSection?.addEventListener("touchstart"')));
+    assert(calTouch.includes('claimSwipeGesture("analyze-month")'));
+    assert(!calTouch.includes('stopPropagation()'), 'calendar touchstart lets document handlers reset');
+}
+console.log('PASS: month rollover, income/expense separation, cumulative balance, newest-first list, combined filters, static markup, swipe click suppression, no month swipe, swipe arbitration.');
