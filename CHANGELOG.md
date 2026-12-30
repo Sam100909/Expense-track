@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v96 — 2026-12-30
+
+- Transactions page is now fixed to exactly one screen like the dashboard; the page itself no longer scrolls, only the transaction list inside the card does.
+
 ## v95 — 2026-12-30
 
 - Transactions list card now extends down to the bottom navigation with no gap, and the empty state fills the card instead of sitting in its own inner box. Month filter label shortened to fit.

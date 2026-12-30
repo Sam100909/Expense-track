@@ -50,4 +50,4 @@ Every update bumps the build version. When releasing, update all of these togeth
 3. `CACHE_NAME` and the `?v=` entries in `sw.js`
 4. A new entry in `CHANGELOG.md`
 
-Current version: v95. See [CHANGELOG.md](CHANGELOG.md).
+Current version: v96. See [CHANGELOG.md](CHANGELOG.md).

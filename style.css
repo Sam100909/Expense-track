@@ -3760,3 +3760,9 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 #transactionsPage.active { min-height: calc(100dvh - 92px); }
 #allTransactions .empty-state { height: 100%; min-height: 100%; border: 0; box-shadow: none; background: transparent; margin: 0; }
 @media (min-width: 761px) { #transactionsPage.active { min-height: calc(100dvh - 120px); } }
+
+/* v96: transactions page fixed to one screen like the dashboard, only the list scrolls */
+#transactionsPage.active { height: calc(100dvh - 142px); min-height: 0; overflow: hidden; }
+#transactionsPage .transactions-title, #transactionsPage .transaction-filter-panel { flex: 0 0 auto; }
+#allTransactions { min-height: 0; }
+@media (min-width: 761px) { #transactionsPage.active { height: calc(100dvh - 120px); } }
