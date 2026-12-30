@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.11.1 — 2026-12-30
+
+- "Analyze" renamed to "Analysis" (noun, consistent with Transactions/Settings) in the page title, bottom nav, sidebar nav and aria label. Chinese translation added (分析), which the old label lacked. Internal ids and code names unchanged.
+
 ## 1.11.0 — 2026-12-30
 
 - Analyze Category ranking replaced with a Spending trend chart (Bryan's choice; the ranking duplicated the dashboard doughnut). One bar per day of the month with a dashed average line labelled with the daily average; bars above average are deeper, the selected day is solid accent, future days are faint ticks, and the heading shows the highest day and amount. Tapping a bar selects that day in sync with the calendar and day summary. Empty months show "No expenses this month." Dead ranking CSS removed.

@@ -5194,7 +5194,7 @@ const translations = {
         "Add a note...": "新增備註…", "Add a note…": "新增備註…",
         "Add an expense to see your category breakdown.": "新增支出後即可查看分類圖表。", "Add Category Budget": "新增分類預算",
         "Add Expense": "新增支出", "Add Income": "新增收入", "Add transaction": "新增交易", "All": "全部",
-        "All categories": "所有分類", "All time": "所有時間", "All types": "所有類型", "Allowance": "津貼", "Amount": "金額",
+        "All categories": "所有分類", "Analysis": "分析", "All time": "所有時間", "All types": "所有類型", "Allowance": "津貼", "Amount": "金額",
         "Amount to convert": "換算金額", "Appearance": "外觀", "APPEARANCE": "外觀", "Available balance": "可用餘額",
         "Back": "返回", "Balanced": "平衡", "Bills": "帳單", "Bonus": "獎金", "Budget": "預算", "Budget saved": "預算已儲存",
         "Budgets sync securely across your devices.": "預算會安全同步到你的裝置。", "Build version": "建置版本", "Business": "商業",
