@@ -3965,3 +3965,16 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 /* v113 Pickers open above section modals */
 #settingsPickerModal { z-index: 1500; }
 #categoryPickerModal, #datePickerModal, #filterCategoryModal, #filterMonthModal, #budgetCategoryPickerModal { z-index: 1400; }
+
+/* 1.0.3 Converter currency picker matches Preferences picker: centred dialog, bordered items, selected check */
+.currency-picker { place-items: center; padding: 20px; }
+.currency-picker-panel { width: min(440px, 100%); max-height: min(620px, 84dvh); border-radius: 24px; padding: 20px; }
+.currency-picker-list { display: flex; flex-direction: column; gap: 8px; }
+.currency-picker-option { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; justify-content: initial; gap: 12px; min-height: 54px; padding: 8px 16px; text-align: left; }
+.currency-picker-option .currency-picker-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.currency-picker-option .currency-picker-copy small { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.currency-picker-option.selected .currency-picker-copy small { color: inherit; opacity: .75; }
+@media (max-width: 760px) {
+    .currency-picker { align-items: center; padding: 20px; }
+    .currency-picker-panel { width: min(440px, 100%); max-height: 84dvh; padding: 20px; border-radius: 24px; }
+}

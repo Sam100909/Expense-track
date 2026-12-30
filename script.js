@@ -5518,9 +5518,11 @@ function renderCurrencyPickerList(query) {
     if (!list) return;
     const needle = String(query || "").trim().toLowerCase();
     const entries = converterCurrencyEntries.filter(function (entry) { return !needle || entry.code.toLowerCase().includes(needle) || entry.name.toLowerCase().includes(needle); });
+    const activeCode = activeCurrencyPickerTarget ? normalizeCurrencyCode(document.getElementById("converter" + activeCurrencyPickerTarget[0].toUpperCase() + activeCurrencyPickerTarget.slice(1))?.value) : "";
     list.innerHTML = entries.length ? entries.map(function (entry) {
         const details = getConverterCurrencyDetails(entry.code, entry.name);
-        return '<button class="currency-picker-option" type="button" role="option" data-currency-code="' + details.code + '"><span class="currency-flag" aria-hidden="true">' + details.flag + '</span><span class="currency-picker-copy"><strong>' + details.code + '</strong><small>' + escapeHTML(details.name) + '</small></span><span class="currency-symbol">' + escapeHTML(details.symbol) + '</span></button>';
+        const selected = details.code === activeCode;
+        return '<button class="settings-picker-item currency-picker-option' + (selected ? ' selected' : '') + '" type="button" role="option" aria-selected="' + selected + '" data-currency-code="' + details.code + '"><span class="currency-flag" aria-hidden="true">' + details.flag + '</span><span class="currency-picker-copy"><strong>' + details.code + ' (' + escapeHTML(details.symbol) + ')</strong><small>' + escapeHTML(details.name) + '</small></span>' + (selected ? '<i class="fa-solid fa-circle-check"></i>' : '') + '</button>';
     }).join("") : '<p class="currency-picker-empty">No currencies found.</p>';
 }
 

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.0.3 — 2026-12-30
+
+- Currency Converter currency picker now matches the Preferences currency picker: centred dialog (no longer a bottom sheet on mobile), bordered rounded items, selected currency highlighted with a check. Search, flags and symbols kept.
+
 ## 1.0.2 — 2026-12-30
 
 - App icon coin enlarged slightly for better presence at small sizes.
