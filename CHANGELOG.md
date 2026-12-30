@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.7.2 — 2026-12-30
+
+- Page swipe works from any area of every page, including on the dashboard ring and buttons (the click after a drag is still suppressed). Only text inputs, the bottom nav, the Analyze date grid (month swipe), and screen edges (system Back) are excluded.
+
 ## 1.7.1 — 2026-12-30
 
 - Analyze month swipe is limited to the date grid (1–31) only. Swiping anywhere else on Analyze, including the rest of the calendar card, switches pages as usual.

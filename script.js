@@ -967,7 +967,7 @@ function setupSwipeNavigation() {
         if (document.getElementById("sidebar")?.classList.contains("open")) return;
         if (!pageOrder.includes(state.currentPage)) return;
         const target = event.target;
-        if (target.closest("input, textarea, select, canvas, [data-no-swipe], [data-no-page-swipe], .mobile-floating-nav")) return;
+        if (target.closest("input, textarea, select, [data-no-page-swipe], .mobile-floating-nav")) return;
         const touch = event.touches[0];
         if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
         startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage; lastDx = 0;
@@ -3852,7 +3852,7 @@ function setupSwipeClickSuppression() {
         if (event.touches.length !== 1 || blocked()) return;
         const touch = event.touches[0], target = event.target;
         if (!target.closest(".page") || touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
-        if (target.closest('input, select, textarea, button, a, [contenteditable], canvas, [data-no-page-swipe], [data-swipe-ignore], [role="slider"], .colour-wheel, .mobile-bottom-nav')) return;
+        if (target.closest('input, select, textarea, a, [contenteditable], [data-no-page-swipe], [data-swipe-ignore], [role="slider"], .colour-wheel, .mobile-bottom-nav')) return;
         // Preserve components with their own horizontal scrolling.
         for (let node = target; node && !node.classList.contains("page"); node = node.parentElement) {
             if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return;
