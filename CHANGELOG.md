@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.8.4 — 2026-12-30
+
+- Doughnut external labels no longer clip (Maintenance lost its M at the card edge). Two causes: the label clamp's min/max order always picked the unclamped position so it never applied, on either side; and the fixed 70px side padding was narrower than long labels. The clamp now keeps labels inside the canvas on both sides, and side padding is sized symmetrically to the longest shown label (64–104px), so the ring shrinks just enough for labels to fit and stays centred under the centre total. Padding updates when the month's categories change.
+
 ## 1.8.3 — 2026-12-30
 
 - Removed the grey seam between the balance card and the breakdown card (Bryan circled it). It was the balance card's long coloured shadow (0 22px 48px at 28% accent) cast into the gap; the card now uses the same soft shadow as the other cards. Checked the other large shadows: splash logo, dialogs and the floating + button cast theirs over a backdrop/floating layer on purpose, so they stay.

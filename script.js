@@ -4213,8 +4213,26 @@ function getExternalLabelGeometry(centerX, centerY, outerRadius, canvasWidth, ch
     const labelY = Math.max(chartTop + 9, Math.min(chartBottom - 9, desiredY));
     const vertical = Math.min(outerRadius, Math.abs(labelY - centerY));
     const ringEdgeX = centerX + side * Math.sqrt(Math.max(0, outerRadius * outerRadius - vertical * vertical));
-    const textX = side > 0 ? Math.max(ringEdgeX + 12, Math.min(canvasWidth - textWidth - 6, ringEdgeX + 12)) : Math.min(ringEdgeX - 12, Math.max(textWidth + 6, ringEdgeX - 12));
+    // Clamp inside the canvas so a long label (e.g. Maintenance) is never
+    // clipped at either edge; the old min/max order always picked the
+    // unclamped position, so the clamp never applied.
+    const textX = side > 0 ? Math.min(canvasWidth - textWidth - 4, ringEdgeX + 12) : Math.max(textWidth + 4, ringEdgeX - 12);
     return { labelY, textX, left: side > 0 ? textX : textX - textWidth, right: side > 0 ? textX + textWidth : textX };
+}
+
+function getExternalLabelPadding(labels) {
+    // Symmetric side padding sized to the longest shown label, so the ring
+    // shrinks just enough for labels to fit instead of clipping, and stays
+    // centred under the centre total.
+    let longest = 0;
+    try {
+        const measure = document.createElement("canvas").getContext("2d");
+        measure.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        labels.forEach(function (label) { if (label) longest = Math.max(longest, measure.measureText(t(label)).width); });
+    } catch (error) {
+        labels.forEach(function (label) { if (label) longest = Math.max(longest, t(label).length * 7); });
+    }
+    return Math.round(Math.max(64, Math.min(104, longest + 18)));
 }
 
 const chartExternalLabels = {
@@ -4279,15 +4297,18 @@ function renderSpendingBreakdown() {
     }
     const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]).replace("Car Maintenance", "Maintenance") : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
+    const labelPadding = getExternalLabelPadding(labels);
     if (state.spendingChart) {
         state.spendingChart.data.labels = labels;
         state.spendingChart.data.datasets[0].data = values;
         state.spendingChart.data.datasets[0].backgroundColor = colors;
+        state.spendingChart.options.layout.padding.left = labelPadding;
+        state.spendingChart.options.layout.padding.right = labelPadding;
         if (state.spendingChart.options.plugins.chartExternalLabels) state.spendingChart.options.plugins.chartExternalLabels.labels = labels;
         state.spendingChart.update("none");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: labelPadding, right: labelPadding, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
 }
 
 function renderRecentDashboard() {
