@@ -55,6 +55,7 @@ function setupNativeShell() {
     const appPlugin = getNativePlugin("App");
     if (appPlugin) {
         appPlugin.addListener("backButton", function () {
+            if (closeTopOverlayForBack()) return;
             if (state.activeModal === "expense-category") { closeExpenseCategory(); return; }
             if (state.activeModal === "expense-analysis") { closeExpenseAnalysis(); return; }
             if (state.activeModal === "dashboard-month") { history.back(); return; }
@@ -111,6 +112,7 @@ const state = {
     activeModal: null,
     editingTransactionId: null,
     selectedSubcategory: "",
+    overlayReturnState: null,
     selectedMonth: getMonthKey(new Date()),
     transactionMonth: getMonthKey(new Date()),
     analysisType: "expense",
@@ -933,7 +935,41 @@ async function deleteTransaction(id) {
    NAVIGATION
 ========================================================= */
 
+function setupSwipeNavigation() {
+    const pageOrder = ["dashboard", "transactions", "budget", "settings"];
+    let startX = 0, startY = 0, startTime = 0, tracking = false;
+    document.addEventListener("touchstart", function (event) {
+        tracking = false;
+        if (event.touches.length !== 1) return;
+        if (state.activeModal || document.body.classList.contains("modal-open")) return;
+        if (document.querySelector('[role="dialog"]:not(.hidden)')) return;
+        if (document.getElementById("sidebar")?.classList.contains("open")) return;
+        const target = event.target;
+        if (target.closest("input, textarea, select, canvas, [data-no-swipe]")) return;
+        const touch = event.touches[0];
+        // Ignore the screen edges: that is the system Back gesture zone.
+        if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
+        startX = touch.clientX; startY = touch.clientY; startTime = Date.now();
+        tracking = true;
+    }, { passive: true });
+    document.addEventListener("touchend", function (event) {
+        if (!tracking) return;
+        tracking = false;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+        if (Date.now() - startTime > 600) return;
+        if (Math.abs(dx) < 72 || Math.abs(dy) > 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        const current = state.currentPage === "converter" ? "settings" : state.currentPage;
+        const index = pageOrder.indexOf(current);
+        if (index < 0) return;
+        const next = dx < 0 ? pageOrder[index + 1] : pageOrder[index - 1];
+        if (next) navigateToPage(next);
+    }, { passive: true });
+}
+
 function setupNavigation() {
+    setupSwipeNavigation();
 
     document
         .querySelectorAll(".nav-item, .mobile-nav-item")
@@ -1013,6 +1049,7 @@ function setupNavigation() {
                     history.replaceState(createHistoryState(state.currentPage), "", window.location.href);
                 }
 
+                rememberOverlayReturnState();
                 const sidebar =
                     document.getElementById(
                         "sidebar"
@@ -1102,7 +1139,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1154,6 +1191,43 @@ function createHistoryState(page, modal = null, transactionId = null) {
 }
 
 
+function rememberOverlayReturnState() {
+    state.overlayReturnState = history.state && history.state.expenseTracker
+        ? { ...history.state }
+        : createHistoryState(state.currentPage, state.activeModal === "transaction" ? "transaction" : null, state.editingTransactionId);
+}
+
+function isOverlayVisible(id) {
+    const element = document.getElementById(id);
+    return Boolean(element && !element.classList.contains("hidden"));
+}
+
+// Overlays without their own history entry (category picker, currency
+// picker, guest import, sidebar): Back must close the overlay first and
+// stay on the current page/form, not switch the page behind it.
+function closeTopOverlayForBack() {
+    if (isOverlayVisible("categoryPickerModal")) {
+        document.getElementById("categoryPickerModal").classList.add("hidden");
+        document.getElementById("categoryPickerButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("currencyPicker")) {
+        closeCurrencyPicker();
+        return true;
+    }
+    if (isOverlayVisible("guestImportModal")) {
+        document.getElementById("guestImportModal").classList.add("hidden");
+        if (state.activeModal === "guest-import") state.activeModal = null;
+        document.body.classList.remove("modal-open");
+        return true;
+    }
+    if (document.getElementById("sidebar")?.classList.contains("open")) {
+        closeSidebarMenu();
+        return true;
+    }
+    return false;
+}
+
 function setupHistoryNavigation() {
 
     const current = history.state;
@@ -1167,6 +1241,15 @@ function setupHistoryNavigation() {
     }
 
     window.addEventListener("popstate", function (event) {
+
+        if (closeTopOverlayForBack()) {
+            history.pushState(
+                state.overlayReturnState || createHistoryState(state.currentPage, state.activeModal === "transaction" ? "transaction" : null, state.editingTransactionId),
+                "",
+                window.location.href
+            );
+            return;
+        }
 
         const entry = event.state;
 
@@ -1463,7 +1546,7 @@ function setupTransactionModal() {
     }
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && state.activeModal === "transaction") closeTransactionModal();
+        if (event.key === "Escape" && state.activeModal === "transaction" && !isOverlayVisible("categoryPickerModal")) closeTransactionModal();
     });
 
 
@@ -2002,6 +2085,7 @@ function setupCategoryPicker() {
     const closeButton = document.getElementById("closeCategoryPicker");
     if (!button || !modal) return;
     button.addEventListener("click", function () {
+        rememberOverlayReturnState();
         renderCategoryPicker();
         modal.classList.remove("hidden");
     });
@@ -4959,6 +5043,7 @@ function closeCurrencyPicker() {
 
 
 function openCurrencyPicker(target) {
+    rememberOverlayReturnState();
     activeCurrencyPickerTarget = target;
     const picker = document.getElementById("currencyPicker"), search = document.getElementById("currencyPickerSearch");
     if (!picker || !search) return;
@@ -5120,7 +5205,7 @@ document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthC
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; updateBudgetUI(); return; }
     loadBudget(); const guestItems = loadGuestTransactions();
-    if (guestItems.length) { document.getElementById("guestImportMessage").textContent = "You have " + guestItems.length + " transaction" + (guestItems.length === 1 ? "" : "s") + " saved on this device. Would you like to add them to your account?"; prepareModalSwitch(); document.getElementById("guestImportModal")?.classList.remove("hidden"); state.activeModal = "guest-import"; document.body.classList.add("modal-open"); }
+    if (guestItems.length) { document.getElementById("guestImportMessage").textContent = "You have " + guestItems.length + " transaction" + (guestItems.length === 1 ? "" : "s") + " saved on this device. Would you like to add them to your account?"; prepareModalSwitch(); rememberOverlayReturnState(); document.getElementById("guestImportModal")?.classList.remove("hidden"); state.activeModal = "guest-import"; document.body.classList.add("modal-open"); }
 });
 
 /* Active budget implementation: category budgets only. Existing document.amount is untouched. */

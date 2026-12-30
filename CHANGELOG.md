@@ -2,6 +2,11 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v83 — 2026-12-30
+
+- Back gesture/button now closes the top overlay first everywhere (category picker, currency picker, guest import, sidebar) and stays on the current page/form instead of switching the page behind it.
+- Added left/right swipe to switch between Dashboard, Transactions, Budget, and Settings. Swipes starting at the screen edge are ignored so the system Back gesture still works, and swiping is disabled while a dialog is open.
+
 ## v82 — 2026-12-30
 
 - Fixed the category picker sheet being covered by the mobile bottom navigation (raised its stacking order above the nav).
