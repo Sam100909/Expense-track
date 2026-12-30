@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.0.1 — 2026-12-30
+
+- New app icon everywhere: gold coin on deep charcoal. Replaced PWA/maskable icons, favicon, Apple touch icon, entrance splash, login screen logo (was a wallet glyph), sidebar brand icon; splash/manifest/theme colours matched to the new icon background.
+
 ## 1.0.0 — 2026-12-30
 
 - Version numbering switched to semantic versioning (MAJOR.MINOR.PATCH), restarting at 1.0.0 as the first stable release. Previously v113. From now on: bug fixes bump PATCH (1.0.1), new features bump MINOR (1.1.0), major changes bump MAJOR (2.0.0).

@@ -210,6 +210,8 @@ body.dashboard-pending .dashboard-spending-card {
     animation: cardAppear 0.6s ease both;
 }
 
+.login-logo { overflow: hidden; padding: 0; }
+.login-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .login-logo {
     width: 70px;
     height: 70px;
@@ -3628,11 +3630,11 @@ body.dark .converter-card,body.dark .currency-selector-card { background:var(--s
 .splash-screen {
     position: fixed; inset: 0; z-index: 3000;
     display: grid; place-items: center;
-    background: radial-gradient(120% 90% at 50% 30%, #4e4f56 0%, #46474d 55%, #3a3b41 100%);
+    background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #24222e 55%, #1a1922 100%);
     overflow: hidden;
     transition: opacity .45s ease, visibility .45s;
 }
-body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3b41 0%, #26272c 55%, #1b1c20 100%); }
+body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #24222e 55%, #1a1922 100%); }
 .splash-screen.splash-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
 .splash-glow-a { width: 320px; height: 320px; background: #ffffff; top: -120px; right: -80px; animation: splashGlow 2.4s ease-in-out infinite alternate; }
