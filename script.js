@@ -5351,7 +5351,7 @@ function renderSpendingBreakdown() {
     const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend");
     if (legend) legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<span class="chart-legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></span>'; }).join("");
-    const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]) : ""; });
+    const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]).replace("Car Maintenance", "Maintenance") : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
     if (state.spendingChart) {
         state.spendingChart.data.labels = labels;
@@ -5362,7 +5362,7 @@ function renderSpendingBreakdown() {
         recordDashboardRender("chartUpdate");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 64, right: 64, top: 14, bottom: 14 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 82, right: 66, top: 14, bottom: 14 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
     recordDashboardRender("chartCreate");
 }
 

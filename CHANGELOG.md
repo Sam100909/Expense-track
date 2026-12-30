@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.10 — 2026-12-30
+
+- Breakdown card rebalanced: ring smaller, legend rows visible inside card above nav, long label shortened so it does not clip.
+
 ## 1.2.9 — 2026-12-30
 
 - Restored thin-ring doughnut with outside labels; only the breakdown card frame height changed (ends above the + button).
