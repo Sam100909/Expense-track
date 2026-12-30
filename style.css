@@ -4091,3 +4091,7 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .page.swipe-neighbor { background: var(--background); box-shadow: 0 0 40px rgba(0,0,0,.12); }
 .page.swipe-neighbor { background: #f5f5f7; }
 body.dark .page.swipe-neighbor { background: #19191d; }
+
+/* 1.1.12 incoming page above current during swipe */
+.page.swipe-neighbor { z-index: 10; opacity: 1 !important; }
+.page.swipe-dragging { z-index: 5; opacity: 1 !important; }

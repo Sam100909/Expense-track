@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.12 — 2026-12-30
+
+- Page swipe ghosting root cause: current page was layered above the incoming page with a transparent background. Incoming page now sits above during the drag.
+
 ## 1.1.11 — 2026-12-30
 
 - Page swipe: incoming page now covers the full viewport with an opaque background (content padded to its natural position), so the two pages no longer ghost through each other mid-drag.
