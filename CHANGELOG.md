@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.8 — 2026-12-30
+
+- Doughnut reverted to previous style (no outside labels, they clipped); dashboard height shortened further so legend ends above bottom nav.
+
 ## 1.2.7 — 2026-12-30
 
 - Dashboard page height fixed so the breakdown card ends above the bottom navigation; legend scrolls inside, last rows no longer hidden under the + button.
