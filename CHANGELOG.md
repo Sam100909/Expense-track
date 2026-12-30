@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.10.0 — 2026-12-30
+
+- Analyze page rearranged (scheme 1, Bryan's choice): the "Analyze" title is back at the top. The selected day no longer lists records inline between the calendar and the category ranking; under the calendar there is one summary line (date · record count · day total ›) that opens a centred dialog with that day's records, where tapping a record opens it for editing. Days with no records show "No transactions" and the line is disabled. The ranking card now fills the remaining screen height instead of being cut off by the bottom nav. Dialog closes via X, backdrop, Escape and the Back gesture, and is cleared on navigation like other overlays. Dead day-detail CSS removed.
+
 ## 1.9.0 — 2026-12-30
 
 - Cha-ching money sound after adding an Expense or Income, at Bryan's request. Synthesised live with Web Audio (register click, low thunk, bell and coin sparkle) — no audio file, works offline and in guest mode. Plays only on a successful new transaction (including offline-queued saves); editing, deleting, budget saves and failed saves stay silent. The audio context is primed inside the save tap so playback after the async save is not blocked.

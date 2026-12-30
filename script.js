@@ -1275,7 +1275,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1356,6 +1356,11 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("categoryListModal")) {
         document.getElementById("categoryListModal").classList.add("hidden");
         document.getElementById("doughnutButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("analyzeDayModal")) {
+        document.getElementById("analyzeDayModal").classList.add("hidden");
+        document.getElementById("analyzeDaySummary")?.focus();
         return true;
     }
     if (isOverlayVisible("filterCategoryModal")) {
@@ -4890,13 +4895,16 @@ function renderAnalyzePage() {
     const dayItems = items.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsNewestFirst);
     const dayTotal = dayItems.filter(function (item) { return item.type === "expense"; }).reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
     const dayLabel = new Date(analyzeSelectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
-    document.getElementById("analyzeDayDetail").innerHTML =
-        '<div class="analyze-day-detail-heading"><strong>' + escapeHTML(dayLabel) + '</strong><span>' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span></div>' +
-        (dayItems.length ? dayItems.slice(0, 2).map(function (item) {
-            const meta = categoryMeta[item.category] || categoryMeta["Other"];
-            const sign = item.type === "income" ? "+" : "-";
-            return '<div class="analyze-day-row"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span class="analyze-day-row-copy"><strong>' + escapeHTML(item.title || getCategoryDisplayName(item.category)) + '</strong><small>' + escapeHTML(getCategoryDisplayName(item.category)) + '</small></span><strong class="' + (item.type === "income" ? "analyze-income-value" : "") + '">' + sign + formatCurrency(item.amount) + '</strong></div>';
-        }).join("") + (dayItems.length > 2 ? '<p class="analyze-empty">+' + (dayItems.length - 2) + ' more</p>' : "") : '<p class="analyze-empty">No transactions this day.</p>');
+    const daySummary = document.getElementById("analyzeDaySummary");
+    if (daySummary) {
+        // One summary line under the calendar; the day's records themselves
+        // open in a dialog so the month ranking stays on the page.
+        daySummary.disabled = !dayItems.length;
+        daySummary.innerHTML =
+            '<span class="analyze-day-summary-label"><strong>' + escapeHTML(dayLabel) + '</strong>' +
+            (dayItems.length ? '<small>' + dayItems.length + (dayItems.length === 1 ? " record" : " records") + '</small>' : '<small>No transactions</small>') + '</span>' +
+            (dayItems.length ? '<span class="analyze-day-summary-total">' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span><i class="fa-solid fa-chevron-right analyze-day-summary-chevron"></i>' : "");
+    }
     const byCategory = {};
     expenses.forEach(function (item) { byCategory[item.category] = (byCategory[item.category] || 0) + Number(item.amount || 0); });
     const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
@@ -4905,6 +4913,44 @@ function renderAnalyzePage() {
         const percent = spent > 0 ? Math.round(entry[1] / spent * 100) : 0;
         return '<div class="analyze-category-row"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><div class="analyze-category-main"><div class="analyze-category-top"><strong>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</strong><span>' + formatCurrency(entry[1]) + ' · ' + percent + '%</span></div><div class="analyze-category-bar"><span style="width:' + percent + '%;background:' + meta.color + '"></span></div></div></div>';
     }).join("") : '<p class="analyze-empty">No expenses this month.</p>';
+}
+
+function setupAnalyzeDayModal() {
+    const modal = document.getElementById("analyzeDayModal");
+    const summary = document.getElementById("analyzeDaySummary");
+    if (!modal || !summary) return;
+    const close = function () { modal.classList.add("hidden"); summary.focus(); };
+    summary.addEventListener("click", function () {
+        const dayItems = state.transactions.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsNewestFirst);
+        if (!dayItems.length) return;
+        const dayLabel = new Date(analyzeSelectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
+        document.getElementById("analyzeDayModalTitle").textContent = dayLabel;
+        const list = document.getElementById("analyzeDayList");
+        list.innerHTML = "";
+        dayItems.forEach(function (item) {
+            const meta = categoryMeta[item.category] || categoryMeta["Other"];
+            const label = getCategoryDisplayName(item.category || "Other") + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
+            const row = document.createElement("button");
+            row.type = "button";
+            row.className = "recent-item";
+            row.innerHTML = '<span class="recent-item-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span>'
+                + '<span class="recent-item-copy"><strong>' + escapeHTML(item.note || item.title || label) + '</strong><small>' + escapeHTML(label) + '</small></span>'
+                + '<span class="recent-item-amount ' + (item.type === "income" ? "income" : "expense") + '">' + (item.type === "income" ? "+" : "−") + escapeHTML(formatCurrency(item.amount)) + '</span>';
+            row.addEventListener("click", function () {
+                modal.classList.add("hidden");
+                openTransactionModal(item.type, item);
+            });
+            list.appendChild(row);
+        });
+        list.scrollTop = 0;
+        rememberOverlayReturnState();
+        modal.classList.remove("hidden");
+    });
+    document.getElementById("closeAnalyzeDay")?.addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) close();
+    });
 }
 
 function setupCurrencyConverter() {
@@ -4928,7 +4974,7 @@ function setupCurrencyConverter() {
     convertCurrency();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();

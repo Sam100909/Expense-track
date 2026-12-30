@@ -2630,11 +2630,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .analyze-day.selected.today .analyze-day-num { color: #fff; }
 .analyze-day-num { font-size: 13px; font-weight: 700; line-height: 1; }
 .analyze-day-amount { font-size: 10px; font-weight: 700; line-height: 1; opacity: .85; }
-.analyze-day-detail { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
-.analyze-day-detail-heading { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.analyze-day-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
-.analyze-day-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.analyze-day-row-copy small { color: var(--text-secondary); font-size: 12px; }
 .analyze-empty { color: var(--text-secondary); font-size: 13px; text-align: center; padding: 10px 0; }
 .analyze-category-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
 .analyze-category-main { flex: 1; min-width: 0; }
@@ -2658,14 +2653,12 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-vs:empty { display: none; }
 #analyzePage .analyze-day { aspect-ratio: auto; }
 
-#analyzePage .analyze-day-row { padding: 4px 0; }
 
 #analyzePage .analyze-empty { padding: 4px 0; }
 
 /* Analyze compact, swipe calendar */
 #analyzePage { height: calc(100dvh - 118px); }
 
-#analyzePage .analyze-day-detail-heading { margin-bottom: 4px; }
 
 /* Analyze layout redo */
 #analyzePage { gap: 8px; }
@@ -2678,8 +2671,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-calendar, #analyzePage .analyze-weekdays { gap: 4px; }
 #analyzePage .analyze-day { height: clamp(30px, 4.2dvh, 38px); border-radius: 9px; }
 #analyzePage .analyze-day-num { font-size: 12px; }
-#analyzePage .analyze-day-detail { margin-top: 8px; padding-top: 8px; }
-#analyzePage .analyze-day-detail-heading { font-size: 14px; }
 #analyzePage .analyze-category-row { padding: 4px 0; }
 
 /* Page swipe: finger-following, incoming page opaque and above current */
@@ -2787,3 +2778,25 @@ body.dark #categoryListModal .chart-legend-item {
     #categoryListModal .legend-name, #categoryListModal .legend-amount { font-size: 13.5px; }
     #categoryListModal .legend-percent { min-width: 42px; padding: 3px 6px; font-size: 10.5px; }
 }
+
+/* Analyze: title back, selected day is one summary line opening a dialog,
+   category ranking fills the rest of the screen instead of being cut off. */
+#analyzePage .analyze-ranking-card { flex: 1; min-height: 0; overflow: hidden; }
+.analyze-day-summary {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin-top: 10px; padding: 11px 12px;
+    border: 1px solid var(--border); border-radius: 16px;
+    background: var(--surface-soft); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+}
+.analyze-day-summary:active:not(:disabled) { transform: scale(.99); }
+.analyze-day-summary:disabled { cursor: default; opacity: .75; }
+.analyze-day-summary-label { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.analyze-day-summary-label strong { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.analyze-day-summary-label small { color: var(--text-tertiary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.analyze-day-summary-total { font-size: 14.5px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.analyze-day-summary-chevron { color: var(--text-tertiary); font-size: 11px; }
+.analyze-day-list { max-height: min(56dvh, 480px); overflow-y: auto; scrollbar-width: none; }
+.analyze-day-list::-webkit-scrollbar { display: none; }
