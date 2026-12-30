@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v113 — 2026-12-30
+
+- Fixed Currency/Language picker opening behind the Preferences modal: pickers now layer above section modals.
+
 ## v112 — 2026-12-30
 
 - Fixed icon glyphs rendering grey inside coloured tiles (Preferences Currency/Language/Theme and similar rows): icons now keep their bright category colour. Theme Light/Dark selected state is clearer.

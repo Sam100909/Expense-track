@@ -3959,3 +3959,7 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
     background: color-mix(in srgb, var(--category-color) 18%, transparent) !important;
 }
 .segment.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 700; }
+
+/* v113 Pickers open above section modals */
+#settingsPickerModal { z-index: 1500; }
+#categoryPickerModal, #datePickerModal, #filterCategoryModal, #filterMonthModal, #budgetCategoryPickerModal { z-index: 1400; }
