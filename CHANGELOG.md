@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v90 — 2026-12-30
+
+- Entrance splash tagline is now "Track every expense" instead of mentioning ringgit.
+
 ## v89 — 2026-12-30
 
 - System launch splash now uses the app icon's charcoal background instead of white, so it blends into the entrance animation.
