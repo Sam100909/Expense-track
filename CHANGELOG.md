@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v108 — 2026-12-30
+
+- Fixed Settings menu card laying Tools/Preferences/Appearance out horizontally: the three buttons now stack vertically, one per row.
+
 ## v107 — 2026-12-30
 
 - Settings section options now stack vertically: each option's title sits above its full-width control instead of side by side.
