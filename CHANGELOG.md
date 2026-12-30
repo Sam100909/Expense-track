@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.0 — 2026-12-30
+
+- Page swipe rebuilt: both pages move into a full-screen opaque track that follows the finger, then return to place. No more ghosting/overlap from layered transparent pages.
+
 ## 1.1.13 — 2026-12-30
 
 - Page swipe: incoming page background/layer/opacity set inline so no stylesheet rule or cache can make it transparent.

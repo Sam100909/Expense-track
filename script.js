@@ -939,45 +939,47 @@ async function deleteTransaction(id) {
 function setupSwipeNavigation() {
     const pageOrder = ["dashboard", "analyze", "transactions", "settings"];
     let startX = 0, startY = 0, startTime = 0, tracking = false, dragging = false, startPage = null;
-    let currentEl = null, neighborEl = null, neighborPage = null, pageWidth = 0, lastDx = 0;
-    function cleanup() {
-        [currentEl, neighborEl].forEach(function (el) {
-            if (!el) return;
-            el.style.transform = ""; el.style.transition = "";
-            el.classList.remove("swipe-neighbor", "swipe-dragging");
-            el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
-            el.style.paddingLeft = ""; el.style.paddingRight = ""; el.style.paddingTop = ""; el.style.boxSizing = "";
-            el.style.background = ""; el.style.zIndex = ""; el.style.opacity = "";
+    let currentEl = null, neighborEl = null, neighborPage = null, lastDx = 0, direction = 0;
+    let overlay = null, track = null, placeholders = [];
+    function restore() {
+        placeholders.forEach(function (item) {
+            item.el.classList.remove("swipe-neighbor", "swipe-dragging");
+            item.el.removeAttribute("style");
+            item.marker.parentNode?.insertBefore(item.el, item.marker);
+            item.marker.remove();
         });
-        currentEl = neighborEl = neighborPage = null; dragging = false;
+        placeholders = [];
+        overlay?.remove(); overlay = track = null;
+        currentEl = neighborEl = neighborPage = null; dragging = false; direction = 0;
     }
-    function prepareNeighbor(dx) {
+    function buildOverlay(dx) {
         const index = pageOrder.indexOf(startPage);
-        const target = dx < 0 ? pageOrder[index + 1] : pageOrder[index - 1];
-        if (!target) return false;
-        if (neighborPage === target && neighborEl) return true;
-        if (neighborEl) { neighborEl.classList.remove("swipe-neighbor"); neighborEl.style.transform = ""; }
-        neighborPage = target;
-        neighborEl = document.getElementById(target + "Page");
-        if (!neighborEl) return false;
-        const rect = currentEl.getBoundingClientRect();
-        pageWidth = window.innerWidth;
-        neighborEl.classList.add("swipe-neighbor");
-        neighborEl.style.left = "-9999px"; neighborEl.style.top = "0px";
-        neighborEl.style.width = rect.width + "px"; neighborEl.style.height = "auto";
-        const naturalTop = neighborEl.getBoundingClientRect().top;
-        neighborEl.style.left = "0px";
-        neighborEl.style.top = "0px";
-        neighborEl.style.width = window.innerWidth + "px";
-        neighborEl.style.height = window.innerHeight + "px";
-        neighborEl.style.paddingLeft = rect.left + "px";
-        neighborEl.style.paddingRight = rect.left + "px";
-        neighborEl.style.paddingTop = Math.max(0, naturalTop) + "px";
-        neighborEl.style.boxSizing = "border-box";
-        neighborEl.style.background = document.body.classList.contains("dark") ? "#19191d" : "#f5f5f7";
-        neighborEl.style.zIndex = "10";
-        neighborEl.style.opacity = "1";
+        direction = dx < 0 ? 1 : -1;
+        neighborPage = pageOrder[index + direction];
+        if (!neighborPage) return false;
+        neighborEl = document.getElementById(neighborPage + "Page");
+        if (!neighborEl || !currentEl) return false;
+        const bg = document.body.classList.contains("dark") ? "#19191d" : "#f5f5f7";
+        overlay = document.createElement("div");
+        overlay.style.cssText = "position:fixed;inset:0;z-index:900;overflow:hidden;background:" + bg;
+        track = document.createElement("div");
+        track.style.cssText = "display:flex;width:200vw;height:100dvh;will-change:transform";
+        overlay.appendChild(track);
+        const ordered = direction > 0 ? [currentEl, neighborEl] : [neighborEl, currentEl];
+        ordered.forEach(function (el) {
+            const marker = document.createComment("swipe-placeholder");
+            el.parentNode.insertBefore(marker, el);
+            placeholders.push({ el: el, marker: marker });
+            el.classList.add("swipe-neighbor");
+            el.style.cssText = "display:" + (el.id === "analyzePage" || el.id === "dashboardPage" || el.id === "transactionsPage" ? "flex" : "block") + ";flex-direction:column;position:static;width:100vw;height:100dvh;flex:0 0 100vw;box-sizing:border-box;padding:18px 16px 110px;margin:0;overflow:hidden;background:" + bg + ";opacity:1;animation:none";
+            track.appendChild(el);
+        });
+        document.body.appendChild(overlay);
         return true;
+    }
+    function trackX(dx) {
+        const base = direction > 0 ? 0 : -window.innerWidth;
+        return base + dx;
     }
     document.addEventListener("touchstart", function (event) {
         tracking = false; dragging = false;
@@ -1001,42 +1003,33 @@ function setupSwipeNavigation() {
         if (!dragging) {
             if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
             if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-            if (!prepareNeighbor(dx)) { tracking = false; return; }
+            if (!buildOverlay(dx)) { tracking = false; return; }
             dragging = true;
-            currentEl.classList.add("swipe-dragging");
         }
         if (event.cancelable) event.preventDefault();
-        if (!prepareNeighbor(dx)) return;
         lastDx = dx;
-        const sign = dx < 0 ? 1 : -1;
-        currentEl.style.transform = "translateX(" + dx + "px)";
-        neighborEl.style.transform = "translateX(" + (dx + sign * pageWidth) + "px)";
+        track.style.transform = "translateX(" + trackX(dx) + "px)";
     }, { passive: false });
     function finish() {
         if (!tracking) return;
         tracking = false;
-        if (!dragging || !neighborEl) { cleanup(); return; }
-        const dx = lastDx;
+        if (!dragging || !track) { restore(); return; }
+        const dx = lastDx, width = window.innerWidth;
         const velocity = Math.abs(dx) / Math.max(1, Date.now() - startTime);
-        const commit = Math.abs(dx) > pageWidth * 0.28 || (Math.abs(dx) > 45 && velocity > 0.45);
-        const sign = dx < 0 ? 1 : -1;
+        const commit = Math.abs(dx) > width * 0.28 || (Math.abs(dx) > 45 && velocity > 0.45);
         const targetPage = neighborPage;
-        [currentEl, neighborEl].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
-        currentEl.style.transform = "translateX(" + (commit ? -sign * pageWidth : 0) + "px)";
-        neighborEl.style.transform = "translateX(" + (commit ? 0 : sign * pageWidth) + "px)";
+        track.style.transition = "transform .24s ease-out";
+        const finalX = commit ? (direction > 0 ? -width : 0) : trackX(0);
+        track.style.transform = "translateX(" + finalX + "px)";
         setTimeout(function () {
+            const targetEl = targetPage ? document.getElementById(targetPage + "Page") : null;
             if (commit && targetPage && state.currentPage === startPage) {
-                const targetEl = document.getElementById(targetPage + "Page");
-                if (targetEl) targetEl.classList.add("no-page-enter");
+                targetEl?.classList.add("no-page-enter");
+                restore();
                 navigateToPage(targetPage);
-                requestAnimationFrame(function () {
-                    requestAnimationFrame(function () {
-                        cleanup();
-                        targetEl?.classList.remove("no-page-enter");
-                    });
-                });
+                requestAnimationFrame(function () { targetEl?.classList.remove("no-page-enter"); });
             } else {
-                cleanup();
+                restore();
             }
         }, 250);
     }
