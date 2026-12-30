@@ -1313,7 +1313,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "converterModal", "addMenuModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1435,6 +1435,11 @@ function closeTopOverlayForBack() {
         closeCurrencyPicker();
         return true;
     }
+    if (isOverlayVisible("converterModal")) {
+        document.getElementById("converterModal").classList.add("hidden");
+        document.getElementById("converterOpenButton")?.focus();
+        return true;
+    }
     if (isOverlayVisible("addMenuModal")) {
         document.getElementById("addMenuModal").classList.add("hidden");
         return true;
@@ -1532,7 +1537,7 @@ function showPage(pageName, historyMode = "push") {
     }
 
 
-    const pageOrder = ["dashboard", "transactions", "analyze", "converter", "settings"];
+    const pageOrder = ["dashboard", "transactions", "analyze", "settings"];
     const previousIndex = pageOrder.indexOf(state.currentPage), nextIndex = pageOrder.indexOf(pageName);
     state.currentPage = pageName;
     document.body.classList.toggle("dashboard-active", pageName === "dashboard");
@@ -3010,7 +3015,7 @@ function setupSettingsSections() {
     const page = document.getElementById("settingsPage");
     if (!page || document.getElementById("settingsMenuCard")) return;
     const sections = Array.from(page.querySelectorAll(".settings-section")).slice(1);
-    if (sections.length < 3) return;
+    if (sections.length < 2) return;
     const holder = document.createElement("div");
     holder.className = "hidden";
     holder.id = "settingsSectionHolder";
@@ -3020,9 +3025,8 @@ function setupSettingsSections() {
     menu.className = "settings-card settings-menu-card";
     menu.id = "settingsMenuCard";
     const entries = [
-        { title: "Tools", icon: "fa-screwdriver-wrench", color: "#F97316", section: sections[0] },
-        { title: "Preferences", icon: "fa-sliders", color: "#3B82F6", section: sections[1] },
-        { title: "Appearance", icon: "fa-palette", color: "#EC4899", section: sections[2] }
+        { title: "Preferences", icon: "fa-sliders", color: "#3B82F6", section: sections[0] },
+        { title: "Appearance", icon: "fa-palette", color: "#EC4899", section: sections[1] }
     ];
     const modal = document.createElement("div");
     modal.id = "settingsSectionModal";
@@ -4594,26 +4598,20 @@ function getSelectedMonthExpenseBreakdown(type = "expense") {
    CURRENCY CONVERTER
 ========================================================= */
 
+// The same eight mainstream currencies as Preferences > Currency, in
+// the same order. No fetched currency list and no search: eight rows
+// fit on one screen.
 const converterDefaults = [
-    ["AUD", "Australian Dollar"], ["CAD", "Canadian Dollar"], ["CHF", "Swiss Franc"], ["CNY", "Chinese Yuan"],
-    ["CZK", "Czech Koruna"], ["DKK", "Danish Krone"], ["EUR", "Euro"], ["GBP", "British Pound"],
-    ["HKD", "Hong Kong Dollar"], ["HUF", "Hungarian Forint"], ["IDR", "Indonesian Rupiah"], ["INR", "Indian Rupee"],
-    ["JPY", "Japanese Yen"], ["KRW", "South Korean Won"], ["MYR", "Malaysian Ringgit"], ["NOK", "Norwegian Krone"],
-    ["NZD", "New Zealand Dollar"], ["PHP", "Philippine Peso"], ["PLN", "Polish Zloty"], ["SEK", "Swedish Krona"],
-    ["SGD", "Singapore Dollar"], ["THB", "Thai Baht"], ["TRY", "Turkish Lira"], ["USD", "US Dollar"], ["ZAR", "South African Rand"]
+    ["MYR", "Malaysian Ringgit"], ["USD", "US Dollar"], ["SGD", "Singapore Dollar"], ["CNY", "Chinese Yuan"],
+    ["EUR", "Euro"], ["GBP", "British Pound"], ["JPY", "Japanese Yen"], ["AUD", "Australian Dollar"]
 ];
 
 const converterCurrencyDetails = {
-    AUD: ["🇦🇺", "A$"], CAD: ["🇨🇦", "CA$"], CHF: ["🇨🇭", "CHF"], CNY: ["🇨🇳", "¥"],
-    CZK: ["🇨🇿", "Kč"], DKK: ["🇩🇰", "kr"], EUR: ["🇪🇺", "€"], GBP: ["🇬🇧", "£"],
-    HKD: ["🇭🇰", "HK$"], HUF: ["🇭🇺", "Ft"], IDR: ["🇮🇩", "Rp"], INR: ["🇮🇳", "₹"],
-    JPY: ["🇯🇵", "¥"], KRW: ["🇰🇷", "₩"], MYR: ["🇲🇾", "RM"], NOK: ["🇳🇴", "kr"],
-    NZD: ["🇳🇿", "NZ$"], PHP: ["🇵🇭", "₱"], PLN: ["🇵🇱", "zł"], SEK: ["🇸🇪", "kr"],
-    SGD: ["🇸🇬", "S$"], THB: ["🇹🇭", "฿"], TRY: ["🇹🇷", "₺"], USD: ["🇺🇸", "US$"], ZAR: ["🇿🇦", "R"]
+    MYR: ["🇲🇾", "RM"], USD: ["🇺🇸", "$"], SGD: ["🇸🇬", "S$"], CNY: ["🇨🇳", "¥"],
+    EUR: ["🇪🇺", "€"], GBP: ["🇬🇧", "£"], JPY: ["🇯🇵", "¥"], AUD: ["🇦🇺", "A$"]
 };
 
 const CONVERTER_RATE_CACHE_KEY = "expense_converter_rates_v1";
-const CONVERTER_CURRENCY_CACHE_KEY = "expense_converter_currencies_v1";
 let converterRequestId = 0;
 let converterDebounceTimer = null;
 let converterCurrencyEntries = converterDefaults.map(function (entry) { return { code: entry[0], name: entry[1] }; });
@@ -4682,37 +4680,24 @@ function closeCurrencyPicker() {
 function openCurrencyPicker(target) {
     rememberOverlayReturnState();
     activeCurrencyPickerTarget = target;
-    const picker = document.getElementById("currencyPicker"), search = document.getElementById("currencyPickerSearch");
-    if (!picker || !search) return;
-    search.value = "";
+    const picker = document.getElementById("currencyPicker");
+    if (!picker) return;
     renderCurrencyPickerList();
     picker.classList.remove("hidden");
-    requestAnimationFrame(function () { search.focus(); });
 }
 
 
 function selectConverterCurrency(code) {
     if (!activeCurrencyPickerTarget) return;
     const input = document.getElementById("converter" + activeCurrencyPickerTarget[0].toUpperCase() + activeCurrencyPickerTarget.slice(1));
+    const other = document.getElementById(activeCurrencyPickerTarget === "from" ? "converterTo" : "converterFrom");
     if (!input) return;
-    input.value = normalizeCurrencyCode(code);
+    const next = normalizeCurrencyCode(code);
+    if (other && normalizeCurrencyCode(other.value) === next) other.value = normalizeCurrencyCode(input.value);
+    input.value = next;
     input.dispatchEvent(new Event("change", { bubbles: true }));
     updateConverterCurrencyCards();
     closeCurrencyPicker();
-}
-
-
-function renderConverterCurrencies(items) {
-    const unique = new Map(converterDefaults);
-    (items || []).forEach(function (item) {
-        const code = normalizeCurrencyCode(item.iso_code || item.code || item.currency || item[0]);
-        const name = item.name || item[1] || "";
-        if (/^[A-Z]{3}$/.test(code)) unique.set(code, name || unique.get(code) || code);
-    });
-    converterCurrencyEntries = Array.from(unique.entries()).sort(function (a, b) { return a[0].localeCompare(b[0]); })
-        .map(function (entry) { return { code: entry[0], name: entry[1] }; });
-    updateConverterCurrencyCards();
-    renderCurrencyPickerList(document.getElementById("currencyPickerSearch")?.value);
 }
 
 
@@ -4743,23 +4728,6 @@ function renderConverterRate(rateData, cached) {
     result.textContent = new Intl.NumberFormat(undefined, { style: "currency", currency: to, maximumFractionDigits: 2 }).format(converted);
     rate.textContent = "1 " + from + " = " + Number(rateData.rate).toLocaleString(undefined, { maximumFractionDigits: 6 }) + " " + to;
     updated.textContent = t("Updated") + " " + (rateData.date || "—") + (cached ? " · " + t("cached") : "");
-}
-
-
-async function loadConverterCurrencies() {
-    const cached = getConverterCache(CONVERTER_CURRENCY_CACHE_KEY, []);
-    renderConverterCurrencies(cached);
-    if (!navigator.onLine) return;
-    try {
-        const response = await fetch("https://api.frankfurter.dev/v2/currencies");
-        if (!response.ok) throw new Error("Currency list request failed");
-        const data = await response.json();
-        const items = Array.isArray(data) ? data : Object.entries(data || {}).map(function ([code, name]) { return { code: code, name: name }; });
-        setConverterCache(CONVERTER_CURRENCY_CACHE_KEY, items);
-        renderConverterCurrencies(items);
-    } catch (error) {
-        console.warn("Using cached converter currencies:", error);
-    }
 }
 
 
@@ -5158,20 +5126,40 @@ function setupCurrencyConverter() {
     const from = document.getElementById("converterFrom");
     const to = document.getElementById("converterTo");
     const swap = document.getElementById("swapCurrenciesButton");
-    const search = document.getElementById("currencyPickerSearch"), picker = document.getElementById("currencyPicker");
-    if (!amount || !from || !to || !swap) return;
+    const picker = document.getElementById("currencyPicker");
+    const modal = document.getElementById("converterModal");
+    if (!amount || !from || !to || !swap || !modal) return;
+    // From defaults to the user's own currency; To defaults to USD
+    // (or MYR when the user's currency already is USD).
+    const own = normalizeCurrencyCode(state.currency || "MYR");
+    if (converterDefaults.some(function (entry) { return entry[0] === own; })) from.value = own;
+    to.value = from.value === "USD" ? "MYR" : "USD";
+    const close = function () { modal.classList.add("hidden"); document.getElementById("converterOpenButton")?.focus(); };
+    document.getElementById("converterOpenButton")?.addEventListener("click", function () {
+        rememberOverlayReturnState();
+        // Opened from the balance card, so prefill the balance when it
+        // is visible; a hidden balance stays hidden.
+        const balance = getAllTimeBalance();
+        if (state.balanceVisible && balance > 0) amount.value = balance.toFixed(2);
+        modal.classList.remove("hidden");
+        updateConverterCurrencyCards();
+        convertCurrency();
+    });
+    document.getElementById("closeConverterModal")?.addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
     [amount, from, to].forEach(function (input) { input.addEventListener("input", scheduleCurrencyConversion); input.addEventListener("change", scheduleCurrencyConversion); });
     document.querySelectorAll("[data-currency-target]").forEach(function (button) { button.addEventListener("click", function () { openCurrencyPicker(button.dataset.currencyTarget); }); });
     document.getElementById("closeCurrencyPicker")?.addEventListener("click", closeCurrencyPicker);
     picker?.addEventListener("click", function (event) { if (event.target === picker) closeCurrencyPicker(); });
     document.getElementById("currencyPickerList")?.addEventListener("click", function (event) { const option = event.target.closest("[data-currency-code]"); if (option) selectConverterCurrency(option.dataset.currencyCode); });
-    search?.addEventListener("input", function () { renderCurrencyPickerList(search.value); });
-    document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeCurrencyPicker(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (isOverlayVisible("currencyPicker")) closeCurrencyPicker();
+        else if (!modal.classList.contains("hidden")) close();
+    });
     swap.addEventListener("click", function () { const previous = from.value; from.value = to.value; to.value = previous; updateConverterCurrencyCards(); convertCurrency(); });
-    window.addEventListener("online", function () { loadConverterCurrencies(); convertCurrency(); });
+    window.addEventListener("online", function () { if (!modal.classList.contains("hidden")) convertCurrency(); });
     updateConverterCurrencyCards();
-    loadConverterCurrencies();
-    convertCurrency();
 }
 
 document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });

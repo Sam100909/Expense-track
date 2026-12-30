@@ -73,6 +73,12 @@ assert.equal((html.match(/id="searchInput"/g) || []).length, 1);
 assert.equal((html.match(/id="budgetForm"/g) || []).length, 1);
 assert(!html.includes('id="dateFilter"'));
 assert(!html.includes('expenseCategoryModal'));
+// Converter lives on the balance card as a dialog now (1.13.0): no
+// converter page, no Settings Tools entry, eight mainstream currencies.
+assert(html.includes('id="converterOpenButton"') && html.includes('id="converterModal"'));
+assert(!html.includes('id="converterPage"') && !html.includes('data-page="converter"'));
+assert(!source.includes('loadConverterCurrencies'), 'no fetched currency list');
+for (const code of ['MYR','USD','SGD','CNY','EUR','GBP','JPY','AUD']) assert(source.includes('["' + code + '",'), code);
 const css = fs.readFileSync('style.css', 'utf8');
 assert(html.includes('id="doughnutButton"') && html.indexOf('id="spendingLegend"') > html.indexOf('id="categoryListModal"')); // category list lives in the tap-the-ring modal, not on the dashboard
 // Swipe click suppression: a tap still clicks, a drag does not, and
