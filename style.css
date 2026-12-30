@@ -4085,3 +4085,4 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-highlight { min-width: 0; }
 #analyzePage .analyze-highlight strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 #analyzePage .analyze-highlight em { font-style: normal; color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.page.no-page-enter { animation: none !important; }

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.7 — 2026-12-30
+
+- Page swipe no longer flashes on settle (navigation happens under the dragged page, enter animation suppressed). Dashboard: month swipe zone is the Expense Breakdown header strip only, so swiping anywhere else on the card changes page instead of fighting the month gesture.
+
 ## 1.1.6 — 2026-12-30
 
 - Dashboard Expense Breakdown: month arrows removed; swipe the card left/right to change month with finger-following drag and slide transition; Recent button sits at the top-right where the arrows were. Analyze Highlights values split into two lines so they no longer collide.

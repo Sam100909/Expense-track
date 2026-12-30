@@ -1013,8 +1013,13 @@ function setupSwipeNavigation() {
         currentEl.style.transform = "translateX(" + (commit ? -sign * pageWidth : 0) + "px)";
         neighborEl.style.transform = "translateX(" + (commit ? 0 : sign * pageWidth) + "px)";
         setTimeout(function () {
+            if (commit && targetPage && state.currentPage === startPage) {
+                const targetEl = document.getElementById(targetPage + "Page");
+                if (targetEl) targetEl.classList.add("no-page-enter");
+                navigateToPage(targetPage);
+                requestAnimationFrame(function () { targetEl?.classList.remove("no-page-enter"); });
+            }
             cleanup();
-            if (commit && targetPage && state.currentPage === startPage) navigateToPage(targetPage);
         }, 250);
     }
     document.addEventListener("touchend", finish, { passive: true });
@@ -4662,17 +4667,17 @@ function shiftDashboardMonth(delta) {
 
 function setupBreakdownMonthSwipe() {
     const card = document.querySelector(".dashboard-spending-card");
-    if (!card) return;
-    card.setAttribute("data-no-page-swipe", "");
+    const header = document.getElementById("dashboardMonthHeader");
+    if (!card || !header) return;
     let startX = 0, startY = 0, tracking = false, dragging = false, lastDx = 0;
-    card.addEventListener("touchstart", function (event) {
+    header.addEventListener("touchstart", function (event) {
         tracking = false; dragging = false; lastDx = 0;
         if (event.touches.length !== 1 || state.currentPage !== "dashboard") return;
         if (event.target.closest("button")) return;
         startX = event.touches[0].clientX; startY = event.touches[0].clientY;
         tracking = true;
     }, { passive: true });
-    card.addEventListener("touchmove", function (event) {
+    header.addEventListener("touchmove", function (event) {
         if (!tracking || event.touches.length !== 1) return;
         const dx = event.touches[0].clientX - startX, dy = event.touches[0].clientY - startY;
         if (!dragging) {
@@ -4712,8 +4717,8 @@ function setupBreakdownMonthSwipe() {
             card.style.opacity = "";
         }
     }
-    card.addEventListener("touchend", finish, { passive: true });
-    card.addEventListener("touchcancel", finish, { passive: true });
+    header.addEventListener("touchend", finish, { passive: true });
+    header.addEventListener("touchcancel", finish, { passive: true });
 }
 
 function setupDashboardMonthControls() {
