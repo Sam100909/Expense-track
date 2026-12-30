@@ -73,6 +73,8 @@ assert.equal((html.match(/id="searchInput"/g) || []).length, 1);
 assert.equal((html.match(/id="budgetForm"/g) || []).length, 1);
 assert(!html.includes('id="dateFilter"'));
 assert(!html.includes('expenseCategoryModal'));
+const css = fs.readFileSync('style.css', 'utf8');
+assert(css.includes('justify-content:safe center')); // legend must not clip its first (largest) row
 // Swipe click suppression: a tap still clicks, a drag does not, and
 // swiping the dashboard header no longer changes the month.
 context.setupSwipeClickSuppression();

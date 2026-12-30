@@ -1967,7 +1967,7 @@ body.dark .appearance-preview i { border-color:var(--surface-solid); } body.dark
 
 @media (max-width:760px) { .dashboard-spending-card .doughnut-wrap { width:min(286px,100%); margin:18px auto 12px; } }
 
-.dashboard-spending-card .spending-legend { display:flex; justify-content:center; }
+.dashboard-spending-card .spending-legend { display:flex; justify-content:flex-start; justify-content:safe center; }
 .chart-legend-item { display:inline-flex; align-items:center; gap:7px; max-width:100%; color:var(--text-secondary); font-size:13px; font-weight:500; line-height:1.35; overflow-wrap:anywhere; }
 .chart-legend-item small { color:var(--text-tertiary); font-size:12px; font-weight:500; white-space:nowrap; }
 .chart-legend-item i { width:9px; height:9px; flex:0 0 9px; border-radius:50%; }

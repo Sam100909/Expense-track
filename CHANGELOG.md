@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.18 — 2026-12-30
+
+- Dashboard category list: first (largest) row was clipped above the scroll area, so Bills appeared first even though Shopping is largest. Root cause was `justify-content: center` on the column-flex legend: when the rows overflow the card, centring pushes the top rows out of reach and `scrollTop = 0` cannot recover them. Changed to `justify-content: safe center` (centred when it fits, top-aligned when it overflows), with a regression check in `scripts/verify-month-navigation.cjs`.
+
 ## 1.2.17 — 2026-12-30
 
 - Full code cleanup, no feature or visual change intended: removed unreachable legacy implementations and the remnants of the removed Expense Analysis popup (script.js 6,277 → 4,984 lines, every remaining function reachable); removed dead CSS selectors and declarations that later rules already override (style.css 4,159 → 2,717 lines, verified that every live selector keeps identical winning declarations); budget card and budget modal markup now lives in index.html instead of being moved/rewritten by JavaScript at startup; Chinese translations merged into one dictionary with identical entries; debug console logging and development-only instrumentation removed; service worker reformatted.
