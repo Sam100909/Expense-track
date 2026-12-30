@@ -1563,6 +1563,13 @@ function setupTransactionModal() {
         amountField.value = (Number(digits || 0) / 100).toFixed(2);
         amountField.setSelectionRange(amountField.value.length, amountField.value.length);
     });
+    amountField?.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        if (!isPositiveAmount(Number(amountField.value))) return;
+        amountField.blur();
+        document.getElementById("categoryPickerButton")?.click();
+    });
     ["focus", "click"].forEach(function (eventName) {
         amountField?.addEventListener(eventName, function () {
             requestAnimationFrame(function () {

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.6.2 — 2026-12-30
+
+- Transaction form flow: pressing Enter after typing the amount opens the category picker directly instead of submitting. Picking a category returns to the form, where date and note remain the user's choice.
+
 ## 1.6.1 — 2026-12-30
 
 - Budgets are visible again after the Budget page removal: in the tap-the-ring category dialog, any category with a budget shows a progress bar with spent / budget / % used under its row (red when over budget). Categories with a budget but no spending yet that month are included in the list too.
