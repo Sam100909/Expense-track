@@ -4898,21 +4898,44 @@ function renderAnalyzePage() {
     const daySummary = document.getElementById("analyzeDaySummary");
     if (daySummary) {
         // One summary line under the calendar; the day's records themselves
-        // open in a dialog so the month ranking stays on the page.
+        // open in a dialog so the month trend stays on the page.
         daySummary.disabled = !dayItems.length;
         daySummary.innerHTML =
             '<span class="analyze-day-summary-label"><strong>' + escapeHTML(dayLabel) + '</strong>' +
             (dayItems.length ? '<small>' + dayItems.length + (dayItems.length === 1 ? " record" : " records") + '</small>' : '<small>No transactions</small>') + '</span>' +
             (dayItems.length ? '<span class="analyze-day-summary-total">' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span><i class="fa-solid fa-chevron-right analyze-day-summary-chevron"></i>' : "");
     }
-    const byCategory = {};
-    expenses.forEach(function (item) { byCategory[item.category] = (byCategory[item.category] || 0) + Number(item.amount || 0); });
-    const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-    document.getElementById("analyzeCategories").innerHTML = categoryEntries.length ? categoryEntries.map(function (entry) {
-        const meta = categoryMeta[entry[0]] || categoryMeta["Other"];
-        const percent = spent > 0 ? Math.round(entry[1] / spent * 100) : 0;
-        return '<div class="analyze-category-row"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><div class="analyze-category-main"><div class="analyze-category-top"><strong>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</strong><span>' + formatCurrency(entry[1]) + ' · ' + percent + '%</span></div><div class="analyze-category-bar"><span style="width:' + percent + '%;background:' + meta.color + '"></span></div></div></div>';
-    }).join("") : '<p class="analyze-empty">No expenses this month.</p>';
+    // Daily spending trend: one bar per day, dashed average line, highest
+    // day labelled in the heading. Tapping a bar selects that day, in sync
+    // with the calendar and the day summary above.
+    const trendChart = document.getElementById("analyzeTrendChart");
+    const trendPeak = document.getElementById("analyzeTrendPeak");
+    if (trendChart) {
+        if (!spent || !maxDayAmount) {
+            if (trendPeak) trendPeak.textContent = "";
+            trendChart.innerHTML = '<p class="analyze-empty">No expenses this month.</p>';
+        } else {
+            const average = spent / Math.max(1, elapsedDays);
+            const peakDay = Object.keys(byDay).reduce(function (best, day) { return byDay[day] > (byDay[best] || 0) ? day : best; }, Object.keys(byDay)[0]);
+            if (trendPeak) trendPeak.textContent = "Highest " + formatCurrency(maxDayAmount) + " · " + peakDay + " " + new Date(year, month - 1, 1).toLocaleDateString(getLocale(), { month: "short" });
+            let barsHTML = "";
+            for (let day = 1; day <= daysInMonth; day += 1) {
+                const dateKey = monthKey + "-" + String(day).padStart(2, "0");
+                const amount = byDay[day] || 0;
+                const height = amount > 0 ? Math.max(4, amount / maxDayAmount * 100) : 0;
+                const classes = "analyze-trend-bar" + (amount > average ? " above-average" : "") + (dateKey === analyzeSelectedDate ? " selected" : "") + (dateKey > todayKey ? " future" : "");
+                barsHTML += '<button class="' + classes + '" type="button" data-analyze-date="' + dateKey + '" aria-label="' + dateKey + (amount > 0 ? " " + escapeHTML(formatCurrency(amount)) : "") + '"><span style="height:' + height.toFixed(1) + '%"></span></button>';
+            }
+            const labelDays = [1, 7, 14, 21, 28, daysInMonth].filter(function (day, index, all) { return day <= daysInMonth && all.indexOf(day) === index; });
+            const labelsHTML = labelDays.map(function (day) {
+                return '<span style="left:' + ((day - 0.5) / daysInMonth * 100).toFixed(1) + '%">' + day + '</span>';
+            }).join("");
+            trendChart.innerHTML =
+                '<div class="analyze-trend-bars">' + barsHTML +
+                '<div class="analyze-trend-average" style="bottom:' + Math.min(100, average / maxDayAmount * 100).toFixed(1) + '%"><span>Avg ' + escapeHTML(formatCurrency(average)) + '</span></div></div>' +
+                '<div class="analyze-trend-labels">' + labelsHTML + '</div>';
+        }
+    }
 }
 
 function setupAnalyzeDayModal() {
@@ -4920,6 +4943,12 @@ function setupAnalyzeDayModal() {
     const summary = document.getElementById("analyzeDaySummary");
     if (!modal || !summary) return;
     const close = function () { modal.classList.add("hidden"); summary.focus(); };
+    document.getElementById("analyzeTrendChart")?.addEventListener("click", function (event) {
+        const bar = event.target.closest("[data-analyze-date]");
+        if (!bar) return;
+        analyzeSelectedDate = bar.dataset.analyzeDate;
+        renderAnalyzePage();
+    });
     summary.addEventListener("click", function () {
         const dayItems = state.transactions.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsNewestFirst);
         if (!dayItems.length) return;

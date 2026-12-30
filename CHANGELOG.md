@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.11.0 — 2026-12-30
+
+- Analyze Category ranking replaced with a Spending trend chart (Bryan's choice; the ranking duplicated the dashboard doughnut). One bar per day of the month with a dashed average line labelled with the daily average; bars above average are deeper, the selected day is solid accent, future days are faint ticks, and the heading shows the highest day and amount. Tapping a bar selects that day in sync with the calendar and day summary. Empty months show "No expenses this month." Dead ranking CSS removed.
+
 ## 1.10.0 — 2026-12-30
 
 - Analyze page rearranged (scheme 1, Bryan's choice): the "Analyze" title is back at the top. The selected day no longer lists records inline between the calendar and the category ranking; under the calendar there is one summary line (date · record count · day total ›) that opens a centred dialog with that day's records, where tapping a record opens it for editing. Days with no records show "No transactions" and the line is disabled. The ranking card now fills the remaining screen height instead of being cut off by the bottom nav. Dialog closes via X, backdrop, Escape and the Back gesture, and is cleared on navigation like other overlays. Dead day-detail CSS removed.

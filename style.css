@@ -2631,12 +2631,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .analyze-day-num { font-size: 13px; font-weight: 700; line-height: 1; }
 .analyze-day-amount { font-size: 10px; font-weight: 700; line-height: 1; opacity: .85; }
 .analyze-empty { color: var(--text-secondary); font-size: 13px; text-align: center; padding: 10px 0; }
-.analyze-category-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
-.analyze-category-main { flex: 1; min-width: 0; }
-.analyze-category-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 14px; }
-.analyze-category-top span { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
-.analyze-category-bar { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
-.analyze-category-bar span { display: block; height: 100%; border-radius: 999px; }
 
 .add-menu-list { display: flex; flex-direction: column; gap: 8px; }
 .add-menu-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; justify-content: initial; gap: 12px; text-align: left; }
@@ -2671,7 +2665,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-calendar, #analyzePage .analyze-weekdays { gap: 4px; }
 #analyzePage .analyze-day { height: clamp(30px, 4.2dvh, 38px); border-radius: 9px; }
 #analyzePage .analyze-day-num { font-size: 12px; }
-#analyzePage .analyze-category-row { padding: 4px 0; }
 
 /* Page swipe: finger-following, incoming page opaque and above current */
 .page.swipe-dragging { position: relative; z-index: 5; opacity: 1 !important; animation: none !important; will-change: transform; }
@@ -2781,7 +2774,7 @@ body.dark #categoryListModal .chart-legend-item {
 
 /* Analyze: title back, selected day is one summary line opening a dialog,
    category ranking fills the rest of the screen instead of being cut off. */
-#analyzePage .analyze-ranking-card { flex: 1; min-height: 0; overflow: hidden; }
+#analyzePage .analyze-trend-card { flex: 1; min-height: 0; overflow: hidden; }
 .analyze-day-summary {
     display: flex; align-items: center; gap: 10px; width: 100%;
     margin-top: 10px; padding: 11px 12px;
@@ -2800,3 +2793,17 @@ body.dark #categoryListModal .chart-legend-item {
 .analyze-day-summary-chevron { color: var(--text-tertiary); font-size: 11px; }
 .analyze-day-list { max-height: min(56dvh, 480px); overflow-y: auto; scrollbar-width: none; }
 .analyze-day-list::-webkit-scrollbar { display: none; }
+
+/* Analyze spending trend: daily bars with a dashed average line */
+#analyzePage .analyze-trend-card { display: flex; flex-direction: column; }
+.analyze-trend-chart { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.analyze-trend-bars { position: relative; flex: 1; min-height: 84px; display: flex; align-items: stretch; gap: 2px; margin-top: 14px; }
+.analyze-trend-bar { flex: 1; min-width: 0; display: flex; align-items: flex-end; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.analyze-trend-bar > span { display: block; width: 100%; min-height: 2px; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--primary) 32%, transparent); }
+.analyze-trend-bar.above-average > span { background: color-mix(in srgb, var(--primary) 72%, transparent); }
+.analyze-trend-bar.future > span { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.analyze-trend-bar.selected > span { background: var(--primary); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--primary) 45%, transparent); }
+.analyze-trend-average { position: absolute; left: 0; right: 0; border-top: 1.5px dashed color-mix(in srgb, var(--text) 38%, transparent); pointer-events: none; }
+.analyze-trend-average > span { position: absolute; right: 0; top: -15px; padding: 0 4px; background: var(--surface-solid); color: var(--text-secondary); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.analyze-trend-labels { position: relative; height: 16px; margin-top: 5px; }
+.analyze-trend-labels > span { position: absolute; transform: translateX(-50%); color: var(--text-tertiary); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
