@@ -3870,3 +3870,13 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 .settings-section-modal-card .settings-section { margin: 0; }
 .settings-section-modal-card .settings-card { box-shadow: none; }
 #settingsPage .build-version { margin-top: auto; }
+
+/* v107 Settings section options stack vertically */
+.settings-section-modal-card .setting-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px; padding: 12px 0; }
+.settings-section-modal-card .settings-picker-button { width: 100%; min-height: 50px; justify-content: space-between; }
+.settings-section-modal-card .segmented-control { width: 100%; flex: none; }
+.settings-section-modal-card .segment { flex: 1; min-height: 44px; }
+.settings-section-modal-card .appearance-card { flex-direction: column; align-items: stretch; gap: 14px; }
+.settings-section-modal-card .appearance-preview { align-self: flex-start; }
+.settings-section-modal-card #openColourModal { width: 100%; min-height: 50px; }
+.settings-section-modal-card .settings-tool { width: 100%; }

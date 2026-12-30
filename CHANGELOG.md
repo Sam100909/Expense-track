@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v107 — 2026-12-30
+
+- Settings section options now stack vertically: each option's title sits above its full-width control instead of side by side.
+
 ## v106 — 2026-12-30
 
 - Fixed APP_BUILD stuck at v83 since v83: the displayed version and service-worker registration now use the real build number, so updates are detected and shown correctly.
