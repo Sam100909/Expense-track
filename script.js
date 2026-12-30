@@ -3896,6 +3896,11 @@ function loadLocalSettingsLegacy() {
 
 function applyTheme(theme) {
 
+    if (theme === "dark" || theme === "light") {
+        localStorage.setItem("expense_theme", theme);
+        localStorage.setItem("expense_appearance", theme);
+    }
+
     const useDarkTheme =
         theme === "dark";
 

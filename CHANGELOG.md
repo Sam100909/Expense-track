@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v86 — 2026-12-30
+
+- Fixed dark theme resetting to light on refresh: the theme choice is now saved, and the saved theme is applied before first paint so there is no white flash.
+
 ## v85 — 2026-12-30
 
 - Replaced the system date input in the expense/income form with a custom centred calendar in the same style as the category picker, with month navigation and Today/Yesterday shortcuts. Stored date format is unchanged.
