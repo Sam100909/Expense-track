@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.15.0 — 2026-12-30
+
+- Five small-button features Bryan asked for all at once, subtle placements: (1) Recurring — a Monthly toggle beside the amount when adding; the entry repeats automatically each month (deterministic IDs, never duplicates, past entries untouched), managed from a small Recurring button on Transactions; rules sync in Firestore, guest rules stay local. (2) Duplicate — copy icon in the transaction view opens the form prefilled with today's date. (3) Foreign currency — small currency chip beside the amount; enter in SGD/USD/etc., live converted preview, saved in the main currency with the original amount kept in the note; rate failure blocks the save instead of guessing. (4) Budget alert — a small pill under the dashboard month when a category reaches 80% of its budget (red when over), tapping opens the category dialog. (5) Analysis insight — one line naming the category with the biggest change vs last month when it moves 30% or more.
+
 ## 1.14.3 — 2026-12-30
 
 - Removed the dark balance card's coloured glow shadow from Bryan's screenshot: it cast a teal band into the gap above the breakdown card, the same seam removed in 1.8.3. Balance card uses the soft neutral card shadow in dark too, so the two cards stay visually independent.

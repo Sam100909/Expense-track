@@ -15,6 +15,7 @@ import {
     updateDoc,
     doc,
     getDoc,
+    getDocs,
     query,
     orderBy,
     onSnapshot,
@@ -352,6 +353,7 @@ function setupGuestLogin() {
             state.currentUser = null;
             state.transactions = loadGuestTransactions();
             state.transactionsLoaded = true;
+            loadRecurringRules();
             state.dashboardUid = "guest";
             state.dashboardReady = true;
             state.dashboardSignature = null;
@@ -556,6 +558,7 @@ function loadFirestoreTransactions(userId) {
 
                 state.transactionsLoaded = true;
                 state.dashboardReady = true;
+                if (!state.unsubscribeRecurring) loadRecurringRules(); else materializeRecurring();
 
                 updatePendingWriteStatus(snapshot.metadata.hasPendingWrites);
                 updateAll();
@@ -749,13 +752,26 @@ async function saveTransaction() {
 
     }
 
+    let finalAmount = amount;
+    let finalNote = note;
+    if (txFormCurrency && txFormCurrency !== state.currency) {
+        const rate = await fetchExchangeRate(txFormCurrency, state.currency);
+        if (!rate) {
+            showToast(t("Rate unavailable — try again when online"), true);
+            return;
+        }
+        finalAmount = Math.round(amount * rate * 100) / 100;
+        const original = txFormCurrency + " " + amount.toFixed(2);
+        finalNote = note ? note + " (" + original + ")" : original;
+    }
+
     const transactionData = {
         type: state.currentType,
-        amount: amount,
+        amount: finalAmount,
         category: category,
         subcategory: category === "Food" ? (state.selectedSubcategory || "") : "",
         date: date,
-        note: note
+        note: finalNote
     };
 
     setTransactionSubmitting(true);
@@ -849,6 +865,7 @@ async function saveTransaction() {
             );
 
             persistGuestTransactions();
+            createRecurringRuleIfNeeded(transactionData);
 
             resetTransactionForm();
             closeTransactionModal();
@@ -898,6 +915,7 @@ async function saveTransaction() {
         );
 
         queueTransactionWrite(writePromise, "Failed to save transaction");
+        createRecurringRuleIfNeeded(transactionData);
         if (!navigator.onLine) {
             resetTransactionForm();
             closeTransactionModal();
@@ -1313,7 +1331,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "converterModal", "addMenuModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "converterModal", "addMenuModal", "recurringModal", "txCurrencyModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1882,6 +1900,9 @@ function displayTransactionModal(type, transaction = null) {
 
 
     state.editingTransactionId = transaction ? transaction.id : null;
+    txFormCurrency = state.currency || "MYR";
+    repeatMonthlyOn = false;
+    syncTxFormSmallButtons();
 
     setTransactionType(type || "expense");
 
@@ -2161,6 +2182,15 @@ function setupTransactionView() {
     deleteButton?.addEventListener("click", function () {
         if (deleteButton.dataset.transactionId) {
             deleteTransaction(deleteButton.dataset.transactionId);
+        }
+    });
+
+    document.getElementById("duplicateTransactionButton")?.addEventListener("click", function () {
+        const transaction = state.transactions.find(function (item) {
+            return item.id === editButton.dataset.transactionId;
+        });
+        if (transaction) {
+            openTransactionModal(transaction.type, { ...transaction, id: null, date: getDateKey(new Date()) });
         }
     });
 
@@ -3964,6 +3994,7 @@ function loadBudget() {
     const budgetRef = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
     state.unsubscribeBudget = onSnapshot(budgetRef, function (snapshot) {
         state.currentBudget = snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
+        updateBudgetAlert();
         }, function (error) { console.error("Budget load failed:", error); showToast("Could not load budget", true); });
 }
 
@@ -4041,6 +4072,7 @@ function updateDashboard() {
         state.dashboardSignature = signature;
     }
     renderSpendingBreakdown();
+    updateBudgetAlert();
 }
 
 function isDashboardReady() {
@@ -4529,6 +4561,249 @@ function getSelectedMonthExpenseBreakdown(type = "expense") {
 
 
 /* =========================================================
+   SMALL BUTTONS: duplicate, foreign currency, recurring,
+   budget alert, analysis insight (Bryan asked for all five,
+   subtle placements)
+========================================================= */
+
+let txFormCurrency = null;
+let repeatMonthlyOn = false;
+let recurringMaterializing = false;
+
+function syncTxFormSmallButtons() {
+    const currencyButton = document.getElementById("txCurrencyButton");
+    if (currencyButton) currencyButton.textContent = txFormCurrency || state.currency || "MYR";
+    const symbol = document.getElementById("amountCurrencySymbol");
+    if (symbol) symbol.textContent = (converterCurrencyDetails[txFormCurrency] || [null, txFormCurrency])[1] || txFormCurrency;
+    const repeatButton = document.getElementById("repeatMonthlyButton");
+    if (repeatButton) {
+        repeatButton.classList.toggle("active", repeatMonthlyOn);
+        repeatButton.setAttribute("aria-pressed", String(repeatMonthlyOn));
+        repeatButton.classList.toggle("hidden", Boolean(state.editingTransactionId));
+    }
+    updateTxConvertedPreview();
+}
+
+async function fetchExchangeRate(from, to) {
+    if (from === to) return 1;
+    const cache = getConverterCache(CONVERTER_RATE_CACHE_KEY, {});
+    const key = from + ":" + to;
+    if (navigator.onLine) {
+        try {
+            const response = await fetch("https://api.frankfurter.dev/v2/rate/" + encodeURIComponent(from) + "/" + encodeURIComponent(to));
+            if (response.ok) {
+                const data = await response.json();
+                const rate = Number(data.rate);
+                if (Number.isFinite(rate) && rate > 0) {
+                    cache[key] = { rate: rate, date: data.date || "" };
+                    setConverterCache(CONVERTER_RATE_CACHE_KEY, cache);
+                    return rate;
+                }
+            }
+        } catch (error) { /* fall through to cache */ }
+    }
+    const cached = cache[key];
+    return cached && Number(cached.rate) > 0 ? Number(cached.rate) : null;
+}
+
+async function updateTxConvertedPreview() {
+    const preview = document.getElementById("txConvertedPreview");
+    const amountInput = document.getElementById("amountInput");
+    if (!preview || !amountInput) return;
+    const foreign = txFormCurrency && txFormCurrency !== state.currency;
+    const amount = Number(amountInput.value);
+    if (!foreign || !Number.isFinite(amount) || amount <= 0) { preview.classList.add("hidden"); return; }
+    const rate = await fetchExchangeRate(txFormCurrency, state.currency);
+    if (!rate) { preview.textContent = t("Rate unavailable"); preview.classList.remove("hidden"); return; }
+    preview.textContent = "≈ " + formatCurrency(amount * rate);
+    preview.classList.remove("hidden");
+}
+
+function loadRecurringRules() {
+    if (state.unsubscribeRecurring) { state.unsubscribeRecurring(); state.unsubscribeRecurring = null; }
+    if (state.guestMode) {
+        try { state.recurringRules = JSON.parse(localStorage.getItem("expense_recurring_rules") || "[]"); }
+        catch (_) { state.recurringRules = []; }
+        materializeRecurring();
+        return;
+    }
+    if (!state.currentUser) { state.recurringRules = []; return; }
+    const uid = state.currentUser.uid;
+    state.unsubscribeRecurring = onSnapshot(collection(db, "users", uid, "recurring"), function (snapshot) {
+        if (!state.currentUser || state.currentUser.uid !== uid) return;
+        state.recurringRules = snapshot.docs.map(function (document) { return { id: document.id, ...document.data() }; });
+        materializeRecurring();
+        renderRecurringList();
+    }, function (error) { console.error("Recurring load failed:", error); });
+}
+
+function persistGuestRecurringRules() {
+    localStorage.setItem("expense_recurring_rules", JSON.stringify(state.recurringRules || []));
+}
+
+async function createRecurringRuleIfNeeded(data) {
+    if (!repeatMonthlyOn || state.editingTransactionId) return;
+    repeatMonthlyOn = false;
+    const rule = {
+        type: data.type, amount: data.amount, category: data.category,
+        subcategory: data.subcategory || "", note: data.note || "",
+        dayOfMonth: Number(String(data.date).slice(8, 10)) || 1,
+        startMonth: String(data.date).slice(0, 7)
+    };
+    try {
+        if (state.guestMode) {
+            rule.id = "rule_" + Date.now().toString(36);
+            state.recurringRules = [...(state.recurringRules || []), rule];
+            persistGuestRecurringRules();
+        } else if (state.currentUser) {
+            const ref = doc(collection(db, "users", state.currentUser.uid, "recurring"));
+            await setDoc(ref, { ...rule, createdAt: serverTimestamp() });
+        }
+        showToast(t("Monthly repeat set"));
+    } catch (error) {
+        console.error("Recurring rule failed:", error);
+        showToast(t("Could not set monthly repeat"), true);
+    }
+}
+
+// Adds due monthly entries. Deterministic transaction IDs
+// (recurring_<rule>_<yyyymm>) make this safe to run on every
+// load and on several devices: an existing entry is never
+// duplicated, and past entries are never touched.
+function materializeRecurring() {
+    if (recurringMaterializing || !state.transactionsLoaded || !Array.isArray(state.recurringRules) || !state.recurringRules.length) return;
+    const today = new Date();
+    const todayKey = getDateKey(today);
+    const currentMonth = todayKey.slice(0, 7);
+    const existing = new Set(state.transactions.map(function (item) { return item.id; }));
+    const due = [];
+    state.recurringRules.forEach(function (rule) {
+        if (!rule || !rule.startMonth || !(Number(rule.amount) > 0)) return;
+        let [year, month] = String(rule.startMonth).split("-").map(Number);
+        for (let guard = 0; guard < 36; guard += 1) {
+            month += 1;
+            if (month > 12) { month = 1; year += 1; }
+            const monthKey = year + "-" + String(month).padStart(2, "0");
+            if (monthKey > currentMonth) break;
+            const day = Math.min(Number(rule.dayOfMonth) || 1, new Date(year, month, 0).getDate());
+            const dateKey = monthKey + "-" + String(day).padStart(2, "0");
+            if (dateKey > todayKey) break;
+            const id = "recurring_" + rule.id + "_" + monthKey.replace("-", "");
+            if (!existing.has(id)) {
+                due.push({ id: id, type: rule.type || "expense", amount: Number(rule.amount), category: rule.category || "Other", subcategory: rule.subcategory || "", date: dateKey, note: rule.note || "" });
+            }
+        }
+    });
+    if (!due.length) return;
+    recurringMaterializing = true;
+    if (state.guestMode) {
+        state.transactions = [...due, ...state.transactions].sort(sortTransactionsNewestFirst);
+        persistGuestTransactions();
+        updateAll();
+        recurringMaterializing = false;
+        showToast(t("Recurring entries added"));
+        return;
+    }
+    if (!state.currentUser) { recurringMaterializing = false; return; }
+    const uid = state.currentUser.uid;
+    Promise.all(due.map(function (item) {
+        const { id, ...data } = item;
+        return setDoc(doc(db, "users", uid, "transactions", id), { ...data, createdAt: serverTimestamp() });
+    })).then(function () { showToast(t("Recurring entries added")); })
+      .catch(function (error) { console.error("Recurring materialize failed:", error); })
+      .finally(function () { recurringMaterializing = false; });
+}
+
+function renderRecurringList() {
+    const list = document.getElementById("recurringList");
+    if (!list) return;
+    const rules = state.recurringRules || [];
+    if (!rules.length) {
+        list.innerHTML = '<p class="recurring-empty">' + escapeHTML(t("No recurring entries yet. Turn on Monthly when adding a transaction.")) + "</p>";
+        return;
+    }
+    list.innerHTML = "";
+    rules.forEach(function (rule) {
+        const meta = categoryMeta[rule.category] || categoryMeta["Other"];
+        const row = document.createElement("div");
+        row.className = "recurring-row";
+        row.innerHTML = '<span class="tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span>'
+            + '<span class="recurring-copy"><strong>' + escapeHTML(getCategoryDisplayName(rule.category)) + '</strong><span>'
+            + escapeHTML((rule.type === "income" ? "+" : "−") + formatCurrency(rule.amount) + " · " + t("Day") + " " + rule.dayOfMonth + (rule.note ? " · " + rule.note : ""))
+            + '</span></span><button class="icon-button recurring-delete" type="button" aria-label="Delete recurring"><i class="fa-solid fa-trash"></i></button>';
+        row.querySelector(".recurring-delete").addEventListener("click", async function () {
+            try {
+                if (state.guestMode) {
+                    state.recurringRules = rules.filter(function (item) { return item.id !== rule.id; });
+                    persistGuestRecurringRules();
+                    renderRecurringList();
+                } else if (state.currentUser) {
+                    await deleteDoc(doc(db, "users", state.currentUser.uid, "recurring", rule.id));
+                }
+                showToast(t("Recurring removed"));
+            } catch (error) { console.error(error); showToast(t("Could not remove recurring"), true); }
+        });
+        list.appendChild(row);
+    });
+}
+
+function setupTxSmallButtons() {
+    const currencyModal = document.getElementById("txCurrencyModal");
+    document.getElementById("txCurrencyButton")?.addEventListener("click", function () {
+        const list = document.getElementById("txCurrencyList");
+        if (!list || !currencyModal) return;
+        list.innerHTML = "";
+        settingsCurrencyOptions.forEach(function (option) {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "settings-picker-item" + (option[0] === txFormCurrency ? " selected" : "");
+            item.innerHTML = "<span>" + escapeHTML(option[1]) + "</span>" + (option[0] === txFormCurrency ? '<i class="fa-solid fa-circle-check"></i>' : "");
+            item.addEventListener("click", function () {
+                txFormCurrency = option[0];
+                currencyModal.classList.add("hidden");
+                syncTxFormSmallButtons();
+            });
+            list.appendChild(item);
+        });
+        currencyModal.classList.remove("hidden");
+    });
+    document.getElementById("closeTxCurrency")?.addEventListener("click", function () { currencyModal?.classList.add("hidden"); });
+    currencyModal?.addEventListener("click", function (event) { if (event.target === currencyModal) currencyModal.classList.add("hidden"); });
+    document.getElementById("repeatMonthlyButton")?.addEventListener("click", function () {
+        repeatMonthlyOn = !repeatMonthlyOn;
+        syncTxFormSmallButtons();
+    });
+    document.getElementById("amountInput")?.addEventListener("input", updateTxConvertedPreview);
+    const recurringModal = document.getElementById("recurringModal");
+    document.getElementById("openRecurringButton")?.addEventListener("click", function () {
+        renderRecurringList();
+        recurringModal?.classList.remove("hidden");
+    });
+    document.getElementById("closeRecurring")?.addEventListener("click", function () { recurringModal?.classList.add("hidden"); });
+    recurringModal?.addEventListener("click", function (event) { if (event.target === recurringModal) recurringModal.classList.add("hidden"); });
+    document.getElementById("budgetAlertPill")?.addEventListener("click", function () {
+        document.getElementById("doughnutButton")?.click();
+    });
+}
+
+function updateBudgetAlert() {
+    const pill = document.getElementById("budgetAlertPill");
+    if (!pill) return;
+    const budgets = getCurrentCategoryBudgets();
+    const spending = getCategorySpending();
+    let worst = null;
+    Object.entries(budgets).forEach(function (entry) {
+        const ratio = (spending[entry[0]] || 0) / entry[1];
+        if (ratio >= .8 && (!worst || ratio > worst.ratio)) worst = { category: entry[0], ratio: ratio };
+    });
+    if (!worst) { pill.classList.add("hidden"); return; }
+    const percent = Math.round(worst.ratio * 100);
+    pill.textContent = "⚠ " + getCategoryDisplayName(worst.category) + " · " + percent + "% " + t("of budget");
+    pill.classList.toggle("over", worst.ratio >= 1);
+    pill.classList.remove("hidden");
+}
+
+/* =========================================================
    CURRENCY CONVERTER
 ========================================================= */
 
@@ -4960,6 +5235,24 @@ function renderAnalyzePage() {
         vs.textContent = spent > 0 ? "No spending recorded last month" : "";
         vs.className = "analyze-vs";
     }
+    const insight = document.getElementById("analyzeInsight");
+    if (insight) {
+        const totalsFor = function (key) {
+            return state.transactions.filter(function (item) { return item.type === "expense" && String(item.date || "").slice(0, 7) === key; })
+                .reduce(function (totals, item) { const category = item.category || "Other"; totals[category] = (totals[category] || 0) + Number(item.amount || 0); return totals; }, {});
+        };
+        const currentTotals = totalsFor(monthKey), prevTotals = totalsFor(prevKey);
+        let biggest = null;
+        Object.keys(currentTotals).forEach(function (category) {
+            const prev = prevTotals[category] || 0;
+            if (prev < 20) return;
+            const change = (currentTotals[category] - prev) / prev;
+            if (Math.abs(change) >= .3 && (!biggest || Math.abs(change) > Math.abs(biggest.change))) biggest = { category: category, change: change };
+        });
+        insight.textContent = biggest
+            ? "💡 " + getCategoryDisplayName(biggest.category) + " " + (biggest.change > 0 ? "▲" : "▼") + Math.abs(Math.round(biggest.change * 100)) + "% " + t("vs last month")
+            : "";
+    }
     const byDay = {};
     expenses.forEach(function (item) {
         const day = Number(String(item.date).slice(8, 10));
@@ -5100,7 +5393,7 @@ function setupCurrencyConverter() {
     updateConverterCurrencyCards();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();
