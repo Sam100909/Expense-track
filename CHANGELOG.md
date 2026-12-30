@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.13.1 — 2026-12-30
+
+- Converter dialog compacted at Bryan's suggestion from his screenshot: From and To now sit side by side in one row with the swap button overlapping the seam (left-right arrows), instead of two stacked cards, so the converted amount sits higher and the dialog is much shorter. The status line is plain text beside the updated date instead of a full-width pill bar, and the swap icon is explicitly centred and white (it was invisible in his screenshot).
+
 ## 1.13.0 — 2026-12-30
 
 - Currency Converter moved from Settings > Tools to the dashboard balance card (Bryan's choice): the redundant "Available balance" footer text is now a Converter pill button opening a centred dialog in the same style as the other pickers, prefilled with the visible balance, From defaulting to the user's own currency. The old converter page, its sidebar entry and the whole Settings Tools section are removed; Settings is now account, Nickname, Preferences and Appearance. Currencies are the same eight mainstream ones as Preferences (MYR, USD, SGD, CNY, EUR, GBP, JPY, AUD) — no fetched currency list, no search; choosing the other side's currency swaps instead of duplicating. Rates still come from Frankfurter with cache, fetched only when the dialog opens. Dialog closes via X, backdrop, Escape and Back, with the currency picker layering above it.
