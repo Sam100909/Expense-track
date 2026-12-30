@@ -3835,3 +3835,15 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
     #settingsPage .settings-picker-button { min-width: 104px; }
     #settingsPage .segmented-control { flex-basis: 132px; }
 }
+
+/* v101 Settings denser spacing */
+#settingsPage .settings-section { margin-bottom: 6px; }
+#settingsPage .settings-section > h3 { margin: 14px 4px 8px; }
+#settingsPage .settings-card { padding: 14px 16px; margin-bottom: 10px; }
+#settingsPage .setting-row { min-height: 52px; padding: 4px 0; }
+#settingsPage .divider { margin: 4px 0; }
+#settingsPage .setting-row-main .tx-row-icon { display: grid !important; place-items: center; }
+#settingsPage .nickname-form { margin-left: 0; flex-basis: 100%; }
+#settingsPage .nickname-form .primary-button { flex: 0 0 auto; }
+#settingsPage .settings-tool { min-height: 48px; padding: 4px 0; }
+#settingsPage .appearance-card { min-height: 64px; }

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v101 — 2026-12-30
+
+- Settings spacing tightened: smaller gaps between sections, cards and rows; nickname Save button no longer overflows the card.
+
 ## v100 — 2026-12-30
 
 - Settings rows are compact single rows: icon on the left, title and subtitle in the middle, control on the right. Nickname input aligns under the title.
