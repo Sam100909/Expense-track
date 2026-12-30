@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=1.0.3">
+    <link rel="stylesheet" href="style.css?v=1.1.0">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -130,11 +130,11 @@
 
                 <button
                     class="nav-item"
-                    data-page="budget"
+                    data-page="analyze"
                     type="button"
                 >
-                    <i class="fa-solid fa-wallet"></i>
-                    <span>Budget</span>
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Analyze</span>
                 </button>
 
                 <button
@@ -372,6 +372,38 @@
 
 
             <!-- SETTINGS -->
+
+            <section id="analyzePage" class="page">
+                <div class="page-header analyze-page-header"><div><span class="eyebrow">INSIGHTS</span><h1>Analyze</h1></div><button id="analyzeBudgetButton" class="tx-filter-button" type="button"><i class="fa-solid fa-wallet"></i><span>Budget</span></button></div>
+                <div class="analyze-month-bar">
+                    <button id="analyzePrevMonth" class="icon-button" type="button" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                    <strong id="analyzeMonthLabel"></strong>
+                    <button id="analyzeNextMonth" class="icon-button" type="button" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <section class="analyze-card analyze-summary-card">
+                    <div class="analyze-summary-grid">
+                        <div><span>Income</span><strong id="analyzeIncome" class="analyze-income-value">—</strong></div>
+                        <div><span>Expenses</span><strong id="analyzeExpenses" class="analyze-expense-value">—</strong></div>
+                        <div><span>Saved</span><strong id="analyzeSaved">—</strong><small id="analyzeSavedRate"></small></div>
+                    </div>
+                    <p id="analyzeVsLastMonth" class="analyze-vs"></p>
+                </section>
+                <section class="analyze-card">
+                    <div class="analyze-card-heading"><h3>Daily spending</h3><span id="analyzeDailyAverage"></span></div>
+                    <div class="analyze-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+                    <div id="analyzeCalendar" class="analyze-calendar"></div>
+                    <div id="analyzeDayDetail" class="analyze-day-detail"></div>
+                </section>
+                <section class="analyze-card">
+                    <div class="analyze-card-heading"><h3>Category ranking</h3></div>
+                    <div id="analyzeCategories" class="analyze-categories"></div>
+                </section>
+                <section class="analyze-card">
+                    <div class="analyze-card-heading"><h3>Highlights</h3></div>
+                    <div id="analyzeHighlights" class="analyze-highlights"></div>
+                </section>
+            </section>
+
             <section id="budgetPage" class="page">
                 <div class="page-header"><div><h1>Budget</h1></div></div>
                 <div id="budgetPageContent"></div>
@@ -487,7 +519,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.0.3</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.1.0</p>
 
             </section>
 
@@ -497,12 +529,24 @@
         <button class="mobile-nav-item active" data-page="dashboard" type="button" aria-label="Home"><i class="fa-solid fa-house"></i><span>Home</span></button>
         <button class="mobile-nav-item" data-page="transactions" type="button" aria-label="Transactions"><i class="fa-solid fa-receipt"></i><span>Transactions</span></button>
         <button id="mobileAddButton" class="mobile-nav-add" type="button" aria-label="Add transaction"><i class="fa-solid fa-plus"></i></button>
-        <button class="mobile-nav-item" data-page="budget" type="button" aria-label="Budget"><i class="fa-solid fa-wallet"></i><span>Budget</span></button>
+        <button class="mobile-nav-item" data-page="analyze" type="button" aria-label="Analyze"><i class="fa-solid fa-chart-column"></i><span>Analyze</span></button>
         <button class="mobile-nav-item" data-page="settings" type="button" aria-label="Settings"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
     </nav>
 
     </div>
 
+
+
+    <div id="addMenuModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="addMenuTitle">
+        <div class="modal-card category-picker-card add-menu-card">
+            <div class="modal-header"><div class="category-picker-heading"><h2 id="addMenuTitle">Add</h2></div><button id="closeAddMenu" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="add-menu-list">
+                <button id="addMenuExpense" class="settings-picker-item add-menu-item" type="button"><span class="recent-item-icon tx-row-icon" style="--category-color:#EF4444"><i class="fa-solid fa-arrow-trend-down"></i></span><strong>Add Expense</strong><i class="fa-solid fa-chevron-right"></i></button>
+                <button id="addMenuIncome" class="settings-picker-item add-menu-item" type="button"><span class="recent-item-icon tx-row-icon" style="--category-color:#16A34A"><i class="fa-solid fa-arrow-trend-up"></i></span><strong>Add Income</strong><i class="fa-solid fa-chevron-right"></i></button>
+                <button id="addMenuBudget" class="settings-picker-item add-menu-item" type="button"><span class="recent-item-icon tx-row-icon" style="--category-color:#8B5CF6"><i class="fa-solid fa-wallet"></i></span><strong>Budget</strong><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </div>
 
     <!-- TRANSACTION MODAL -->
     <div
@@ -844,11 +888,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=1.0.3"></script>
+<script type="module" src="./script.js?v=1.1.0"></script>
 
 <script>
     (function () {
-        const APP_BUILD = "1.0.3";
+        const APP_BUILD = "1.1.0";
         const buildVersion = document.getElementById("buildVersion");
         if (buildVersion) buildVersion.textContent = "Version " + APP_BUILD;
         let registration = null;

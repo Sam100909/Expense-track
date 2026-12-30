@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.0 — 2026-12-30
+
+- New Analyze page replaces Budget in the navigation: income vs expenses with savings rate, comparison with last month, daily-spending calendar heatmap (tap a day for its transactions), category ranking bars, and highlights (biggest day/expense, no-spend days). Budget moved into the + add menu (Add Expense / Add Income / Budget) and a Budget button on Analyze.
+
 ## 1.0.3 — 2026-12-30
 
 - Currency Converter currency picker now matches the Preferences currency picker: centred dialog (no longer a bottom sheet on mobile), bordered rounded items, selected currency highlighted with a check. Search, flags and symbols kept.

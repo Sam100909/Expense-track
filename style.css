@@ -3978,3 +3978,51 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
     .currency-picker { align-items: center; padding: 20px; }
     .currency-picker-panel { width: min(440px, 100%); max-height: 84dvh; padding: 20px; border-radius: 24px; }
 }
+
+/* 1.1.0 Analyze page + add menu */
+.analyze-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#analyzePage { overflow-y: auto; padding-bottom: 110px; }
+.analyze-month-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
+.analyze-month-bar strong { font-size: 17px; }
+.analyze-card { background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-large); box-shadow: var(--shadow-small); padding: 18px; margin-bottom: 14px; }
+.analyze-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.analyze-card-heading h3 { font-size: 16px; }
+.analyze-card-heading span { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.analyze-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.analyze-summary-grid > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.analyze-summary-grid span { color: var(--text-secondary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.analyze-summary-grid strong { font-size: clamp(16px, 4.6vw, 22px); white-space: nowrap; }
+.analyze-summary-grid small { color: var(--text-secondary); font-size: 12px; }
+.analyze-income-value { color: #16A34A; }
+.analyze-expense-value { color: #EF4444; }
+.analyze-vs { margin-top: 12px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.analyze-vs.up { color: #EF4444; }
+.analyze-vs.down { color: #16A34A; }
+.analyze-weekdays, .analyze-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.analyze-weekdays { margin-bottom: 6px; }
+.analyze-weekdays span { text-align: center; color: var(--text-tertiary); font-size: 11px; font-weight: 700; }
+.analyze-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-soft); color: var(--text-secondary); font: inherit; cursor: pointer; padding: 2px; }
+.analyze-day.empty { background: transparent; cursor: default; }
+.analyze-day.has-spend { background: color-mix(in srgb, var(--primary) calc(var(--heat, .2) * 100%), var(--surface-soft)); color: var(--text); }
+.analyze-day.selected { border-color: var(--primary); }
+.analyze-day.today .analyze-day-num { color: var(--primary); font-weight: 800; }
+.analyze-day-num { font-size: 13px; font-weight: 600; line-height: 1; }
+.analyze-day-amount { font-size: 10px; font-weight: 700; line-height: 1; opacity: .85; }
+.analyze-day-detail { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+.analyze-day-detail-heading { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.analyze-day-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.analyze-day-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.analyze-day-row-copy small { color: var(--text-secondary); font-size: 12px; }
+.analyze-empty { color: var(--text-secondary); font-size: 13px; text-align: center; padding: 10px 0; }
+.analyze-category-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.analyze-category-main { flex: 1; min-width: 0; }
+.analyze-category-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 14px; }
+.analyze-category-top span { color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+.analyze-category-bar { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.analyze-category-bar span { display: block; height: 100%; border-radius: 999px; }
+.analyze-highlights { display: flex; flex-direction: column; gap: 12px; }
+.analyze-highlight { display: flex; align-items: center; gap: 12px; }
+.analyze-highlight > span:last-child { display: flex; flex-direction: column; }
+.analyze-highlight small { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.add-menu-list { display: flex; flex-direction: column; gap: 8px; }
+.add-menu-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; justify-content: initial; gap: 12px; text-align: left; }
