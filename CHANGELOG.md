@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v94 — 2026-12-30
+
+- Transactions page redesigned: always-visible search with clear button, All/Expense/Income segment, custom category and month pickers (no native dropdowns), active-filter chips with result count, date groups with day totals and category icons, list card fills down to the bottom navigation.
+
 ## v93 — 2026-12-30
 
 - Recent button moved under the month arrows on the right of Expense Breakdown so it no longer covers the greeting name. Breakdown card now extends down to the bottom navigation, filling the remaining space.

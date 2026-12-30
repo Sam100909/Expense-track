@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=93">
+    <link rel="stylesheet" href="style.css?v=94">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -289,24 +289,26 @@
             >
                 <h1 class="transactions-title">Transactions</h1>
                 <section class="transaction-filter-panel" aria-label="Search and filter transactions">
-                    <div class="filter-bar">
-                    <button id="toggleTransactionFilters" class="secondary-button filter-toggle" type="button" aria-expanded="false"><i class="fa-solid fa-magnifying-glass"></i> Search transaction</button>
-                    <div id="transactionAdvancedFilters" class="transaction-advanced-filters hidden"><label class="search-box" for="searchInput">
+                    <label class="tx-search" for="searchInput">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input id="searchInput" type="search" placeholder="Search transactions">
+                        <input id="searchInput" type="search" placeholder="Search transactions" autocomplete="off">
+                        <button id="clearSearchButton" class="tx-search-clear hidden" type="button" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
                     </label>
-
-                    <select id="typeFilter" class="select-input" aria-label="Filter by type">
-                        <option value="all">All types</option>
-                        <option value="income">Income</option>
-                        <option value="expense">Expense</option>
-                    </select>
-                    <select id="categoryFilter" class="select-input" aria-label="Filter by category">
-                        <option value="all">All categories</option>
-                    </select>
-                    <input id="selectedMonthInput" class="select-input month-filter" type="month" aria-label="Filter by selected month">
+                    <div class="tx-filter-row">
+                        <div class="tx-type-segment" role="group" aria-label="Filter by type">
+                            <button type="button" data-tx-type="all" class="active">All</button>
+                            <button type="button" data-tx-type="expense">Expense</button>
+                            <button type="button" data-tx-type="income">Income</button>
+                        </div>
                     </div>
+                    <div class="tx-filter-row tx-filter-buttons">
+                        <button id="categoryFilterButton" class="tx-filter-button" type="button" aria-haspopup="dialog"><i class="fa-solid fa-shapes"></i><span>All categories</span><i class="fa-solid fa-chevron-down"></i></button>
+                        <button id="monthFilterButton" class="tx-filter-button" type="button" aria-haspopup="dialog"><i class="fa-solid fa-calendar-day"></i><span>Month</span><i class="fa-solid fa-chevron-down"></i></button>
                     </div>
+                    <div class="tx-filter-meta"><span id="txResultCount"></span><span id="txActiveFilters" class="tx-active-filters"></span></div>
+                    <select id="typeFilter" class="category-select-hidden" aria-hidden="true" tabindex="-1"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+                    <select id="categoryFilter" class="category-select-hidden" aria-hidden="true" tabindex="-1"><option value="all">All categories</option></select>
+                    <input id="selectedMonthInput" class="category-select-hidden" type="hidden">
                 </section>
 
 
@@ -491,7 +493,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.93</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.94</p>
 
             </section>
 
@@ -766,6 +768,23 @@
         </div>
     </div>
 
+
+        <!-- TRANSACTION FILTER PICKERS -->
+    <div id="filterCategoryModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="filterCategoryTitle">
+        <div class="modal-card category-picker-card">
+            <div class="modal-header"><div class="category-picker-heading"><h2 id="filterCategoryTitle">All categories</h2></div><button id="closeFilterCategory" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="filterCategoryGrid" class="category-picker-grid"></div>
+        </div>
+    </div>
+    <div id="filterMonthModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="filterMonthTitle">
+        <div class="modal-card category-picker-card date-picker-card">
+            <div class="modal-header"><div class="category-picker-heading"><h2 id="filterMonthTitle">Select month</h2></div><button id="closeFilterMonth" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="date-picker-nav"><button id="filterMonthPrevYear" class="icon-button" type="button" aria-label="Previous year"><i class="fa-solid fa-chevron-left"></i></button><strong id="filterMonthYearLabel"></strong><button id="filterMonthNextYear" class="icon-button" type="button" aria-label="Next year"><i class="fa-solid fa-chevron-right"></i></button></div>
+            <div id="filterMonthGrid" class="filter-month-grid"></div>
+            <button id="filterMonthThisMonth" class="date-picker-chip filter-this-month" type="button">This month</button>
+        </div>
+    </div>
+
 <!-- VIEW TRANSACTION MODAL -->
     <div id="transactionViewModal" class="modal hidden">
         <div class="modal-card view-transaction-card">
@@ -822,7 +841,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=93"></script>
+<script type="module" src="./script.js?v=94"></script>
 
 <script>
     (function () {

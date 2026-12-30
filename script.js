@@ -1141,7 +1141,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "currencyPicker"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1221,6 +1221,16 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("recentModal")) {
         document.getElementById("recentModal").classList.add("hidden");
         document.getElementById("recentButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("filterCategoryModal")) {
+        document.getElementById("filterCategoryModal").classList.add("hidden");
+        document.getElementById("categoryFilterButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("filterMonthModal")) {
+        document.getElementById("filterMonthModal").classList.add("hidden");
+        document.getElementById("monthFilterButton")?.focus();
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -3089,16 +3099,144 @@ function setupFilters() {
 
     updateCategoryFilter();
 
-    document.getElementById("toggleTransactionFilters")?.addEventListener("click", function () {
-        const advanced = document.getElementById("transactionAdvancedFilters");
-        if (!advanced) return;
-        const open = advanced.classList.toggle("hidden") === false;
-        this.setAttribute("aria-expanded", String(open));
-        this.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> ' + t("Search transaction") + ' <i class="fa-solid fa-chevron-' + (open ? "up" : "down") + '"></i>';
-    });
+    setupTransactionFilterUI();
 
 }
 
+
+let filterMonthViewYear = null;
+
+function syncTransactionFilterUI(resultCount) {
+    const type = document.getElementById("typeFilter")?.value || "all";
+    const category = document.getElementById("categoryFilter")?.value || "all";
+    const search = document.getElementById("searchInput");
+    document.querySelectorAll("[data-tx-type]").forEach(function (button) {
+        button.classList.toggle("active", button.dataset.txType === type);
+        button.textContent = t(button.dataset.txType === "all" ? "All" : button.dataset.txType === "income" ? "Income" : "Expense");
+    });
+    const categoryLabel = document.querySelector("#categoryFilterButton span");
+    if (categoryLabel) categoryLabel.textContent = category === "all" ? t("All categories") : getCategoryDisplayName(category);
+    document.getElementById("categoryFilterButton")?.classList.toggle("has-filter", category !== "all");
+    const monthLabelEl = document.querySelector("#monthFilterButton span");
+    if (monthLabelEl) monthLabelEl.textContent = monthLabel(state.transactionMonth);
+    document.getElementById("clearSearchButton")?.classList.toggle("hidden", !search?.value);
+    const count = document.getElementById("txResultCount");
+    if (count && typeof resultCount === "number") {
+        count.textContent = getLanguage() === "zh" ? resultCount + " 筆" : resultCount + (resultCount === 1 ? " result" : " results");
+    }
+    const chips = document.getElementById("txActiveFilters");
+    if (chips) {
+        chips.innerHTML = "";
+        const addChip = function (label, clear) {
+            const chip = document.createElement("button");
+            chip.type = "button"; chip.className = "tx-filter-chip";
+            chip.innerHTML = escapeHTML(label) + ' <i class="fa-solid fa-xmark"></i>';
+            chip.addEventListener("click", clear);
+            chips.appendChild(chip);
+        };
+        if (search?.value) addChip(search.value, function () { search.value = ""; renderAllTransactions(); });
+        if (type !== "all") addChip(t(type === "income" ? "Income" : "Expense"), function () { setTransactionTypeFilter("all"); });
+        if (category !== "all") addChip(getCategoryDisplayName(category), function () { setTransactionCategoryFilter("all"); });
+    }
+}
+
+function setTransactionTypeFilter(value) {
+    const select = document.getElementById("typeFilter");
+    if (select) { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); }
+}
+function setTransactionCategoryFilter(value) {
+    const select = document.getElementById("categoryFilter");
+    if (select) { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); }
+}
+
+function renderFilterCategoryPicker() {
+    const grid = document.getElementById("filterCategoryGrid");
+    if (!grid) return;
+    document.getElementById("filterCategoryTitle").textContent = t("All categories");
+    const current = document.getElementById("categoryFilter")?.value || "all";
+    const unique = [...new Set([...categories.expense, ...categories.income])];
+    grid.innerHTML = "";
+    const addItem = function (value, label, icon, color) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "category-picker-item" + (current === value ? " selected" : "");
+        item.innerHTML = '<span class="category-picker-item-icon" style="--category-color:' + color + '"><i class="fa-solid ' + icon + '"></i></span><span class="category-picker-item-label">' + escapeHTML(label) + "</span>"
+            + (current === value ? '<i class="fa-solid fa-circle-check category-picker-check"></i>' : "");
+        item.addEventListener("click", function () {
+            document.getElementById("filterCategoryModal")?.classList.add("hidden");
+            setTransactionCategoryFilter(value);
+            document.getElementById("categoryFilterButton")?.focus();
+        });
+        grid.appendChild(item);
+    };
+    addItem("all", t("All categories"), "fa-shapes", "#7C5CFC");
+    unique.forEach(function (category) {
+        const meta = categoryMeta[category] || categoryMeta["Other"];
+        addItem(category, getCategoryDisplayName(category), meta.icon, meta.color);
+    });
+}
+
+function renderFilterMonthPicker() {
+    const grid = document.getElementById("filterMonthGrid");
+    if (!grid || filterMonthViewYear === null) return;
+    document.getElementById("filterMonthTitle").textContent = t("Select month");
+    document.getElementById("filterMonthYearLabel").textContent = String(filterMonthViewYear);
+    document.getElementById("filterMonthThisMonth").textContent = t("This month");
+    grid.innerHTML = "";
+    for (let month = 1; month <= 12; month++) {
+        const key = filterMonthViewYear + "-" + String(month).padStart(2, "0");
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "filter-month-item" + (key === state.transactionMonth ? " selected" : "");
+        item.textContent = new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(new Date(filterMonthViewYear, month - 1, 1));
+        item.addEventListener("click", function () {
+            state.transactionMonth = key;
+            document.getElementById("selectedMonthInput").value = key;
+            document.getElementById("filterMonthModal")?.classList.add("hidden");
+            renderAllTransactions();
+            document.getElementById("monthFilterButton")?.focus();
+        });
+        grid.appendChild(item);
+    }
+}
+
+function setupTransactionFilterUI() {
+    document.querySelectorAll("[data-tx-type]").forEach(function (button) {
+        button.addEventListener("click", function () { setTransactionTypeFilter(button.dataset.txType); });
+    });
+    document.getElementById("clearSearchButton")?.addEventListener("click", function () {
+        const search = document.getElementById("searchInput");
+        if (search) { search.value = ""; renderAllTransactions(); search.focus(); }
+    });
+    const categoryModal = document.getElementById("filterCategoryModal");
+    document.getElementById("categoryFilterButton")?.addEventListener("click", function () {
+        rememberOverlayReturnState(); renderFilterCategoryPicker(); categoryModal?.classList.remove("hidden");
+    });
+    document.getElementById("closeFilterCategory")?.addEventListener("click", function () { categoryModal?.classList.add("hidden"); });
+    categoryModal?.addEventListener("click", function (event) { if (event.target === categoryModal) categoryModal.classList.add("hidden"); });
+    const monthModal = document.getElementById("filterMonthModal");
+    document.getElementById("monthFilterButton")?.addEventListener("click", function () {
+        rememberOverlayReturnState();
+        filterMonthViewYear = Number(String(state.transactionMonth).slice(0, 4)) || new Date().getFullYear();
+        renderFilterMonthPicker(); monthModal?.classList.remove("hidden");
+    });
+    document.getElementById("closeFilterMonth")?.addEventListener("click", function () { monthModal?.classList.add("hidden"); });
+    monthModal?.addEventListener("click", function (event) { if (event.target === monthModal) monthModal.classList.add("hidden"); });
+    document.getElementById("filterMonthPrevYear")?.addEventListener("click", function () { filterMonthViewYear -= 1; renderFilterMonthPicker(); });
+    document.getElementById("filterMonthNextYear")?.addEventListener("click", function () { filterMonthViewYear += 1; renderFilterMonthPicker(); });
+    document.getElementById("filterMonthThisMonth")?.addEventListener("click", function () {
+        state.transactionMonth = getMonthKey(new Date());
+        document.getElementById("selectedMonthInput").value = state.transactionMonth;
+        monthModal?.classList.add("hidden");
+        renderAllTransactions();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (categoryModal && !categoryModal.classList.contains("hidden")) categoryModal.classList.add("hidden");
+        if (monthModal && !monthModal.classList.contains("hidden")) monthModal.classList.add("hidden");
+    });
+    syncTransactionFilterUI();
+}
 
 function updateCategoryFilter() {
 
@@ -3162,12 +3300,9 @@ function updateCategoryFilter() {
 }
 
 function refreshTransactionFilterLanguage() {
-    const searchButton = document.getElementById("toggleTransactionFilters"), searchInput = document.getElementById("searchInput"), type = document.getElementById("typeFilter"), category = document.getElementById("categoryFilter"), selectedMonth = document.getElementById("selectedMonthInput");
-    if (searchButton) searchButton.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> ' + t("Search transaction") + ' <i class="fa-solid fa-chevron-' + (searchButton.getAttribute("aria-expanded") === "true" ? "up" : "down") + '"></i>';
+    const searchInput = document.getElementById("searchInput");
     if (searchInput) searchInput.placeholder = t("Search transactions");
-    if (type) { type.setAttribute("aria-label", t("Filter by type")); Array.from(type.options).forEach(function (option) { option.textContent = t(option.value === "all" ? "All types" : option.value === "income" ? "Income" : "Expense"); }); }
-    if (category) category.setAttribute("aria-label", t("Filter by category"));
-    if (selectedMonth) selectedMonth.setAttribute("aria-label", t("Filter by selected month"));
+    syncTransactionFilterUI();
 }
 
 
@@ -4592,13 +4727,15 @@ function renderAllTransactions() {
         return matchesText && matchesType && matchesCategory && matchesDate;
     }).sort(sortTransactionsNewestFirst);
     container.innerHTML = "";
+    syncTransactionFilterUI(items.length);
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-receipt"></i></div><h4>' + t("No transactions for") + ' ' + escapeHTML(monthLabel(state.transactionMonth)) + '</h4></div>'; return; }
     const groups = items.reduce(function (all, item) { const key = String(item.date || ""); (all[key] ||= []).push(item); return all; }, {});
     Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); }).forEach(function (date) {
         const group = document.createElement("section"); group.className = "transaction-date-group";
         const isToday = date === getDateKey(new Date());
         const displayDate = new Date(date + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short", year: "numeric" });
-        group.innerHTML = '<h2>' + (isToday ? t("Today") + " · " : "") + escapeHTML(displayDate) + '</h2>';
+        const dayNet = groups[date].reduce(function (sum, item) { return sum + (item.type === "income" ? Number(item.amount || 0) : -Number(item.amount || 0)); }, 0);
+        group.innerHTML = '<h2><span>' + (isToday ? t("Today") + " · " : "") + escapeHTML(displayDate) + '</span><small class="tx-day-total ' + (dayNet >= 0 ? "income" : "expense") + '">' + (dayNet >= 0 ? "+" : "−") + escapeHTML(formatCurrency(Math.abs(dayNet))) + '</small></h2>';
         groups[date].forEach(function (item) {
             const row = document.createElement("article"), amountClass = item.type === "income" ? "income" : "expense";
             const note = String(item.note || "").trim();
@@ -4606,7 +4743,8 @@ function renderAllTransactions() {
             row.setAttribute("role", "button");
             row.tabIndex = 0;
             row.setAttribute("aria-label", t("View transaction") + ": " + getCategoryDisplayName(item.category || "Other") + ", " + formatCurrency(item.amount));
-            row.innerHTML = '<div class="transaction-info"><strong>' + escapeHTML(item.category || "Other") + '</strong>' + (note ? '<span class="transaction-note">' + escapeHTML(note) + '</span>' : '') + '</div><strong class="transaction-amount ' + amountClass + '">' + (item.type === "income" ? "+" : "−") + formatCurrency(item.amount) + '</strong>';
+            const meta = categoryMeta[item.category] || categoryMeta["Other"];
+            row.innerHTML = '<span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><div class="transaction-info"><strong>' + escapeHTML(item.category || "Other") + '</strong>' + (note ? '<span class="transaction-note">' + escapeHTML(note) + '</span>' : '') + '</div><strong class="transaction-amount ' + amountClass + '">' + (item.type === "income" ? "+" : "−") + formatCurrency(item.amount) + '</strong>';
             row.querySelector(".transaction-info strong").textContent = getCategoryDisplayName(item.category || "Other") + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
             row.addEventListener("click", function () { openTransactionView(item); });
             row.addEventListener("keydown", function (event) {
@@ -5603,7 +5741,7 @@ function setupBudgetLegacy2() {
 
 const translations = {
     zh: {
-        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Select date":"選擇日期", "Yesterday":"昨天", "Recent transactions":"最近交易", "Recent":"最近", "View all":"查看全部", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
+        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Select date":"選擇日期", "Yesterday":"昨天", "Recent transactions":"最近交易", "Recent":"最近", "All":"全部", "Select month":"選擇月份", "This month":"本月", "View all":"查看全部", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
     }
 };
 
