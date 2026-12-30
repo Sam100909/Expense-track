@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.9 — 2026-12-30
+
+- Removed the "Expense Breakdown" title from the dashboard card; month label and Recent button remain, header strip still swipes to change month.
+
 ## 1.1.8 — 2026-12-30
 
 - Page swipe: incoming page is opaque, full-height and aligned to its natural position, so pages no longer ghost through each other or jump on settle.
