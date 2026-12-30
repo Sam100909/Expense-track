@@ -2,6 +2,12 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.7.0 — 2026-12-30
+
+- Analyze has its own month now: swiping months on Analyze no longer changes the Dashboard ring month. Dashboard month changes only from the Dashboard month picker.
+- Analyze month swipe is finger-following with a buffered slide/fade, like page switching, instead of an instant jump.
+- Page-swipe flicker: swipe navigation rewritten. Pages are no longer moved into a temporary overlay (which shifted layout twice per swipe) and entrance fade-in animations are no longer replayed on swipe arrival (removing the suppression class used to restart them). The current page slides in place and the neighbour slides in as a fixed layer sized exactly like it.
+
 ## 1.6.2 — 2026-12-30
 
 - Transaction form flow: pressing Enter after typing the amount opens the category picker directly instead of submitting. Picking a category returns to the form, where date and note remain the user's choice.

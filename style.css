@@ -2678,9 +2678,8 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 
 /* Page swipe: finger-following, incoming page opaque and above current */
 .page.swipe-dragging { position: relative; z-index: 5; opacity: 1 !important; animation: none !important; will-change: transform; }
-.page.swipe-neighbor { display: block !important; position: fixed; z-index: 10; margin: 0; overflow: hidden; opacity: 1 !important; background: #f5f5f7; box-shadow: 0 0 40px rgba(0,0,0,.12); animation: none !important; will-change: transform; pointer-events: none; }
-body.dark .page.swipe-neighbor { background: #19191d; }
-#analyzePage.swipe-neighbor { display: flex !important; }
+.page.swipe-neighbor { display: block !important; position: fixed; z-index: 6; margin: 0; max-width: none; overflow: hidden; opacity: 1 !important; background: var(--background); animation: none !important; will-change: transform; pointer-events: none; }
+#dashboardPage.swipe-neighbor, #transactionsPage.swipe-neighbor, #analyzePage.swipe-neighbor { display: flex !important; flex-direction: column; }
 .page.no-page-enter, .page.no-page-enter *, .page.swipe-neighbor * { animation: none !important; }
 
 /* Analyze: selected day stays readable on the filled cell */
