@@ -2829,28 +2829,12 @@ body.dark #categoryListModal .chart-legend-item {
 #allTransactions .transaction-item:last-child { border-bottom: 0; }
 #allTransactions .transaction-item:hover { transform: none; box-shadow: none; }
 
-/* Analysis month swipe: outgoing month clone slides beside the incoming month, like the page swipe */
-.analyze-month-clone { overflow-y: auto; }
-.analyze-month-clone { overflow: hidden; display: none; flex-direction: column; padding-bottom: 0; }
-.analyze-month-clone { display: flex; }
-.analyze-month-clone .page-header { margin-bottom: 0; }
-.analyze-month-clone .page-header h1 { font-size: 30px; }
-.analyze-month-clone .analyze-card { margin-bottom: 0; }
-.analyze-month-clone .analyze-vs { margin-top: 7px; }
-.analyze-month-clone .analyze-vs:empty { display: none; }
-.analyze-month-clone .analyze-day { aspect-ratio: auto; }
-.analyze-month-clone .analyze-empty { padding: 4px 0; }
-.analyze-month-clone { height: calc(100dvh - 118px); }
-.analyze-month-clone { gap: 8px; }
-.analyze-month-clone .analyze-card { padding: 11px 14px; border-radius: 22px; }
+/* Analysis month swipe: only the calendar card moves; the outgoing
+   month is a fixed clone of the card sliding beside the incoming one */
+.analyze-month-clone { position: fixed; z-index: 6; margin: 0; padding: 11px 14px; border-radius: 22px; overflow: hidden; pointer-events: none; will-change: transform; }
 .analyze-month-clone .analyze-card-heading { margin-bottom: 7px; }
 .analyze-month-clone .analyze-card-heading h3 { font-size: 15px; }
-.analyze-month-clone .analyze-summary-grid span { font-size: 11px; }
-.analyze-month-clone .analyze-summary-grid strong { font-size: 16px; }
 .analyze-month-clone .analyze-weekdays { margin-bottom: 4px; }
 .analyze-month-clone .analyze-calendar, .analyze-month-clone .analyze-weekdays { gap: 4px; }
-.analyze-month-clone .analyze-day { height: clamp(30px, 4.2dvh, 38px); border-radius: 9px; }
+.analyze-month-clone .analyze-day { aspect-ratio: auto; height: clamp(30px, 4.2dvh, 38px); border-radius: 9px; }
 .analyze-month-clone .analyze-day-num { font-size: 12px; }
-.analyze-month-clone .analyze-trend-card { flex: 1; min-height: 0; overflow: hidden; }
-.analyze-month-clone .analyze-trend-card { display: flex; flex-direction: column; }
-.analyze-month-clone { position: fixed; z-index: 6; display: flex; flex-direction: column; margin: 0; overflow: hidden; background: var(--background); pointer-events: none; will-change: transform; }

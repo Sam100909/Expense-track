@@ -4803,12 +4803,13 @@ function setupAddMenu() {
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
     let analyzeSwipe = null, analyzeSwipeSuppressClickUntil = 0;
     const calendarCard = document.getElementById("analyzeCalendar");
-    const analyzePage = document.getElementById("analyzePage");
-    // Month swipe mirrors the page swipe: the current month slides out
-    // under the finger while the neighbouring month slides in beside it,
-    // with no fade and no blank gap. The outgoing month is a fixed clone;
-    // the real page re-renders as the neighbouring month and slides in.
-    // Cancelling restores the original month and selected day.
+    const calendarSection = document.querySelector(".analyze-calendar-card");
+    // Month swipe: only the calendar card moves. It slides out under the
+    // finger while the neighbouring month's calendar slides in beside it,
+    // like the page swipe but scoped to the card. The summary and trend
+    // cards stay still and keep the old month's values during the drag;
+    // they update when the swipe commits. Cancelling restores the
+    // original month and selected day.
     const monthKeyShifted = function (key, delta) {
         const [year, month] = key.split("-").map(Number);
         const index = year * 12 + month - 1 + delta;
@@ -4818,14 +4819,14 @@ function setupAddMenu() {
     const applyAnalyzeDrag = function (dx) {
         if (!analyzeSwipe || !analyzeSwipe.clone) return;
         analyzeSwipe.clone.style.transform = "translateX(" + dx + "px)";
-        analyzePage.style.transform = "translateX(" + (dx + analyzeSwipe.direction * analyzeSwipe.width) + "px)";
+        calendarSection.style.transform = "translateX(" + (dx + analyzeSwipe.direction * analyzeSwipe.width) + "px)";
     };
     const beginAnalyzeDrag = function (dx) {
         const direction = dx < 0 ? 1 : -1;
         const neighborMonth = monthKeyShifted(state.analyzeMonth, direction);
-        if (!neighborMonth || !analyzePage) return false;
-        const rect = analyzePage.getBoundingClientRect();
-        const clone = analyzePage.cloneNode(true);
+        if (!neighborMonth || !calendarSection) return false;
+        const rect = calendarSection.getBoundingClientRect();
+        const clone = calendarSection.cloneNode(true);
         clone.removeAttribute("id");
         clone.querySelectorAll("[id]").forEach(function (el) { el.removeAttribute("id"); });
         clone.setAttribute("aria-hidden", "true");
@@ -4840,18 +4841,25 @@ function setupAddMenu() {
         analyzeSwipe.clone = clone;
         analyzeSwipe.fromMonth = state.analyzeMonth;
         analyzeSwipe.fromSelectedDate = analyzeSelectedDate;
-        analyzePage.classList.add("no-page-enter");
-        analyzePage.style.transition = "none";
-        analyzePage.style.willChange = "transform";
+        calendarSection.style.transition = "none";
+        calendarSection.style.willChange = "transform";
+        // Keep summary/trend on the old month while only the calendar moves.
+        const keepIds = ["analyzeIncome", "analyzeExpenses", "analyzeSaved", "analyzeSavedRate", "analyzeVsLastMonth", "analyzeTrendPeak"];
+        const kept = keepIds.map(function (id) { const el = document.getElementById(id); return el ? { el: el, text: el.textContent, className: el.className } : null; });
+        const trendChart = document.getElementById("analyzeTrendChart");
+        const keptTrend = trendChart ? trendChart.innerHTML : null;
         state.analyzeMonth = neighborMonth;
         renderAnalyzePage();
+        kept.forEach(function (item) { if (item) { item.el.textContent = item.text; item.el.className = item.className; } });
+        if (trendChart && keptTrend !== null) trendChart.innerHTML = keptTrend;
         return true;
     };
     calendarCard?.addEventListener("touchstart", function (event) {
         if (event.touches.length !== 1) return;
+        document.querySelectorAll(".analyze-month-clone").forEach(function (el) { el.remove(); });
         analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false, startTime: Date.now(), clone: null, direction: 0, width: 0 };
     }, { passive: true });
-    calendarCard?.addEventListener("touchmove", function (event) {
+    document.addEventListener("touchmove", function (event) {
         if (!analyzeSwipe || event.touches.length !== 1) return;
         const dx = event.touches[0].clientX - analyzeSwipe.x;
         const dy = event.touches[0].clientY - analyzeSwipe.y;
@@ -4874,23 +4882,25 @@ function setupAddMenu() {
         const velocity = Math.abs(swipe.dx) / Math.max(1, Date.now() - swipe.startTime);
         const commit = Math.abs(swipe.dx) > swipe.width * 0.28 || (Math.abs(swipe.dx) > 45 && velocity > 0.45);
         analyzeSwipe = swipe;
-        [swipe.clone, analyzePage].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
+        [swipe.clone, calendarSection].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
         applyAnalyzeDrag(commit ? -swipe.direction * swipe.width : 0);
         analyzeSwipe = null;
         setTimeout(function () {
             swipe.clone.remove();
-            analyzePage.style.transform = "";
-            analyzePage.style.transition = "";
-            analyzePage.style.willChange = "";
+            calendarSection.style.transform = "";
+            calendarSection.style.transition = "";
+            calendarSection.style.willChange = "";
             if (!commit) {
                 state.analyzeMonth = swipe.fromMonth;
                 analyzeSelectedDate = swipe.fromSelectedDate;
-                renderAnalyzePage();
             }
+            // Commit: summary/trend now catch up to the new month.
+            // Cancel: everything is back to the original month.
+            renderAnalyzePage();
         }, 250);
     };
-    calendarCard?.addEventListener("touchend", finishAnalyzeSwipe, { passive: true });
-    calendarCard?.addEventListener("touchcancel", finishAnalyzeSwipe, { passive: true });
+    document.addEventListener("touchend", finishAnalyzeSwipe, { passive: true });
+    document.addEventListener("touchcancel", finishAnalyzeSwipe, { passive: true });
     document.getElementById("analyzeCalendar")?.addEventListener("click", function (event) {
         if (Date.now() < analyzeSwipeSuppressClickUntil) return;
         const cell = event.target.closest("[data-analyze-date]");

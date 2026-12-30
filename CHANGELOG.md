@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.12.3 — 2026-12-30
+
+- Analysis month swipe scoped to the calendar card only (Bryan's clarification: only the month box should move): the calendar card slides out under the finger while the neighbouring month's calendar slides in beside it; the title, summary and trend cards stay still, keep the old month's values during the drag, and update when the swipe commits. Also fixed the swipe sticking mid-drag with the clone left on screen (found by Bryan on his phone): re-rendering the calendar at drag start destroys the touched day cell, so touchmove/touchend stopped bubbling to the calendar and the finish handler never ran. Move/end/cancel now listen on the document, like the page swipe, and any leftover clone is cleared when a new calendar touch starts.
+
 ## 1.12.2 — 2026-12-30
 
 - Analysis calendar month swipe reworked to match the page swipe (Bryan's request): the current month slides out under the finger while the neighbouring month slides in beside it, continuously, with no fade-out/fade-in flash. Implemented as a fixed clone of the outgoing month plus the real page re-rendered as the neighbouring month; commit threshold and velocity match the page swipe, and cancelling restores the original month and selected day.
