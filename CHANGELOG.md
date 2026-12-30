@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.13.3 — 2026-12-30
+
+- Pressing Enter in the converter amount now dismisses the keyboard to reveal the live result (Bryan pressed Enter and nothing happened; the input is not in a form, so Enter had no action). Same for transaction search. Converter boxes use short currency names (Ringgit, Aussie Dollar) so nothing ellipsises in the narrow side-by-side cards; the picker keeps full names.
+
 ## 1.13.2 — 2026-12-30
 
 - Deleted the hidden native "All types" / "All categories" selects (and the hidden month input) that surfaced on Bryan's Transactions page — he never asked for those controls; the Filters dialog is the only filter UI. Transaction filter state now lives in a JS object instead of hidden DOM selects, and the remaining hidden picker selects are hardened with `display:none !important` so they can never surface.

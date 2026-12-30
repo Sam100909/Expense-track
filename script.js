@@ -2684,6 +2684,9 @@ function formatCurrency(amount) {
 ========================================================= */
 
 function setupFilters() {
+    document.getElementById("searchInput")?.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") { event.preventDefault(); event.target.blur(); }
+    });
 
     [
         "searchInput"
@@ -4577,7 +4580,8 @@ function updateConverterCurrencyCards() {
         const flag = document.getElementById(prefix + "Flag"), codeLabel = document.getElementById(prefix + "Code"), nameLabel = document.getElementById(prefix + "Name"), symbol = document.getElementById(prefix + "Symbol");
         if (flag) flag.textContent = details.flag;
         if (codeLabel) codeLabel.textContent = details.code;
-        if (nameLabel) nameLabel.textContent = details.name;
+        const shortNames = { MYR: "Ringgit", AUD: "Aussie Dollar" };
+        if (nameLabel) nameLabel.textContent = shortNames[details.code] || details.name;
         if (symbol) symbol.textContent = details.symbol;
     });
 }
@@ -5055,6 +5059,9 @@ function setupCurrencyConverter() {
     const picker = document.getElementById("currencyPicker");
     const modal = document.getElementById("converterModal");
     if (!amount || !from || !to || !swap || !modal) return;
+    amount.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") { event.preventDefault(); amount.blur(); }
+    });
     // From defaults to the user's own currency; To defaults to USD
     // (or MYR when the user's currency already is USD).
     const own = normalizeCurrencyCode(state.currency || "MYR");
