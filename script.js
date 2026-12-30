@@ -56,8 +56,6 @@ function setupNativeShell() {
     if (appPlugin) {
         appPlugin.addListener("backButton", function () {
             if (closeTopOverlayForBack()) return;
-            if (state.activeModal === "expense-category") { closeExpenseCategory(); return; }
-            if (state.activeModal === "expense-analysis") { closeExpenseAnalysis(); return; }
             if (state.activeModal === "dashboard-month") { history.back(); return; }
             if (state.activeModal && history.state?.expenseTracker && history.state.modal) { history.back(); return; }
             if (document.getElementById("sidebar")?.classList.contains("open")) { closeSidebarMenu(); return; }
@@ -115,7 +113,6 @@ const state = {
     overlayReturnState: null,
     selectedMonth: getMonthKey(new Date()),
     transactionMonth: getMonthKey(new Date()),
-    analysisType: "expense",
     selectedDate: getDateKey(new Date()),
     followingToday: true,
     currentBudget: null,
@@ -125,8 +122,6 @@ const state = {
     dashboardUid: null,
     dashboardSignature: null,
     dashboardSpendingSignature: null,
-    dashboardRenderCounts: { amount: 0, chartCreate: 0, chartUpdate: 0, empty: 0 },
-    syncStatus: navigator.onLine ? "synced" : "offline",
     hasPendingWrites: false,
     syncFailed: false,
     transactionSubmitting: false,
@@ -176,7 +171,6 @@ const categories = {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    console.log("Expense Tracker JS started");
 
     setupLogin();
     setupGuestLogin();
@@ -195,8 +189,6 @@ document.addEventListener("DOMContentLoaded", function () {
     scheduleGreetingBoundaryCheck();
     updateAll();
     applyLanguage(getLanguage());
-    scheduleDashboardLayoutAssertion();
-    window.addEventListener("resize", scheduleDashboardLayoutAssertion, { passive: true });
     document.addEventListener("visibilitychange", function () {
         if (!document.hidden) { updateTodayDateLabel(); updateGreeting(); scheduleGreetingBoundaryCheck(); updateDashboard(); }
     });
@@ -214,7 +206,6 @@ onAuthStateChanged(auth, function (user) {
 
     if (user) {
 
-        console.log("User signed in:", user);
 
         state.currentUser = user;
         state.guestMode = false;
@@ -233,7 +224,6 @@ onAuthStateChanged(auth, function (user) {
 
     } else {
 
-        console.log("No user signed in.");
 
         if (!state.guestMode) {
 
@@ -268,7 +258,6 @@ function setupLogin() {
     const loginButton =
         document.getElementById("loginButton");
 
-    console.log("LOGIN BUTTON:", loginButton);
 
     if (!loginButton) {
         console.error("loginButton not found");
@@ -277,11 +266,9 @@ function setupLogin() {
 
     loginButton.addEventListener("click", async function () {
 
-        console.log("GOOGLE BUTTON CLICKED");
 
         try {
 
-            console.log("Opening Google popup...");
 
             const result =
                 await signInWithNativeGoogle() ||
@@ -290,10 +277,6 @@ function setupLogin() {
                     googleProvider
                 );
 
-            console.log(
-                "GOOGLE LOGIN SUCCESS:",
-                result.user
-            );
 
             state.currentUser =
                 result.user;
@@ -363,7 +346,6 @@ function setupGuestLogin() {
         "click",
         function () {
 
-            console.log("Guest mode");
 
             state.guestMode = true;
             state.currentUser = null;
@@ -1173,7 +1155,6 @@ function navigateToPage(pageName) {
 }
 
 
-
 function closeSidebarMenu() {
 
     const sidebar =
@@ -1207,7 +1188,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1217,10 +1198,6 @@ function clearModalDisplay() {
     if (visible("budgetModal")) hideBudgetModal({ discard: true });
     if (visible("colourModal")) hideAppearanceModal();
     ids.forEach(id => document.getElementById(id)?.classList.add("hidden"));
-    const analysis = document.getElementById("expenseAnalysisModal");
-    if (analysis) analysis.inert = false;
-    const category = document.getElementById("expenseCategoryModal");
-    if (category) delete category.dataset.category;
     state.activeModal = null;
     state.editingTransactionId = null;
     document.body.classList.remove("modal-open");
@@ -1453,49 +1430,6 @@ function showPage(pageName, historyMode = "push") {
     closeSidebarMenu();
 
     updateAll();
-    scheduleDashboardLayoutAssertion();
-
-}
-
-/* Development-only layout guard; remove when mobile viewport coverage is automated. */
-function scheduleDashboardLayoutAssertion() {
-    window.requestAnimationFrame(function () {
-        const viewportWidth = window.innerWidth;
-        const app = document.getElementById("app");
-        if (state.currentPage !== "dashboard" || viewportWidth < 360 || viewportWidth > 430 || app?.classList.contains("hidden")) return;
-        const minimumWidth = viewportWidth - 40;
-        [".topbar", "#dashboardPage .balance-card", "#dashboardPage .dashboard-spending-card"].forEach(function (selector) {
-            const element = document.querySelector(selector);
-            if (!element) return;
-            const rect = element.getBoundingClientRect();
-            console.assert(
-                rect.width >= minimumWidth && rect.left <= 20 && rect.right >= viewportWidth - 20,
-                "Dashboard mobile layout assertion failed: " + selector,
-                { viewportWidth: viewportWidth, minimumWidth: minimumWidth, left: rect.left, right: rect.right, width: rect.width }
-            );
-        });
-    });
-}
-
-
-function setupMobileBackNavigation() {
-
-    document
-        .querySelectorAll("[data-back]")
-        .forEach(function (button) {
-
-            button.addEventListener(
-                "click",
-                function () {
-
-                    if (state.currentPage !== "dashboard") {
-                        history.back();
-                    }
-
-                }
-            );
-
-        });
 
 }
 
@@ -1966,23 +1900,11 @@ function restoreModalFromHistory(entry) {
         }
     }
 
-    if (entry.modal === "expense-category") {
-        showExpenseAnalysis({ fromHistory: true, type: entry.analysisType });
-        showExpenseCategory(entry.category, { fromHistory: true });
-        return;
-    }
-
-    if (entry.modal === "expense-analysis") {
-        hideExpenseCategory();
-        showExpenseAnalysis({ fromHistory: true, type: entry.analysisType });
-        return;
-    }
 
     hideTransactionModal();
     hideTransactionView();
     hideBudgetModal();
     hideAppearanceModal();
-    hideExpenseAnalysis();
 
 }
 
@@ -2528,165 +2450,10 @@ function resetTransactionForm() {
    CALCULATIONS
 ========================================================= */
 
-function getAllTransactionsIncomeLegacy() {
-
-    return state.transactions
-        .filter(function (transaction) {
-
-            return (
-                transaction.type ===
-                "income"
-            );
-
-        })
-        .reduce(function (
-            total,
-            transaction
-        ) {
-
-            return (
-                total +
-                Number(
-                    transaction.amount
-                )
-            );
-
-        }, 0);
-
-}
-
-
-function getAllTransactionsExpensesLegacy() {
-
-    return state.transactions
-        .filter(function (transaction) {
-
-            return (
-                transaction.type ===
-                "expense"
-            );
-
-        })
-        .reduce(function (
-            total,
-            transaction
-        ) {
-
-            return (
-                total +
-                Number(
-                    transaction.amount
-                )
-            );
-
-        }, 0);
-
-}
-
-
-function getAllTransactionsBalanceLegacy() {
-
-    return (
-        getAllTransactionsIncomeLegacy() -
-        getAllTransactionsExpensesLegacy()
-    );
-
-}
-
 
 /* =========================================================
    DASHBOARD
 ========================================================= */
-
-function updateDashboardLegacy() {
-
-    const income =
-        getAllTransactionsIncomeLegacy();
-
-    const expenses =
-        getAllTransactionsExpensesLegacy();
-
-    const balance =
-        getAllTransactionsBalanceLegacy();
-
-
-    setMoney(
-        "balanceAmount",
-        balance
-    );
-
-    setMoney(
-        "incomeAmount",
-        income
-    );
-
-    setMoney(
-        "expenseAmount",
-        expenses
-    );
-
-
-    const status =
-        document.getElementById(
-            "balanceStatus"
-        );
-
-
-    if (status) {
-
-        if (balance > 0) {
-
-            status.textContent =
-                "Healthy";
-
-        } else if (balance === 0) {
-
-            status.textContent =
-                "Balanced";
-
-        } else {
-
-            status.textContent =
-                "Over budget";
-
-        }
-
-    }
-
-
-    renderRecentTransactionsLegacy();
-
-}
-
-
-function setMoney(id, amount) {
-
-    const element =
-        document.getElementById(id);
-
-
-    if (!element) {
-        return;
-    }
-
-
-    if (
-        !state.balanceVisible &&
-        id === "balanceAmount"
-    ) {
-
-        element.textContent =
-            "RM •••••";
-
-        return;
-
-    }
-
-
-    element.textContent =
-        formatCurrency(amount);
-
-}
 
 
 function formatCurrency(amount) {
@@ -2733,419 +2500,10 @@ function formatCurrency(amount) {
    RECENT TRANSACTIONS
 ========================================================= */
 
-function renderRecentTransactionsLegacy() {
-
-    const container =
-        document.getElementById(
-            "recentTransactions"
-        );
-
-
-    if (!container) {
-        return;
-    }
-
-
-    container.innerHTML = "";
-
-
-    if (
-        state.transactions.length === 0
-    ) {
-
-        container.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fa-solid fa-receipt"></i>
-                </div>
-
-                <h4>No transactions yet</h4>
-
-                <p>
-                    Add your first transaction
-                    to get started.
-                </p>
-
-                <button
-                    class="primary-button"
-                    id="recentEmptyAdd"
-                    type="button"
-                >
-                    <i class="fa-solid fa-plus"></i>
-                    Add transaction
-                </button>
-            </div>
-        `;
-
-
-        const button =
-            document.getElementById(
-                "recentEmptyAdd"
-            );
-
-
-        if (button) {
-
-            button.addEventListener(
-                "click",
-                function () {
-
-                    openTransactionModal(
-                        "expense"
-                    );
-
-                }
-            );
-
-        }
-
-
-        return;
-
-    }
-
-
-    state.transactions
-        .slice(0, 5)
-        .forEach(function (transaction) {
-
-            container.appendChild(
-                createTransactionElement(
-                    transaction
-                )
-            );
-
-        });
-
-}
-
-
-function createTransactionElement(
-    transaction
-) {
-
-    const item =
-        document.createElement(
-            "div"
-        );
-
-
-    item.className =
-        "transaction-item";
-
-
-    const icon =
-        transaction.type === "income"
-            ? "fa-arrow-down"
-            : transaction.category === "Car Maintenance"
-                ? "fa-screwdriver-wrench"
-                : "fa-arrow-up";
-
-
-    const sign =
-        transaction.type === "income"
-            ? "+"
-            : "-";
-
-
-    const amountClass =
-        transaction.type === "income"
-            ? "income"
-            : "expense";
-
-
-    item.innerHTML = `
-        <div class="transaction-icon ${amountClass}">
-            <i class="fa-solid ${icon}"></i>
-        </div>
-
-        <div class="transaction-info">
-            <strong>
-                ${escapeHTML(
-                    transaction.category
-                )}
-            </strong>
-
-            <span>
-                ${escapeHTML(
-                    transaction.note ||
-                    transaction.date
-                )}
-            </span>
-        </div>
-
-        <div class="transaction-amount ${amountClass}">
-            ${sign}${formatCurrency(
-                transaction.amount
-            )}
-        </div>
-    `;
-
-    item.addEventListener("click", function () {
-        openTransactionView(transaction);
-    });
-
-
-    return item;
-
-}
-
 
 /* =========================================================
    TRANSACTIONS PAGE
 ========================================================= */
-
-function renderAllTransactionsLegacy() {
-
-    const container =
-        document.getElementById(
-            "allTransactions"
-        );
-
-
-    if (!container) {
-        return;
-    }
-
-
-    const searchElement =
-        document.getElementById(
-            "searchInput"
-        );
-
-    const typeElement =
-        document.getElementById(
-            "typeFilter"
-        );
-
-    const categoryElement =
-        document.getElementById(
-            "categoryFilter"
-        );
-
-    const dateElement =
-        document.getElementById(
-            "dateFilter"
-        );
-
-
-    const search =
-        searchElement
-            ? searchElement.value
-                .toLowerCase()
-            : "";
-
-
-    const type =
-        typeElement
-            ? typeElement.value
-            : "all";
-
-
-    const category =
-        categoryElement
-            ? categoryElement.value
-            : "all";
-
-
-    const dateFilter =
-        dateElement
-            ? dateElement.value
-            : "all";
-
-
-    const filtered =
-        state.transactions.filter(
-            function (transaction) {
-
-                const categoryText =
-                    String(
-                        transaction.category ||
-                        ""
-                    ).toLowerCase();
-
-                const noteText =
-                    String(
-                        transaction.note ||
-                        ""
-                    ).toLowerCase();
-
-
-                const matchesSearch =
-                    categoryText.includes(
-                        search
-                    ) ||
-                    noteText.includes(
-                        search
-                    );
-
-
-                const matchesType =
-                    type === "all" ||
-                    transaction.type === type;
-
-
-                const matchesCategory =
-                    category === "all" ||
-                    transaction.category ===
-                    category;
-
-
-                let matchesDate = true;
-
-
-                if (
-                    dateFilter !== "all"
-                ) {
-
-                    const transactionDate =
-                        new Date(
-                            transaction.date +
-                            "T00:00:00"
-                        );
-
-                    const today =
-                        new Date();
-
-
-                    if (
-                        dateFilter === "today"
-                    ) {
-
-                        matchesDate =
-                            transactionDate
-                                .toDateString() ===
-                            today.toDateString();
-
-                    }
-
-
-                    if (
-                        dateFilter === "week"
-                    ) {
-
-                        const weekAgo =
-                            new Date();
-
-                        weekAgo.setDate(
-                            today.getDate() -
-                            7
-                        );
-
-                        matchesDate =
-                            transactionDate >=
-                            weekAgo;
-
-                    }
-
-
-                    if (
-                        dateFilter === "month"
-                    ) {
-
-                        matchesDate =
-                            transactionDate
-                                .getMonth() ===
-                            today.getMonth() &&
-                            transactionDate
-                                .getFullYear() ===
-                            today.getFullYear();
-
-                    }
-
-                }
-
-
-                return (
-                    matchesSearch &&
-                    matchesType &&
-                    matchesCategory &&
-                    matchesDate
-                );
-
-            }
-        );
-
-
-    container.innerHTML = "";
-
-
-    if (
-        filtered.length === 0
-    ) {
-
-        container.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">
-                    <i class="fa-solid fa-receipt"></i>
-                </div>
-
-                <h4>No transactions found</h4>
-            </div>
-        `;
-
-        return;
-
-    }
-
-
-    filtered.forEach(
-        function (transaction) {
-
-            const element =
-                createTransactionElement(
-                    transaction
-                );
-
-
-            const deleteButton =
-                document.createElement(
-                    "button"
-                );
-
-
-            deleteButton.className =
-                "icon-button transaction-delete";
-
-            deleteButton.type =
-                "button";
-
-            deleteButton.innerHTML =
-                '<i class="fa-solid fa-trash"></i>';
-
-            deleteButton.setAttribute(
-                "aria-label",
-                "Delete transaction"
-            );
-
-
-            deleteButton.addEventListener(
-                "click",
-                function (event) {
-
-                    event.stopPropagation();
-
-                    deleteTransaction(
-                        transaction.id
-                    );
-
-                }
-            );
-
-
-            element.appendChild(
-                deleteButton
-            );
-
-
-            container.appendChild(
-                element
-            );
-
-        }
-    );
-
-}
 
 
 /* =========================================================
@@ -3396,209 +2754,6 @@ function refreshTransactionFilterLanguage() {
 /* =========================================================
    ANALYTICS
 ========================================================= */
-
-function updateAnalyticsLegacy() {
-
-    const income =
-        getAllTransactionsIncomeLegacy();
-
-    const expenses =
-        getAllTransactionsExpensesLegacy();
-
-    const savings =
-        income - expenses;
-
-
-    setMoney(
-        "analyticsIncome",
-        income
-    );
-
-    setMoney(
-        "analyticsExpenses",
-        expenses
-    );
-
-    setMoney(
-        "analyticsSavings",
-        savings
-    );
-
-
-    const count =
-        document.getElementById(
-            "analyticsCount"
-        );
-
-
-    if (count) {
-
-        count.textContent =
-            state.transactions.length;
-
-    }
-
-
-    renderCategoryChart();
-
-}
-
-
-function renderCategoryChart() {
-
-    const container =
-        document.getElementById(
-            "categoryChart"
-        );
-
-
-    if (!container) {
-        return;
-    }
-
-
-    const expenses =
-        state.transactions.filter(
-            function (transaction) {
-
-                return (
-                    transaction.type ===
-                    "expense"
-                );
-
-            }
-        );
-
-
-    if (
-        expenses.length === 0
-    ) {
-
-        container.innerHTML = `
-            <div class="empty-state">
-                <p>
-                    Add transactions to see
-                    your spending breakdown.
-                </p>
-            </div>
-        `;
-
-        return;
-
-    }
-
-
-    const totals = {};
-
-
-    expenses.forEach(
-        function (transaction) {
-
-            if (
-                !totals[
-                    transaction.category
-                ]
-            ) {
-
-                totals[
-                    transaction.category
-                ] = 0;
-
-            }
-
-
-            totals[
-                transaction.category
-            ] += Number(
-                transaction.amount
-            );
-
-        }
-    );
-
-
-    const total =
-        Object.values(totals)
-            .reduce(
-                function (
-                    sum,
-                    value
-                ) {
-
-                    return sum + value;
-
-                },
-                0
-            );
-
-
-    container.innerHTML = "";
-
-
-    Object.entries(totals)
-        .sort(
-            function (a, b) {
-
-                return b[1] - a[1];
-
-            }
-        )
-        .forEach(
-            function (
-                [category, amount]
-            ) {
-
-                const percentage =
-                    total === 0
-                        ? 0
-                        : (
-                            amount /
-                            total
-                        ) * 100;
-
-
-                const row =
-                    document.createElement(
-                        "div"
-                    );
-
-
-                row.className =
-                    "category-row";
-
-
-                row.innerHTML = `
-                    <div class="category-row-top">
-                        <strong>
-                            ${escapeHTML(
-                                category
-                            )}
-                        </strong>
-
-                        <span>
-                            ${formatCurrency(
-                                amount
-                            )}
-                        </span>
-                    </div>
-
-                    <div class="category-bar">
-                        <div
-                            class="category-bar-fill"
-                            style="width:${percentage}%"
-                        ></div>
-                    </div>
-                `;
-
-
-                container.appendChild(
-                    row
-                );
-
-            }
-        );
-
-}
 
 
 /* =========================================================
@@ -4178,65 +3333,6 @@ function updateDashboardControlsVisibility() {
    LOCAL SETTINGS
 ========================================================= */
 
-function loadLocalSettingsLegacy() {
-
-    const currency =
-        localStorage.getItem(
-            "expense_currency"
-        );
-
-
-    if (currency) {
-
-        state.currency =
-            currency;
-
-
-        const select =
-            document.getElementById(
-                "currencySelect"
-            );
-
-
-        if (select) {
-            select.value =
-                currency;
-        }
-
-    }
-
-
-    const theme =
-        localStorage.getItem(
-            "expense_theme"
-        );
-
-
-    if (theme) {
-
-        applyTheme(theme);
-
-
-        document
-            .querySelectorAll(
-                "[data-theme]"
-            )
-            .forEach(
-                function (button) {
-
-                    button.classList.toggle(
-                        "active",
-                        button.dataset.theme ===
-                        theme
-                    );
-
-                }
-            );
-
-    }
-
-}
-
 
 /* =========================================================
    THEME
@@ -4303,7 +3399,6 @@ function updateAll() {
 
     updateDashboard();
 
-    updateAnalytics();
 
     updateCategoryFilter();
 
@@ -4325,7 +3420,6 @@ function updateAll() {
     }
 
     updateGreeting();
-    renderExpenseAnalysis();
     renderAnalyzePage();
 
 }
@@ -4452,7 +3546,6 @@ function showToast(
 
 function setSyncStatus(status) {
     const resolvedStatus = !navigator.onLine ? "offline" : status;
-    state.syncStatus = resolvedStatus;
     const element = document.getElementById("syncStatus");
     if (!element) return;
     element.hidden = resolvedStatus !== "failed";
@@ -4611,15 +3704,7 @@ function sortTransactionsNewestFirst(a, b) {
     return bTime - aTime || String(b.id).localeCompare(String(a.id));
 }
 
-function getIncome() {
-    return getSelectedMonthTransactions().filter(function (item) { return item.type === "income"; })
-        .reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
-}
 
-function getExpenses() {
-    return getSelectedMonthTransactions().filter(function (item) { return item.type === "expense"; })
-        .reduce(function (sum, item) { return sum + Number(item.amount || 0); }, 0);
-}
 
 function getAllTimeBalance() {
     return state.transactions.reduce(function (balance, item) {
@@ -4634,8 +3719,6 @@ function updateMonthUI() {
     if (input) input.value = state.transactionMonth;
     const label = document.getElementById("dashboardMonthLabel");
     if (label) label.textContent = monthLabel().toLocaleUpperCase(getLocale());
-    const picker = document.getElementById("dashboardMonthInput");
-    if (picker) picker.value = state.selectedMonth;
 }
 
 function updateTodayDateLabel() {
@@ -4678,62 +3761,6 @@ function shiftDashboardMonth(delta) {
     setSelectedMonth(String(Math.floor(index / 12)).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0"));
 }
 
-
-function setupBreakdownMonthSwipe() {
-    const card = document.querySelector(".dashboard-spending-card");
-    const header = document.getElementById("dashboardMonthHeader");
-    if (!card || !header) return;
-    let startX = 0, startY = 0, tracking = false, dragging = false, lastDx = 0;
-    header.addEventListener("touchstart", function (event) {
-        tracking = false; dragging = false; lastDx = 0;
-        if (event.touches.length !== 1 || state.currentPage !== "dashboard") return;
-        if (event.target.closest("button")) return;
-        startX = event.touches[0].clientX; startY = event.touches[0].clientY;
-        tracking = true;
-    }, { passive: true });
-    header.addEventListener("touchmove", function (event) {
-        if (!tracking || event.touches.length !== 1) return;
-        const dx = event.touches[0].clientX - startX, dy = event.touches[0].clientY - startY;
-        if (!dragging) {
-            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
-            if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-            dragging = true;
-            card.style.transition = "none";
-        }
-        if (event.cancelable) event.preventDefault();
-        lastDx = dx;
-        card.style.transform = "translateX(" + dx * 0.55 + "px)";
-        card.style.opacity = String(1 - Math.min(0.35, Math.abs(dx) / 500));
-    }, { passive: false });
-    function finish() {
-        if (!tracking) return;
-        tracking = false;
-        if (!dragging) return;
-        dragging = false;
-        const dx = lastDx;
-        card.style.transition = "transform .22s ease-out, opacity .22s ease-out";
-        if (Math.abs(dx) > 60) {
-            const sign = dx < 0 ? -1 : 1;
-            card.style.transform = "translateX(" + sign * 70 + "px)";
-            card.style.opacity = "0";
-            setTimeout(function () {
-                shiftDashboardMonth(dx < 0 ? 1 : -1);
-                card.style.transition = "none";
-                card.style.transform = "translateX(" + -sign * 70 + "px)";
-                requestAnimationFrame(function () {
-                    card.style.transition = "transform .24s ease-out, opacity .24s ease-out";
-                    card.style.transform = "";
-                    card.style.opacity = "";
-                });
-            }, 220);
-        } else {
-            card.style.transform = "";
-            card.style.opacity = "";
-        }
-    }
-    header.addEventListener("touchend", finish, { passive: true });
-    header.addEventListener("touchcancel", finish, { passive: true });
-}
 
 function setupDashboardMonthControls() {
     const modal = document.getElementById("dashboardMonthModal");
@@ -4785,8 +3812,10 @@ function setupDashboardMonthControls() {
     document.getElementById("dashboardMonthThisMonth").addEventListener("click", function () { const now = new Date(); setSelectedMonth(now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")); pickerYear = null; close(); });
 }
 
-// A single recognizer owns each touch, including click suppression after a drag.
-function setupPageSwipes() {
+// Suppress the click that follows a horizontal drag, so swiping between
+// pages does not also activate whatever was under the finger.
+// Page swiping itself is handled by setupSwipeNavigation (finger-following).
+function setupSwipeClickSuppression() {
     let gesture = null, suppressClickUntil = 0;
     const blocked = () => Boolean(state.activeModal || document.body.classList.contains("modal-open") || document.querySelector('[role="dialog"]:not(.hidden), .modal-overlay:not(.hidden)'));
     document.addEventListener("touchstart", function (event) {
@@ -4796,10 +3825,10 @@ function setupPageSwipes() {
         if (!target.closest(".page") || touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
         if (target.closest('input, select, textarea, button, a, [contenteditable], canvas, [data-no-page-swipe], [data-swipe-ignore], [role="slider"], .colour-wheel, .mobile-bottom-nav')) return;
         // Preserve components with their own horizontal scrolling.
-        for (let node = target; !month && node && !node.classList.contains("page"); node = node.parentElement) {
+        for (let node = target; node && !node.classList.contains("page"); node = node.parentElement) {
             if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return;
         }
-        gesture = { x: touch.clientX, y: touch.clientY, month: Boolean(month), page: state.currentPage, horizontal: false };
+        gesture = { x: touch.clientX, y: touch.clientY, horizontal: false };
     }, { passive: true });
     document.addEventListener("touchmove", function (event) {
         if (!gesture) return;
@@ -4814,9 +3843,6 @@ function setupPageSwipes() {
         if (!current || !event.changedTouches.length) return;
         const dx = event.changedTouches[0].clientX - current.x, dy = event.changedTouches[0].clientY - current.y;
         if (Math.abs(dx) > 16 || Math.abs(dy) > 16) suppressClickUntil = Date.now() + 500;
-        if (blocked() || state.currentPage !== current.page || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-        if (current.month) { shiftDashboardMonth(dx < 0 ? 1 : -1); return; }
-        // Page swiping is handled by setupSwipeNavigation (finger-following).
     }, { passive: true });
     document.addEventListener("touchcancel", function () { gesture = null; });
     document.addEventListener("click", function (event) {
@@ -4857,48 +3883,6 @@ function loadBudget() {
     }, function (error) { console.error("Budget load failed:", error); showToast("Could not load budget", true); });
 }
 
-function updateBudgetUILegacy() {
-    const empty = document.getElementById("budgetEmpty"), details = document.getElementById("budgetDetails"), button = document.getElementById("setBudgetButton");
-    const categorySection = document.getElementById("categoryBudgetSection"), categoryList = document.getElementById("categoryBudgetList");
-    if (!empty || !details || !button || !categorySection || !categoryList) return;
-    const budgetCategories = getBudgetCategories();
-    const hasTotal = isPositiveAmount(state.currentBudget?.amount);
-    const hasCategories = Object.keys(getCurrentCategoryBudgets()).length > 0;
-    const categorySpending = getCategorySpending();
-    const visibleCategories = budgetCategories.filter(function (category) {
-        return isPositiveAmount(getCurrentCategoryBudgets()[category]) || isPositiveAmount(categorySpending[category]);
-    });
-
-    button.textContent = hasTotal || hasCategories ? "Edit Budget" : "Set Budget";
-    empty.classList.toggle("hidden", hasTotal || hasCategories);
-    details.classList.toggle("hidden", !hasTotal);
-    categorySection.classList.toggle("hidden", visibleCategories.length === 0);
-
-    if (hasTotal) {
-        const amount = Number(state.currentBudget.amount), spent = getExpenses(), remaining = amount - spent, percentage = Math.round((spent / amount) * 100);
-        document.getElementById("budgetProgress").textContent = formatCurrency(spent) + " / " + formatCurrency(amount);
-        document.getElementById("budgetUsage").textContent = percentage + "% used";
-        document.getElementById("budgetProgressBar").style.width = Math.min(percentage, 100) + "%";
-        document.querySelector(".budget-progress")?.classList.toggle("over", remaining < 0);
-        document.getElementById("budgetRemaining").textContent = remaining >= 0 ? formatCurrency(remaining) + " remaining" : formatCurrency(Math.abs(remaining)) + " over budget";
-    }
-
-    if (!visibleCategories.length) return;
-    const categoryBudgets = getCurrentCategoryBudgets();
-    const sorted = visibleCategories.map(function (category) {
-        const spent = Number(categorySpending[category] || 0), amount = Number(categoryBudgets[category] || 0);
-        const ratio = amount ? spent / amount : -1;
-        return { category, spent, amount, ratio, over: amount > 0 && spent > amount };
-    }).sort(function (a, b) {
-        return Number(b.over) - Number(a.over) || b.ratio - a.ratio || Number(b.amount > 0) - Number(a.amount > 0) || b.spent - a.spent || a.category.localeCompare(b.category);
-    });
-    document.getElementById("categoryBudgetHint").textContent = monthLabel();
-    categoryList.innerHTML = sorted.map(function (item) {
-        const percentage = item.amount ? Math.round(item.ratio * 100) : null;
-        const status = item.amount ? (item.over ? formatCurrency(item.spent - item.amount) + " over budget" : formatCurrency(item.amount - item.spent) + " remaining") : "No budget set";
-        return '<div class="category-budget-row' + (item.over ? ' over' : '') + '"><div class="category-budget-row-top"><strong>' + escapeHTML(item.category) + '</strong><span>' + (item.amount ? formatCurrency(item.spent) + ' / ' + formatCurrency(item.amount) : formatCurrency(item.spent) + ' spent') + '</span></div>' + (item.amount ? '<div class="category-progress"><span style="width:' + Math.min(percentage, 100) + '%"></span></div><div class="category-budget-status">' + percentage + '% used · ' + status + '</div>' : '<div class="category-budget-status">' + status + '</div>') + '</div>';
-    }).join("");
-}
 
 function isPositiveAmount(value) { return Number.isFinite(Number(value)) && Number(value) > 0; }
 
@@ -4915,69 +3899,6 @@ function getCategorySpending() {
         .reduce(function (totals, item) { const category = item.category || "Other"; totals[category] = (totals[category] || 0) + Number(item.amount || 0); return totals; }, {});
 }
 
-function setupBudgetLegacy() {
-    const modal = document.getElementById("budgetModal");
-    const close = function () { modal?.classList.add("hidden"); };
-    document.getElementById("setBudgetButton")?.addEventListener("click", function () {
-        document.getElementById("budgetModalTitle").textContent = state.currentBudget ? "Edit Budget" : "Set Budget";
-        document.getElementById("budgetMonthName").textContent = monthLabel();
-        document.getElementById("budgetAmountInput").value = state.currentBudget?.amount || "";
-        document.getElementById("budgetCurrencyPrefix").textContent = (formatCurrency(0).match(/^\S+/) || [state.currency])[0];
-        renderBudgetCategoryInputs();
-        modal?.classList.remove("hidden"); document.getElementById("budgetAmountInput")?.focus();
-    });
-    document.getElementById("closeBudgetModal")?.addEventListener("click", close);
-    document.getElementById("cancelBudgetButton")?.addEventListener("click", close);
-    document.getElementById("budgetForm")?.addEventListener("submit", async function (event) {
-        event.preventDefault(); const rawAmount = document.getElementById("budgetAmountInput").value.trim(); const amount = rawAmount ? Number(rawAmount) : null;
-        if (!state.currentUser || state.guestMode) { showToast("Please login to save a budget", true); return; }
-        if (rawAmount && !isPositiveAmount(amount)) { showToast("Enter a valid budget amount", true); return; }
-        const invalidCategory = Array.from(document.querySelectorAll("[data-budget-category]")).some(function (input) { return input.value.trim() && !isPositiveAmount(Number(input.value)); });
-        if (invalidCategory) { showToast("Category budgets must be greater than zero", true); return; }
-        const categoryBudgets = readBudgetCategoryInputs();
-        if (rawAmount === "" && Object.keys(categoryBudgets).length === 0) { showToast("Set a total or category budget", true); return; }
-        const [year, month] = state.selectedMonth.split("-").map(Number);
-        const budgetData = { year, month, updatedAt: serverTimestamp(), categories: categoryBudgets };
-        if (rawAmount) budgetData.amount = amount;
-        else if (state.currentBudget?.amount) budgetData.amount = state.currentBudget.amount;
-        const budgetRef = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
-        try {
-            if (state.currentBudget) await updateDoc(budgetRef, budgetData);
-            else await setDoc(budgetRef, budgetData);
-            close(); showToast("Budget saved");
-        }
-        catch (error) { console.error("Budget save failed:", error); showToast("Failed to save budget", true); }
-    });
-}
-
-function renderBudgetCategoryInputsLegacy() {
-    const container = document.getElementById("budgetCategoryInputs");
-    if (!container) return;
-    const categoryBudgets = getCurrentCategoryBudgets();
-    const currency = (formatCurrency(0).match(/^\S+/) || [state.currency])[0];
-    container.innerHTML = getBudgetCategories().map(function (category) {
-        const value = categoryBudgets[category] || "";
-        return '<label class="budget-category-input-row"><span>' + escapeHTML(category) + '</span><span class="budget-input-wrap"><i>' + escapeHTML(currency) + '</i><input type="number" min="0.01" step="0.01" inputmode="decimal" data-budget-category="' + escapeHTML(category) + '" value="' + escapeHTML(value) + '" aria-label="' + escapeHTML(category) + ' budget"></span></label>';
-    }).join("");
-    container.querySelectorAll("[data-budget-category]").forEach(function (input) { input.addEventListener("input", updateCategoryBudgetTotal); });
-    updateCategoryBudgetTotal();
-}
-
-function readBudgetCategoryInputsLegacy() {
-    const budgets = {};
-    document.querySelectorAll("[data-budget-category]").forEach(function (input) {
-        const raw = input.value.trim(); if (!raw) return;
-        const amount = Number(raw);
-        if (isPositiveAmount(amount)) budgets[input.dataset.budgetCategory] = amount;
-    });
-    return budgets;
-}
-
-function updateCategoryBudgetTotalLegacy() {
-    const total = Object.values(readBudgetCategoryInputs()).reduce(function (sum, amount) { return sum + amount; }, 0);
-    const target = document.getElementById("categoryBudgetTotal");
-    if (target) target.textContent = "Category budgets total: " + (total ? formatCurrency(total) : "—");
-}
 
 function renderAllTransactions() {
     const container = document.getElementById("allTransactions"); if (!container) return;
@@ -5020,27 +3941,6 @@ function renderAllTransactions() {
     });
 }
 
-function updateAnalytics() {
-    // Dashboard is the single analysis surface; transaction data stays unchanged.
-}
-
-function renderSpendingBreakdownLegacy() {
-    return;
-    /* Retained only as historical reference; it is deliberately non-executable.
-    const expenses = getSelectedMonthTransactions().filter(function (item) { return item.type === "expense"; });
-    const totals = expenses.reduce(function (all, item) { const key = item.category || "Other"; all[key] = (all[key] || 0) + Number(item.amount || 0); return all; }, {});
-    const entries = Object.entries(totals).sort(function (a, b) { return b[1] - a[1]; }), total = entries.reduce(function (sum, item) { return sum + item[1]; }, 0);
-    const empty = document.getElementById("spendingEmpty"), content = document.getElementById("spendingContent");
-    if (empty) empty.classList.toggle("hidden", total > 0); if (content) content.classList.toggle("hidden", total <= 0);
-    if (!total || typeof Chart === "undefined") return;
-    document.getElementById("chartTotal").textContent = formatCurrency(total);
-    const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
-    const legend = document.getElementById("spendingLegend"); legend.innerHTML = entries.map(function (entry, index) { const percent = Math.round(entry[1] / total * 100); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<div class="legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(entry[0]) + '</span><strong>' + formatCurrency(entry[1]) + '<small> · ' + percent + '%</small></strong></div>'; }).join("");
-    if (state.spendingChart) return;
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: entries.map(function (entry) { return entry[0]; }), datasets: [{ data: entries.map(function (entry) { return entry[1]; }), backgroundColor: entries.map(function (_, index) { return colors[index % colors.length]; }), borderWidth: 0, borderRadius: 12, spacing: 2, hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "74%", animation: { duration: 0 }, transitions: { active: { animation: { duration: 140 } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.label + ": " + formatCurrency(ctx.raw); } } } } } });
-    */
-}
-
 function updateDashboard() {
     if (!isDashboardReady()) return;
     const balance = getAllTimeBalance();
@@ -5053,7 +3953,6 @@ function updateDashboard() {
         if (balanceElement) balanceElement.textContent = balanceText;
         if (status) status.textContent = t(balanceStatus);
         state.dashboardSignature = signature;
-        recordDashboardRender("amount");
     }
     updateBudgetUI(); renderSpendingBreakdown();
 }
@@ -5092,11 +3991,6 @@ function resetDashboardDisplay() {
     if (content) content.classList.add("hidden");
 }
 
-function recordDashboardRender(kind) {
-    state.dashboardRenderCounts[kind] += 1;
-    window.__expenseDashboardRenderStats = { ...state.dashboardRenderCounts, uid: state.dashboardUid };
-    console.debug("[dashboard render]", kind, window.__expenseDashboardRenderStats);
-}
 
 function persistGuestTransactions() { localStorage.setItem("expense_guest_transactions", JSON.stringify(state.transactions)); }
 function loadGuestTransactions() { try { const data = JSON.parse(localStorage.getItem("expense_guest_transactions") || "[]"); return Array.isArray(data) ? data.filter(function (item) { return item && item.id; }).sort(sortTransactionsNewestFirst) : []; } catch (_) { return []; } }
@@ -5286,32 +4180,7 @@ function loadLocalSettings() {
 }
 
 
-function getCategoryColor(category) {
-    const hash = Array.from(String(category)).reduce(function (value, char) { return ((value << 5) - value + char.charCodeAt(0)) | 0; }, 0);
-    const index = Math.abs(hash) % 6;
-    const styles = getComputedStyle(document.documentElement);
-    const base = index % 2 ? styles.getPropertyValue("--secondary").trim() : styles.getPropertyValue("--primary").trim();
-    const match = /^#([0-9a-f]{6})$/i.exec(base); if (!match) return base;
-    const value = parseInt(match[1], 16), r = value >> 16, g = (value >> 8) & 255, b = value & 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b), hue = ((Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180 / Math.PI) + 360) % 360;
-    const saturation = max === min ? 0 : ((max - min) / (255 - Math.abs(max + min - 255))) * 100;
-    const lightness = ((max + min) / 510) * 100 + (index - 2.5) * 8;
-    return "hsl(" + Math.round(hue) + " " + Math.round(Math.min(85, Math.max(18, saturation))) + "% " + Math.round(Math.min(78, Math.max(24, lightness))) + "%)";
-}
 
-function renderSpendingLabels(entries, colors) {
-    const labels = document.getElementById("spendingLabels"); if (!labels) return;
-    labels.innerHTML = "";
-    const left = [], right = [];
-    entries.forEach(function (entry, index) { (index / entries.length < .5 ? right : left).push([entry, index]); });
-    [left, right].forEach(function (side, sideIndex) { side.forEach(function (pair, position) {
-        const entry = pair[0], index = pair[1], label = document.createElement("span");
-        const y = ((position + 1) / (side.length + 1)) * 82 + 9;
-        label.textContent = entry[0]; label.className = "spending-label";
-        label.style.setProperty("--label-x", (sideIndex === 0 ? 90 : 10) + "%"); label.style.setProperty("--label-y", y + "%"); label.style.setProperty("--label-color", colors[index]); label.classList.toggle("label-left", sideIndex === 1);
-        labels.appendChild(label);
-    }); });
-}
 
 function getExternalLabelGeometry(centerX, centerY, outerRadius, canvasWidth, chartTop, chartBottom, side, desiredY, textWidth) {
     const labelY = Math.max(chartTop + 9, Math.min(chartBottom - 9, desiredY));
@@ -5358,7 +4227,6 @@ function renderSpendingBreakdown() {
     if (state.dashboardSpendingSignature === signature) return;
     state.dashboardSpendingSignature = signature;
     if (empty) empty.classList.toggle("hidden", total > 0); if (content) content.classList.toggle("hidden", total <= 0);
-    if (!total) recordDashboardRender("empty");
     if (!total || typeof Chart === "undefined") return;
     document.getElementById("chartTotal").textContent = formatCurrency(total);
     const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
@@ -5372,11 +4240,9 @@ function renderSpendingBreakdown() {
         state.spendingChart.data.datasets[0].backgroundColor = colors;
         if (state.spendingChart.options.plugins.chartExternalLabels) state.spendingChart.options.plugins.chartExternalLabels.labels = labels;
         state.spendingChart.update("none");
-        recordDashboardRender("chartUpdate");
         return;
     }
     state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
-    recordDashboardRender("chartCreate");
 }
 
 function renderRecentDashboard() {
@@ -5440,152 +4306,6 @@ function getSelectedMonthExpenseBreakdown(type = "expense") {
     return { entries: entries, total: entries.reduce(function (sum, entry) { return sum + entry[1]; }, 0) };
 }
 
-function setupExpenseAnalysis() {
-    const card = document.getElementById("expenseBreakdownCard"), modal = document.getElementById("expenseAnalysisModal");
-    if (!card || !modal) return;
-    card.addEventListener("click", function (event) { if (event.target.closest("[data-no-page-swipe]")) showExpenseAnalysis(); });
-    card.addEventListener("keydown", function (event) {
-        if (!event.target.closest("[data-no-page-swipe]")) return;
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        showExpenseAnalysis();
-    });
-    document.getElementById("analysisIncomeButton")?.addEventListener("click", function () { showExpenseAnalysis({ type: "income" }); });
-    const list = document.getElementById("expenseAnalysisList");
-    list?.addEventListener("click", function (event) {
-        const row = event.target.closest("[data-expense-category]");
-        if (row) showExpenseCategory(row.dataset.expenseCategory);
-    });
-    list?.addEventListener("keydown", function (event) {
-        const row = event.target.closest("[data-expense-category]");
-        if (!row || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        showExpenseCategory(row.dataset.expenseCategory);
-    });
-    document.getElementById("closeExpenseCategory")?.addEventListener("click", closeExpenseCategory);
-    document.getElementById("expenseCategoryModal")?.addEventListener("click", function (event) {
-        if (event.target === event.currentTarget) closeExpenseCategory();
-    });
-    document.getElementById("closeExpenseAnalysis")?.addEventListener("click", closeExpenseAnalysis);
-    modal.addEventListener("click", function (event) { if (event.target === modal) closeExpenseAnalysis(); });
-    document.addEventListener("keydown", function (event) {
-        if (event.key !== "Escape") return;
-        if (state.activeModal === "expense-category") closeExpenseCategory();
-        else if (state.activeModal === "expense-analysis") closeExpenseAnalysis();
-    });
-}
-
-function showExpenseAnalysis(options = {}) {
-    const modal = document.getElementById("expenseAnalysisModal");
-    if (!modal) return;
-    if (!options.fromHistory) prepareModalSwitch();
-    state.analysisType = options.type === "income" ? "income" : "expense";
-    if (!options.fromHistory) history.pushState({ ...createHistoryState(state.currentPage, "expense-analysis"), analysisType: state.analysisType }, "", window.location.href);
-    renderExpenseAnalysis();
-    modal.classList.remove("hidden");
-    document.body.classList.add("modal-open");
-    state.activeModal = "expense-analysis";
-    document.getElementById("closeExpenseAnalysis")?.focus();
-}
-
-function closeExpenseAnalysis() {
-    if (state.activeModal === "expense-analysis" && history.state?.expenseTracker && history.state.modal === "expense-analysis") {
-        history.back();
-        return;
-    }
-    hideExpenseAnalysis();
-}
-
-function hideExpenseAnalysis() {
-    hideExpenseCategory();
-    const modal = document.getElementById("expenseAnalysisModal");
-    modal?.classList.add("hidden");
-    if (state.activeModal === "expense-analysis") state.activeModal = null;
-    document.body.classList.remove("modal-open");
-}
-
-function showExpenseCategory(category, options = {}) {
-    const modal = document.getElementById("expenseCategoryModal");
-    if (!modal) return;
-    const replacingCategory = state.activeModal === "expense-category";
-    if (!options.fromHistory) prepareModalSwitch({ nested: state.activeModal === "expense-analysis" || replacingCategory });
-    if (!options.fromHistory) history[replacingCategory ? "replaceState" : "pushState"]({ ...createHistoryState(state.currentPage, "expense-category"), category: category, analysisType: state.analysisType }, "", window.location.href);
-    modal.dataset.category = category;
-    renderExpenseCategory();
-    modal.classList.remove("hidden");
-    document.getElementById("expenseAnalysisModal").classList.add("hidden");
-    document.getElementById("expenseAnalysisModal").inert = true;
-    document.body.classList.add("modal-open");
-    state.activeModal = "expense-category";
-    document.getElementById("closeExpenseCategory")?.focus();
-}
-
-function closeExpenseCategory() {
-    if (state.activeModal === "expense-category" && history.state?.expenseTracker && history.state.modal === "expense-category") {
-        history.back();
-        return;
-    }
-    const type = state.analysisType;
-    hideExpenseCategory();
-    showExpenseAnalysis({ fromHistory: true, type });
-}
-
-function hideExpenseCategory() {
-    const modal = document.getElementById("expenseCategoryModal");
-    if (!modal || modal.classList.contains("hidden")) return;
-    modal.classList.add("hidden");
-    document.getElementById("expenseAnalysisModal").inert = false;
-    if (state.activeModal === "expense-category") state.activeModal = null;
-    const row = Array.from(document.querySelectorAll("[data-expense-category]")).find(function (item) {
-        return item.dataset.expenseCategory === modal.dataset.category;
-    });
-    delete modal.dataset.category;
-    (row || document.getElementById("closeExpenseAnalysis"))?.focus();
-}
-
-function renderExpenseCategory() {
-    const modal = document.getElementById("expenseCategoryModal");
-    if (!modal || modal.dataset.category === undefined) return;
-    const category = modal.dataset.category;
-    const transactions = getSelectedMonthTransactions().filter(function (item) {
-        return item.type === state.analysisType && (item.category || "Other") === category;
-    }).sort(sortTransactionsNewestFirst);
-    document.getElementById("expenseCategoryTitle").textContent = getCategoryDisplayName(category);
-    document.getElementById("expenseCategoryMonth").textContent = monthLabel();
-    modal.querySelector(".expense-analysis-total span").textContent = t(state.analysisType === "income" ? "Total Income" : "Total Expenses");
-    document.getElementById("expenseCategoryTotal").textContent = formatCurrency(transactions.reduce(function (sum, item) {
-        return sum + Number(item.amount || 0);
-    }, 0));
-    document.getElementById("expenseCategoryTransactions").innerHTML = transactions.map(function (item) {
-        return '<article class="expense-analysis-row expense-category-transaction"><div><small>' + escapeHTML(item.date || "—") + '</small><p>' + escapeHTML(item.note || "—") + '</p></div><strong>' + formatCurrency(item.amount) + '</strong></article>';
-    }).join("");
-}
-
-function renderExpenseAnalysis() {
-    const modal = document.getElementById("expenseAnalysisModal");
-    if (!modal) return;
-    const breakdown = getSelectedMonthExpenseBreakdown(state.analysisType), entries = breakdown.entries, total = breakdown.total;
-    renderExpenseCategory();
-    document.getElementById("analysisIncomeButton").classList.toggle("hidden", state.analysisType === "income");
-    document.getElementById("analysisIncomeTotal").textContent = formatCurrency(getIncome());
-    document.querySelector("#analysisIncomeButton span").textContent = t("Total Income");
-    document.getElementById("expenseAnalysisList").setAttribute("aria-label", t(state.analysisType === "income" ? "Income categories" : "Expense categories"));
-    document.getElementById("analysisPeriodLabel").textContent = monthLabel().toLocaleUpperCase(getLocale());
-    const title = document.getElementById("expenseAnalysisTitle"), month = document.getElementById("expenseAnalysisMonth"), totalLabel = modal.querySelector("div.expense-analysis-total span"), totalAmount = document.getElementById("expenseAnalysisTotal"), empty = document.getElementById("expenseAnalysisEmpty"), list = document.getElementById("expenseAnalysisList");
-    if (title) title.textContent = t(state.analysisType === "income" ? "Income Analysis" : "Expense Analysis");
-    if (month) month.textContent = monthLabel();
-    if (totalLabel) totalLabel.textContent = t(state.analysisType === "income" ? "Total Income" : "Total Expenses");
-    if (totalAmount) totalAmount.textContent = formatCurrency(total);
-    if (empty) { empty.classList.toggle("hidden", total > 0); empty.querySelector("h4").textContent = t(state.analysisType === "income" ? "No income this month" : "No expenses this month"); }
-    if (!list) return;
-    list.classList.toggle("hidden", total <= 0);
-    list.innerHTML = entries.map(function (entry) {
-        const percentage = total ? entry[1] / total * 100 : 0;
-        const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, "");
-        const colour = getCategoryColor(entry[0]);
-        return '<article class="expense-analysis-row" role="button" tabindex="0" data-expense-category="' + escapeHTML(entry[0]) + '" aria-haspopup="dialog"><div class="expense-analysis-row-heading"><span class="expense-analysis-category"><i style="background:' + colour + '"></i>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + formatCurrency(entry[1]) + '</strong></div><div class="expense-analysis-progress"><span style="width:' + percentage + '%;background:' + colour + '"></span></div><small>' + label + '%</small></article>';
-    }).join("");
-}
 
 /* =========================================================
    CURRENCY CONVERTER
@@ -5814,7 +4534,6 @@ function scheduleCurrencyConversion() {
 }
 
 
-
 /* =========================================================
    ANALYZE PAGE + ADD MENU (1.1.0)
 ========================================================= */
@@ -5955,23 +4674,18 @@ function setupCurrencyConverter() {
     convertCurrency();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupPageSwipes(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; updateBudgetUI(); return; }
     loadBudget(); const guestItems = loadGuestTransactions();
     if (guestItems.length) { document.getElementById("guestImportMessage").textContent = "You have " + guestItems.length + " transaction" + (guestItems.length === 1 ? "" : "s") + " saved on this device. Would you like to add them to your account?"; prepareModalSwitch(); rememberOverlayReturnState(); document.getElementById("guestImportModal")?.classList.remove("hidden"); state.activeModal = "guest-import"; document.body.classList.add("modal-open"); }
 });
 
-/* Active budget implementation: category budgets only. Existing document.amount is untouched. */
+/* Category budgets only. Existing document.amount is untouched. */
 function setupBudget() {
-    const source = document.querySelector("#dashboardPage .budget-card");
     const target = document.getElementById("budgetPageContent");
-    if (source && target) target.appendChild(source);
-    const card = target?.querySelector(".budget-card");
-    if (card) card.innerHTML = '<div class="budget-heading"><div><span class="eyebrow">PLAN</span><h3 id="budgetTitle">Category Budgets</h3></div></div><div id="budgetEmpty" class="budget-empty"><strong>No category budgets set</strong><span>Add a category budget to track your spending.</span></div><div id="categoryBudgetSection" class="category-budget-section hidden"><div class="category-budget-title"><span class="eyebrow">CATEGORY BUDGETS</span><span id="categoryBudgetHint"></span></div><div id="categoryBudgetList" class="category-budget-list"></div></div><button id="addCategoryBudgetButton" class="secondary-button budget-add-category" type="button">+ Add Category Budget</button>';
     const modal = document.getElementById("budgetModal");
     if (!modal) return;
-    modal.innerHTML = '<div class="modal-card budget-modal-card"><div class="modal-header"><div><span class="eyebrow">CATEGORY BUDGET</span><h2 id="budgetModalTitle">Add Category Budget</h2><p id="budgetMonthName"></p></div><button id="closeBudgetModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="budgetForm"><div class="form-group"><label for="budgetAmountInput">Amount</label><div class="amount-input"><span id="budgetCurrencyPrefix">RM</span><input id="budgetAmountInput" type="number" min="0.01" step="0.01" required></div></div><div class="form-group"><label>Category</label><select id="budgetCategorySelect" class="category-select-hidden" aria-hidden="true" tabindex="-1"><option value="">Select category</option></select><button id="budgetCategoryPickerButton" class="category-picker-button" type="button" aria-haspopup="dialog"><span class="category-picker-icon"><i class="fa-solid fa-shapes"></i></span><span class="category-picker-label">Select category</span><i class="fa-solid fa-chevron-down category-picker-chevron"></i></button></div><div class="modal-actions"><button id="cancelBudgetButton" class="secondary-button" type="button">Cancel</button><button id="deleteCategoryBudgetButton" class="danger-button hidden" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span></button><button class="primary-button" type="submit">Save</button></div></form></div>';
     let editingCategory = null;
     const close = function () { closeBudgetModal(); };
     const open = function (category = null) {
@@ -6138,8 +4852,7 @@ function renderBudgetLanguage() {
 }
 
 function updateBudgetUI() {
-    const card = document.querySelector("#budgetPageContent .budget-card"), pageMonth = document.getElementById("budgetPageMonth");
-    if (pageMonth) pageMonth.textContent = monthLabel();
+    const card = document.querySelector("#budgetPageContent .budget-card");
     if (!card) return;
     const empty = card.querySelector("#budgetEmpty"), section = card.querySelector("#categoryBudgetSection"), list = card.querySelector("#categoryBudgetList");
     if (state.guestMode || !state.currentUser) { empty.classList.remove("hidden"); empty.innerHTML = '<strong>' + t("Sign in to manage category budgets") + '</strong><span>' + t("Budgets sync securely across your devices.") + '</span>'; section.classList.add("hidden"); return; }
@@ -6154,88 +4867,95 @@ function updateBudgetUI() {
     list.querySelectorAll(".category-budget-status").forEach(function (status) { const raw = status.dataset.i18nSource || status.textContent; status.dataset.i18nSource = raw; status.textContent = getLanguage() === "zh" ? raw.replace("used", t("used")).replace("over budget", t("over budget")).replace("remaining", t("remaining")) : raw; });
 }
 
-/* Legacy budget implementation retained for reference only. */
-function setupBudgetLegacy2() {
-    const source = document.querySelector("#dashboardPage .budget-card");
-    const target = document.getElementById("budgetPageContent");
-    if (source && target) target.appendChild(source);
-    const card = target?.querySelector(".budget-card");
-    if (card) card.insertAdjacentHTML("beforeend", '<button id="addCategoryBudgetButton" class="primary-button full-width budget-add-category" type="button">+ Add Category Budget</button>');
-    const modal = document.getElementById("budgetModal");
-    if (!modal) return;
-    modal.innerHTML = '<div class="modal-card budget-modal-card"><div class="modal-header"><div><span class="eyebrow">MONTHLY PLAN</span><h2 id="budgetModalTitle">Budget</h2><p id="budgetMonthName"></p></div><button id="closeBudgetModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="budgetForm"><div class="form-group"><label for="budgetAmountInput">Amount</label><div class="amount-input"><span id="budgetCurrencyPrefix">RM</span><input id="budgetAmountInput" type="number" min="0.01" step="0.01" required></div></div><div id="budgetCategoryField" class="form-group"><label for="budgetCategorySelect">Category</label><select id="budgetCategorySelect" class="form-input"><option value="">Select category</option></select></div><div class="modal-actions"><button id="cancelBudgetButton" class="secondary-button" type="button">Cancel</button><button id="saveBudgetBtn" class="primary-button" type="submit">Save</button></div></form></div>';
-    let mode = "category", editingCategory = null;
-    const close = function () { modal.classList.add("hidden"); };
-    const open = function (nextMode, category = null) {
-        mode = nextMode; editingCategory = category;
-        const categoryField = document.getElementById("budgetCategoryField"), select = document.getElementById("budgetCategorySelect");
-        document.getElementById("budgetModalTitle").textContent = mode === "total" ? (isPositiveAmount(state.currentBudget?.amount) ? "Edit Total Budget" : "Set Total Budget") : (category ? "Edit Category Budget" : "Add Category Budget");
-        document.getElementById("budgetMonthName").textContent = monthLabel();
-        document.getElementById("budgetCurrencyPrefix").textContent = (formatCurrency(0).match(/^\S+/) || [state.currency])[0];
-        categoryField.classList.toggle("hidden", mode === "total");
-        select.innerHTML = '<option value="">Select category</option>' + getBudgetCategories().map(function (name) { return '<option value="' + escapeHTML(name) + '">' + escapeHTML(name) + '</option>'; }).join("");
-        if (category) { select.value = category; select.disabled = true; }
-        else select.disabled = false;
-        document.getElementById("budgetAmountInput").value = mode === "total" ? (state.currentBudget?.amount || "") : (category ? getCurrentCategoryBudgets()[category] || "" : "");
-        modal.classList.remove("hidden"); document.getElementById("budgetAmountInput").focus();
-    };
-    card?.querySelector("#setBudgetButton")?.addEventListener("click", function () { if (state.guestMode || !state.currentUser) return showToast("Sign in to manage budgets", true); open("total"); });
-    document.getElementById("addCategoryBudgetButton")?.addEventListener("click", function () { if (state.guestMode || !state.currentUser) return showToast("Sign in to manage budgets", true); open("category"); });
-    document.getElementById("closeBudgetModal").addEventListener("click", close); document.getElementById("cancelBudgetButton").addEventListener("click", close);
-    document.getElementById("budgetForm").addEventListener("submit", async function (event) {
-        event.preventDefault(); const amount = Number(document.getElementById("budgetAmountInput").value); const category = document.getElementById("budgetCategorySelect").value;
-        if (!isPositiveAmount(amount)) return showToast("Please enter a valid budget amount.", true);
-        if (mode === "category" && (!category || !getBudgetCategories().includes(category))) return showToast("Please select a category.", true);
-        if (!state.currentUser || state.guestMode || !/^\d{4}-\d{2}$/.test(state.selectedMonth)) return showToast("Sign in to manage budgets", true);
-        const [year, month] = state.selectedMonth.split("-").map(Number), ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
-        const payload = mode === "total" ? { amount, year, month, updatedAt: serverTimestamp() } : { ["categories." + category]: amount, year, month, updatedAt: serverTimestamp() };
-        try { if (state.currentBudget) await updateDoc(ref, payload); else await setDoc(ref, mode === "total" ? payload : { categories: { [category]: amount }, year, month, updatedAt: serverTimestamp() }); close(); showToast("Budget saved"); }
-        catch (error) { console.error("Failed to save budget:", error); showToast("Failed to save budget", true); }
-    });
-    target?.addEventListener("click", async function (event) {
-        const edit = event.target.closest("[data-edit-budget]"); const remove = event.target.closest("[data-delete-budget]");
-        if (edit) open("category", edit.dataset.editBudget);
-        if (remove && state.currentUser && !state.guestMode) {
-            const category = remove.dataset.deleteBudget, ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
-            try { await updateDoc(ref, { ["categories." + category]: deleteField(), updatedAt: serverTimestamp() }); showToast("Category budget deleted"); }
-            catch (error) { console.error("Failed to delete budget:", error); showToast("Failed to delete budget", true); }
-        }
-    });
-}
 
+/* Chinese UI strings. Keys are the English source text shown in the app. */
 const translations = {
     zh: {
-        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Select date":"選擇日期", "Yesterday":"昨天", "Recent transactions":"最近交易", "Recent":"最近", "All":"全部", "Select month":"選擇月份", "This month":"本月", "View all":"查看全部", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
+        "(optional)": "（選填）", "+ Add Category Budget": "＋ 新增分類預算", "Accent colors": "主題色彩", "Accent colours": "主題色彩",
+        "Account": "帳戶", "Add": "新增", "Add a category budget to track your spending.": "新增分類預算以追蹤支出。",
+        "Add a note...": "新增備註…", "Add a note…": "新增備註…",
+        "Add an expense to see your category breakdown.": "新增支出後即可查看分類圖表。", "Add Category Budget": "新增分類預算",
+        "Add Expense": "新增支出", "Add Income": "新增收入", "Add transaction": "新增交易", "All": "全部",
+        "All categories": "所有分類", "All time": "所有時間", "All types": "所有類型", "Allowance": "津貼", "Amount": "金額",
+        "Amount to convert": "換算金額", "Appearance": "外觀", "APPEARANCE": "外觀", "Available balance": "可用餘額",
+        "Back": "返回", "Balanced": "平衡", "Bills": "帳單", "Bonus": "獎金", "Budget": "預算", "Budget saved": "預算已儲存",
+        "Budgets sync securely across your devices.": "預算會安全同步到你的裝置。", "Build version": "建置版本", "Business": "商業",
+        "cached": "快取", "Cached rate": "快取匯率", "Cancel": "取消", "Car Maintenance": "汽車保養", "Category": "分類",
+        "CATEGORY BUDGET": "分類預算", "Category budget deleted": "分類預算已刪除", "Category budget saved": "分類預算已儲存",
+        "Category Budgets": "分類預算", "CATEGORY BUDGETS": "分類預算",
+        "Category budgets must be greater than zero": "分類預算必須大於零", "Category budgets total:": "分類預算總計：",
+        "Choose currency": "選擇貨幣", "Choose how the app looks": "選擇應用程式外觀", "Choose source currency": "選擇來源貨幣",
+        "Choose target currency": "選擇目標貨幣", "Choose the app language": "選擇應用程式語言", "Chosen": "已選擇", "Close": "關閉",
+        "Close currency picker": "關閉貨幣選擇器", "Close navigation": "關閉導覽", "Close transaction details": "關閉交易詳情",
+        "Colours saved": "色彩已儲存", "Continue as Guest": "以訪客身分繼續", "Continue with Google": "使用 Google 繼續",
+        "CONVERT": "換算", "Converted amount": "換算金額", "Converter": "匯率換算", "Could not load budget": "無法載入預算",
+        "Currencies": "貨幣", "Currency": "貨幣", "Currency Converter": "匯率換算",
+        "Current primary and secondary colours": "目前的主要與次要色彩", "Customise Colours": "自訂色彩", "Dark": "深色",
+        "Dashboard": "儀表板", "Date": "日期", "Delete": "刪除", "Delete Category Budget": "刪除分類預算",
+        "Delete transaction": "刪除交易", "Delivery": "外賣", "Dine-in": "堂食", "Edit": "編輯",
+        "Edit Category Budget": "編輯分類預算", "Edit Total Budget": "編輯總預算", "Edit transaction": "編輯交易",
+        "Education": "教育", "Enter a valid budget amount": "請輸入有效的預算金額", "Entertainment": "娛樂",
+        "Estimate your conversion with the latest available reference rate.": "使用最新可用參考匯率估算換算結果。",
+        "Exchange estimate": "匯率估算", "Expense": "支出", "Expense Analysis": "开销分析", "Expense Breakdown": "支出分類",
+        "Expense categories": "支出分類", "Expense Tracker": "記帳管理", "Expenses": "支出",
+        "Failed to delete category budget": "刪除分類預算失敗", "Failed to load currencies": "載入貨幣失敗",
+        "Failed to load exchange rate": "載入匯率失敗", "Failed to restore transaction": "還原交易失敗",
+        "Failed to save budget": "儲存預算失敗", "Failed to save category budget": "儲存分類預算失敗",
+        "Failed to save nickname": "儲存暱稱失敗", "Failed to save transaction": "儲存交易失敗",
+        "Failed to update transaction": "更新交易失敗",
+        "Failed to update transaction. Your changes are still in the form.": "更新交易失敗，變更仍保留在表單中。",
+        "Filter by category": "依分類篩選", "Filter by date": "依日期篩選", "Filter by selected month": "依選定月份篩選",
+        "Filter by type": "依類型篩選", "Food": "餐飲", "From": "從", "Generate colors": "產生色彩", "Gift": "禮物",
+        "Good afternoon": "午安", "Good evening": "晚上好", "Good morning": "早安", "Good night": "晚安", "Guest": "訪客",
+        "GUEST DATA": "訪客資料", "Guest import failed. Your local data is safe.": "匯入訪客交易失敗，本機資料仍安全保留。",
+        "Guest mode": "訪客模式", "Guest transactions imported": "訪客交易已匯入", "Health": "健康", "Healthy": "健康",
+        "Hide balance": "隱藏餘額", "Hide filters": "隱藏篩選", "Home": "首頁", "Home Cooking": "自己煮", "Household": "家居",
+        "Import": "匯入", "Import guest data?": "匯入訪客資料？", "Income": "收入", "Income Analysis": "收入分析",
+        "Income categories": "收入分類", "Language": "語言", "Last 7 days": "最近 7 天", "Last updated": "最後更新",
+        "Last updated:": "最後更新：", "Leave blank for no category budget": "留空則不設定分類預算", "Light": "淺色",
+        "Loading…": "載入中…", "Log out": "登出", "Logged out": "已登出", "Mobile navigation": "行動導覽",
+        "MONTHLY PLAN": "每月規劃", "Next month": "下一月", "Nickname": "暱稱", "Nickname saved": "暱稱已儲存",
+        "Nickname saved locally.": "暱稱已儲存在本機。", "No category budgets set": "尚未設定分類預算",
+        "No currencies found.": "找不到貨幣。", "No expenses this month": "本月暂无支出", "No income this month": "本月沒有收入",
+        "No transactions": "沒有交易", "No transactions for": "沒有符合以下條件的交易",
+        "No transactions for this filter": "此篩選條件沒有交易", "No transactions found": "找不到交易", "Not now": "暫不",
+        "Note": "備註", "Offline": "離線", "Open expense analysis": "打开开销分析", "Other": "其他", "over budget": "超出預算",
+        "Over budget": "超出預算", "Personalise your dashboard palette": "自訂儀表板色彩",
+        "Personalize the dashboard gradient": "自訂儀表板色彩", "PLAN": "規劃", "Please enter a valid amount": "請輸入有效金額",
+        "Please enter a valid budget amount.": "請輸入有效的預算金額。", "Please login first": "請先登入",
+        "Please login to save a budget": "請先登入以儲存預算", "Please select a category": "請選擇分類",
+        "Please select a category.": "請選擇分類。", "Please select a date": "請選擇日期", "Preferences": "偏好設定",
+        "Previous month": "上一月", "Primary Colour": "主要色彩", "Primary colour tone": "主要色彩明暗",
+        "Primary colour wheel. Use arrow keys to adjust hue and saturation.": "主要色彩圓盤。使用方向鍵調整色相與飽和度。",
+        "Rate unavailable": "匯率暫不可用", "Ready": "準備完成", "Recent": "最近", "Recent transactions": "最近交易",
+        "Reference rate": "參考匯率", "Reference rate only": "僅供參考匯率", "Reference rate:": "參考匯率：",
+        "Reference rate: unavailable": "參考匯率：無法取得", "REFERENCE RATES": "參考匯率",
+        "Reference rates only. Your bank, card provider, or transfer service may use a different rate.": "僅供參考；銀行、發卡機構或匯款服務的匯率可能不同。",
+        "remaining": "剩餘", "Rent": "房租", "Reset Default": "恢復預設", "Salary": "薪資", "Save": "儲存",
+        "Save Budget": "儲存預算", "Save Changes": "儲存變更", "Save Colours": "儲存色彩", "Save transaction": "儲存交易",
+        "Saving": "儲存中", "Saving…": "儲存中…", "Search": "搜尋", "Search and filter transactions": "搜尋及篩選交易",
+        "Search currency": "搜尋貨幣", "Search transaction": "搜尋交易", "Search transactions": "搜尋交易",
+        "Secondary Colour": "次要色彩", "Secondary colour tone": "次要色彩明暗",
+        "Secondary colour wheel. Use arrow keys to adjust hue and saturation.": "次要色彩圓盤。使用方向鍵調整色相與飽和度。",
+        "Select category": "選擇分類", "Select date": "選擇日期", "Select month": "選擇年月", "Selected month": "所選月份",
+        "Set a total or category budget": "請設定總預算或分類預算", "Set Budget": "設定預算", "Set Total Budget": "設定總預算",
+        "Settings": "設定", "Shopping": "購物", "Show balance": "顯示餘額", "Show or hide balance": "顯示或隱藏餘額",
+        "Shown in your Dashboard greeting": "顯示在儀表板問候語中", "Sign in": "登入", "Sign in to manage budgets": "登入以管理預算",
+        "Sign in to manage category budgets": "登入以管理分類預算", "Sign in to save a nickname": "登入後才能儲存暱稱",
+        "Swap currencies": "交換貨幣", "Sync failed": "同步失敗", "Synced": "已同步", "Theme": "主題", "this filter": "此篩選條件",
+        "This month": "本月", "To": "至", "Today": "今天", "Tools": "工具", "Total Balance": "總餘額", "Total Expenses": "总支出",
+        "Total Income": "總收入", "Total Monthly Budget": "每月總預算", "Transaction": "交易", "Transaction added": "交易已新增",
+        "Transaction deleted": "交易已刪除", "Transaction form is unavailable. Please reopen it.": "交易表單暫時無法使用，請重新開啟。",
+        "Transaction restored": "交易已還原", "Transaction saved": "交易已儲存",
+        "Transaction saved and will sync when you reconnect": "交易已儲存，重新連線後會同步",
+        "Transaction saved offline and will sync when you reconnect": "交易已離線儲存，重新連線後會同步",
+        "Transaction updated": "交易已更新", "Transactions": "交易", "Transport": "交通", "Type": "類型", "Undo": "復原",
+        "Updated": "更新於", "Updated —": "更新於 —", "Use a nickname of 1–40 characters": "暱稱長度須為 1 至 40 個字元",
+        "used": "已使用", "Used for all transaction totals": "用於所有交易總計", "View all": "查看全部", "View transaction": "查看交易",
+        "Welcome": "歡迎", "Yesterday": "昨天", "You have transactions saved on this device.": "此裝置上有已儲存的交易。",
+        "Your nickname": "你的暱稱"
     }
 };
-
-Object.assign(translations.zh, {
-    "Welcome":"歡迎", "Good morning":"早安", "Good afternoon":"午安", "Good evening":"晚上好", "Good night":"晚安", "Show balance":"顯示餘額", "Hide balance":"隱藏餘額", "Guest":"訪客", "Sign in":"登入", "Log out":"登出", "Continue with Google":"使用 Google 繼續", "Continue as Guest":"以訪客身分繼續", "Transaction":"交易", "Add transaction":"新增交易", "Save transaction":"儲存交易", "Please enter a valid amount":"請輸入有效金額", "Please select a category":"請選擇分類", "Please select a date":"請選擇日期", "Please login first":"請先登入", "Transaction added":"交易已新增", "Transaction updated":"交易已更新", "Failed to save transaction":"儲存交易失敗", "Failed to update transaction":"更新交易失敗", "Transaction deleted":"交易已刪除", "Transaction restored":"交易已還原", "Undo":"復原", "Saving…":"儲存中…", "Synced":"已同步", "Offline":"離線", "Sync failed":"同步失敗", "Saving":"儲存中", "No transactions for this filter":"此篩選條件沒有交易", "No transactions for":"沒有符合以下條件的交易：", "No expenses this month":"本月沒有支出", "Add an expense to see your category breakdown.":"新增支出後即可查看分類圖表。", "This month":"本月", "Expense Breakdown":"支出分類", "Category Budgets":"分類預算", "Sign in to manage category budgets":"登入以管理分類預算", "Budgets sync securely across your devices.":"預算會安全同步到你的裝置。", "Please enter a valid budget amount.":"請輸入有效的預算金額。", "Please select a category.":"請選擇分類。", "Failed to save category budget":"儲存分類預算失敗", "Failed to delete category budget":"刪除分類預算失敗", "Currency Converter":"匯率換算", "Reference rate":"參考匯率", "Last updated":"最後更新", "Ready":"準備完成", "Converted amount":"換算金額", "Exchange estimate":"匯率估算", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Swap currencies":"交換貨幣", "Reference rates only. Your bank, card provider, or transfer service may use a different rate.":"僅供參考；銀行、發卡機構或匯款服務的匯率可能不同。", "Nickname":"暱稱", "Shown in your Dashboard greeting":"顯示在儀表板問候語中", "Save":"儲存", "Appearance":"外觀", "Accent colors":"主題色彩", "Personalize the dashboard gradient":"自訂儀表板色彩", "Generate colors":"產生色彩", "Choose how the app looks":"選擇應用程式外觀", "Used for all transaction totals":"用於所有交易總計", "Select category":"選擇分類", "Add a note…":"新增備註…", "Search transactions":"搜尋交易", "Filter by type":"依類型篩選", "Filter by category":"依分類篩選", "Filter by date":"依日期篩選", "Show or hide balance":"顯示或隱藏餘額", "Close":"關閉", "Delete transaction":"刪除交易", "Edit transaction":"編輯交易", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。"
-});
-
-Object.assign(translations.zh, {
-    "Expense Tracker":"記帳管理", "Close navigation":"關閉導覽", "Search and filter transactions":"搜尋及篩選交易", "Filter by selected month":"依選定月份篩選", "No transactions for":"沒有符合以下條件的交易", "this filter":"此篩選條件", "View transaction":"查看交易", "Close transaction details":"關閉交易詳情", "Type":"類型", "Total Monthly Budget":"每月總預算", "(optional)":"（選填）", "Leave blank for no category budget":"留空則不設定分類預算", "Category budgets total:":"分類預算總計：", "Save Budget":"儲存預算", "MONTHLY PLAN":"每月規劃", "GUEST DATA":"訪客資料", "Import guest data?":"匯入訪客資料？", "You have transactions saved on this device.":"此裝置上有已儲存的交易。", "Not now":"暫不", "Import":"匯入", "Guest mode":"訪客模式", "Logged out":"已登出", "Transaction form is unavailable. Please reopen it.":"交易表單暫時無法使用，請重新開啟。", "Transaction saved offline and will sync when you reconnect":"交易已離線儲存，重新連線後會同步", "Failed to update transaction. Your changes are still in the form.":"更新交易失敗，變更仍保留在表單中。", "Guest transactions imported":"訪客交易已匯入", "Guest import failed. Your local data is safe.":"匯入訪客交易失敗，本機資料仍安全保留。", "No currencies found.":"找不到貨幣。", "Reference rate: unavailable":"參考匯率：無法取得", "Last updated:":"最後更新：", "cached":"快取", "Ready":"準備完成", "Loading…":"載入中…", "Failed to load currencies":"載入貨幣失敗", "Failed to load exchange rate":"載入匯率失敗", "Close currency picker":"關閉貨幣選擇器", "Currencies":"貨幣", "Choose source currency":"選擇來源貨幣", "Choose target currency":"選擇目標貨幣", "Amount to convert":"換算金額", "Mobile navigation":"行動導覽", "Build version":"建置版本", "REFERENCE RATES":"參考匯率", "CONVERT":"換算", "Estimate your conversion with the latest available reference rate.":"使用最新可用參考匯率估算換算結果。", "Reference rate:":"參考匯率：", "Log out":"登出", "Close":"關閉", "Add transaction":"新增交易", "Delete transaction":"刪除交易", "Transaction updated":"交易已更新", "Transaction saved":"交易已儲存", "Transaction deleted":"交易已刪除", "Failed to save transaction":"儲存交易失敗", "Please login first":"請先登入", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Last 7 days":"最近 7 天", "Nickname saved":"暱稱已儲存", "Failed to restore transaction":"還原交易失敗", "Could not load budget":"無法載入預算", "Please login to save a budget":"請先登入以儲存預算", "Enter a valid budget amount":"請輸入有效的預算金額", "Category budgets must be greater than zero":"分類預算必須大於零", "Set a total or category budget":"請設定總預算或分類預算", "Budget saved":"預算已儲存", "Failed to save budget":"儲存預算失敗", "Colours saved":"色彩已儲存", "Add a note...":"新增備註…", "Filter by type":"依類型篩選", "Filter by category":"依分類篩選", "Filter by date":"依日期篩選", "Show or hide balance":"顯示或隱藏餘額"
-});
-
-Object.assign(translations.zh, {
-    "Your nickname":"你的暱稱", "Sign in to save a nickname":"登入後才能儲存暱稱", "Use a nickname of 1–40 characters":"暱稱長度須為 1 至 40 個字元", "Failed to save nickname":"儲存暱稱失敗", "Personalise your dashboard palette":"自訂儀表板色彩", "Accent colours":"主題色彩", "APPEARANCE":"外觀", "Current primary and secondary colours":"目前的主要與次要色彩", "Customise Colours":"自訂色彩", "Primary Colour":"主要色彩", "Secondary Colour":"次要色彩", "Chosen":"已選擇", "Reset Default":"恢復預設", "Save Colours":"儲存色彩", "Primary colour wheel. Use arrow keys to adjust hue and saturation.":"主要色彩圓盤。使用方向鍵調整色相與飽和度。", "Secondary colour wheel. Use arrow keys to adjust hue and saturation.":"次要色彩圓盤。使用方向鍵調整色相與飽和度。", "Primary colour tone":"主要色彩明暗", "Secondary colour tone":"次要色彩明暗", "Sign in to manage category budgets":"登入以管理分類預算", "Budgets sync securely across your devices.":"預算會安全同步到你的裝置。", "Edit Category Budget":"編輯分類預算", "Delete Category Budget":"刪除分類預算", "Please enter a valid budget amount.":"請輸入有效的預算金額。", "Please select a category.":"請選擇分類。", "Failed to save category budget":"儲存分類預算失敗", "Failed to delete category budget":"刪除分類預算失敗", "Category":"分類", "Amount":"金額", "Save":"儲存", "Cancel":"取消", "Delete":"刪除", "Edit":"編輯", "PLAN":"規劃", "CATEGORY BUDGET":"分類預算", "CATEGORY BUDGETS":"分類預算", "+ Add Category Budget":"＋ 新增分類預算", "Add":"新增", "Set Budget":"設定預算", "Set Total Budget":"設定總預算", "Edit Total Budget":"編輯總預算", "Sign in to manage budgets":"登入以管理預算"
-});
-
-Object.assign(translations.zh, {
-    "Updated":"更新於", "Updated —":"更新於 —", "Reference rate only":"僅供參考匯率", "Nickname saved locally.":"暱稱已儲存在本機。"
-});
-
-Object.assign(translations.zh, {
-    "Expense Analysis":"开销分析", "Total Expenses":"总支出", "No expenses this month":"本月暂无支出", "Open expense analysis":"打开开销分析"
-});
-
-Object.assign(translations.zh, {
-    "Search transaction": "搜尋交易", "Total Income": "總收入", "Income Analysis": "收入分析",
-    "Income categories": "收入分類", "Expense categories": "支出分類", "No income this month": "本月沒有收入",
-    "Previous month": "上一月", "Next month": "下一月", "Select month": "選擇年月",
-    "Cached rate": "快取匯率", "Rate unavailable": "匯率暫不可用",
-    "Transaction saved and will sync when you reconnect": "交易已儲存，重新連線後會同步"
-});
 
 function getLanguage() { return localStorage.getItem("expense_language") === "zh" ? "zh" : "en"; }
 function getLocale() { return getLanguage() === "zh" ? "zh-Hans-MY" : "en-GB"; }
@@ -6260,18 +4980,5 @@ function applyLanguage(language) {
     document.querySelectorAll("[placeholder],[aria-label]").forEach(function (element) { ["placeholder", "aria-label"].forEach(function (attribute) { const key = "i18n" + attribute.replace(/-([a-z])/g, function (_, letter) { return letter.toUpperCase(); }), value = element.dataset[key] || element.getAttribute(attribute); if (value) { element.dataset[key] = value; element.setAttribute(attribute, t(value)); } }); });
     renderBudgetLanguage();
     updateMonthUI();
-    renderExpenseAnalysis();
     syncSettingsPickerButtons();
-}
-
-function updateBudgetUILegacy2() {
-    const card = document.querySelector("#budgetPageContent .budget-card"), pageMonth = document.getElementById("budgetPageMonth");
-    if (pageMonth) pageMonth.textContent = monthLabel();
-    if (!card) return;
-    const button = card.querySelector("#setBudgetButton"), empty = card.querySelector("#budgetEmpty"), details = card.querySelector("#budgetDetails"), section = card.querySelector("#categoryBudgetSection"), list = card.querySelector("#categoryBudgetList");
-    if (state.guestMode || !state.currentUser) { empty.classList.remove("hidden"); empty.innerHTML = '<strong>Sign in to manage budgets</strong><span>Budgets sync securely across your devices.</span>'; details.classList.add("hidden"); section.classList.add("hidden"); button.textContent = "Set Total Budget"; return; }
-    const categoriesMap = getCurrentCategoryBudgets(), categorySpending = getCategorySpending(), entries = Object.keys(categoriesMap).map(function (category) { const budget = categoriesMap[category], spent = Number(categorySpending[category] || 0), percent = Math.round(spent / budget * 100); return { category, budget, spent, percent, over: spent > budget }; }).sort(function (a,b) { return Number(b.over)-Number(a.over) || b.percent-a.percent || a.category.localeCompare(b.category); });
-    const hasTotal = isPositiveAmount(state.currentBudget?.amount); button.textContent = hasTotal ? "Edit Total Budget" : "Set Total Budget"; empty.classList.toggle("hidden", hasTotal || entries.length); details.classList.toggle("hidden", !hasTotal); section.classList.toggle("hidden", !entries.length);
-    if (hasTotal) { const amount = Number(state.currentBudget.amount), spent = getExpenses(), remaining = amount-spent, percent = Math.round(spent/amount*100); card.querySelector("#budgetProgress").textContent = formatCurrency(spent)+" / "+formatCurrency(amount); card.querySelector("#budgetUsage").textContent = percent+"% used"; card.querySelector("#budgetProgressBar").style.width = Math.min(percent,100)+"%"; card.querySelector("#budgetRemaining").textContent = remaining >= 0 ? formatCurrency(remaining)+" remaining" : formatCurrency(-remaining)+" over budget"; }
-    if (entries.length) { section.querySelector("#categoryBudgetHint").textContent = monthLabel(); list.innerHTML = entries.map(function (item) { const status = item.over ? formatCurrency(item.spent-item.budget)+" over budget" : formatCurrency(item.budget-item.spent)+" remaining"; return '<div class="category-budget-row'+(item.over?' over':'')+'"><div class="category-budget-row-top"><strong>'+escapeHTML(item.category)+'</strong><span>'+formatCurrency(item.spent)+' / '+formatCurrency(item.budget)+'</span></div><div class="category-progress"><span style="width:'+Math.min(item.percent,100)+'%"></span></div><div class="category-budget-status">'+item.percent+'% used · '+status+'</div><div class="budget-row-actions"><button type="button" class="text-button" data-edit-budget="'+escapeHTML(item.category)+'">Edit</button><button type="button" class="text-button budget-delete" data-delete-budget="'+escapeHTML(item.category)+'">Delete</button></div></div>'; }).join(""); }
 }

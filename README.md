@@ -40,6 +40,15 @@ Google sign-in and sync need the Firebase project configured in `firebase-config
 - `firestore.rules` — per-user Firestore access rules
 - `sw.js` — service worker / offline cache
 - `manifest.json` — PWA manifest
+- `scripts/` — isolated regression checks (no storage, accounts, or network)
+
+## Checks
+
+```bash
+node --check script.js
+node scripts/verify-modal-navigation.cjs
+node scripts/verify-month-navigation.cjs
+```
 
 ## Versioning
 
@@ -50,4 +59,4 @@ Every update bumps the build version. When releasing, update all of these togeth
 3. `CACHE_NAME` and the `?v=` entries in `sw.js`
 4. A new entry in `CHANGELOG.md`
 
-Current version: 1.2.16. See [CHANGELOG.md](CHANGELOG.md).
+Current version: 1.2.17. See [CHANGELOG.md](CHANGELOG.md).
