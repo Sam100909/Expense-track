@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.0.2 — 2026-12-30
+
+- App icon coin enlarged slightly for better presence at small sizes.
+
 ## 1.0.1 — 2026-12-30
 
 - New app icon everywhere: gold coin on deep charcoal. Replaced PWA/maskable icons, favicon, Apple touch icon, entrance splash, login screen logo (was a wallet glyph), sidebar brand icon; splash/manifest/theme colours matched to the new icon background.
