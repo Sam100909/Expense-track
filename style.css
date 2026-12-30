@@ -2748,13 +2748,16 @@ body.dark #categoryListModal .chart-legend-item {
     background: color-mix(in srgb, var(--category-color) 20%, var(--surface-solid));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--category-color) 14%, transparent);
 }
-/* Centre every glyph in the tile. A legacy rule (.category-list
+/* Centre every glyph in its tile, app-wide. A legacy rule (.category-list
    .chart-legend-item i) sized icon <i> elements to a 10x10 dot box, so the
    grid centred that small box while the glyph drew from its corner, pushing
    each icon off-centre by an amount that varied with glyph width. A fixed
    1.25em-wide, centre-aligned box (like Font Awesome's fa-fw) centres wide
-   and narrow glyphs alike. */
-#categoryListModal .legend-icon i {
+   and narrow glyphs alike, so the same rule covers every icon tile. */
+#categoryListModal .legend-icon i,
+.tx-row-icon i, .recent-item-icon i,
+.category-picker-item-icon i, .category-picker-icon i,
+.settings-tool-icon i, .empty-icon i {
     display: block; width: 1.25em; height: 1em;
     line-height: 1; text-align: center; border-radius: 0;
 }

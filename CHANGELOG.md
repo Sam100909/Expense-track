@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.8.2 — 2026-12-30
+
+- Icon centring swept app-wide (Bryan's rule: a fix applies to every place the same thing is involved). The fixed 1.25em centre-aligned glyph box from 1.8.1 now covers all icon tiles — transaction rows, Recent, Analyze rows, category picker, category field, Settings rows/menu, add menu, and empty states — not just the category dialog. Checked and left as-is: icon buttons, bottom-nav icons and chevrons (already flex/grid centred with no fixed small box), and the colour-preview dots (actual dots, not glyphs).
+
 ## 1.8.1 — 2026-12-30
 
 - Category list dialog icons centred. A legacy rule sized icon elements in the list to a 10×10 dot box, so each glyph drew from that small box's corner and sat off-centre by an amount that varied with glyph width (Bryan spotted it). Icons now sit in a fixed 1.25em centre-aligned box inside the tile, so wide and narrow glyphs are all centred. The close button was already centred and is unchanged.
