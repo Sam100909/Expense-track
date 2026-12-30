@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.4 — 2026-12-30
+
+- Swapped Transactions and Analyze positions in the navigation (Home, Analyze, +, Transactions, Settings).
+
 ## 1.1.3 — 2026-12-30
 
 - Analyze layout redo: smaller calendar cells, tighter cards, Highlights as three centred columns (icon/label/value) so nothing is cramped or cut off on one screen.
