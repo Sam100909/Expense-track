@@ -1058,7 +1058,7 @@ function setupSwipeNavigation() {
         if (document.getElementById("sidebar")?.classList.contains("open")) return;
         if (!pageOrder.includes(state.currentPage)) return;
         const target = event.target;
-        if (target.closest("input, textarea, select, [data-no-page-swipe], .mobile-floating-nav")) return;
+        if (target.closest("input, textarea, select, [data-no-page-swipe], .analyze-calendar-card, .mobile-floating-nav")) return;
         const touch = event.touches[0];
         if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
         startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage; lastDx = 0;
@@ -4854,7 +4854,10 @@ function setupAddMenu() {
         if (trendChart && keptTrend !== null) trendChart.innerHTML = keptTrend;
         return true;
     };
-    calendarCard?.addEventListener("touchstart", function (event) {
+    calendarSection?.addEventListener("touchstart", function (event) {
+        // The whole calendar card is month-swipe territory: never let the
+        // page swipe see touches that start here.
+        event.stopPropagation();
         if (event.touches.length !== 1) return;
         document.querySelectorAll(".analyze-month-clone").forEach(function (el) { el.remove(); });
         analyzeSwipe = { x: event.touches[0].clientX, y: event.touches[0].clientY, dx: 0, horizontal: false, startTime: Date.now(), clone: null, direction: 0, width: 0 };

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.12.4 — 2026-12-30
+
+- Analysis swipe zones fixed (Bryan's video): swiping the calendar also triggered the page swipe, so the month changed and the page switched to Dashboard at the same time. The whole calendar card (heading, weekdays, grid, day summary) is now month-swipe territory only — it carries data-no-page-swipe, the page-swipe handler excludes it explicitly, and its touchstart stops propagation. Everywhere else on the page still switches pages.
+
 ## 1.12.3 — 2026-12-30
 
 - Analysis month swipe scoped to the calendar card only (Bryan's clarification: only the month box should move): the calendar card slides out under the finger while the neighbouring month's calendar slides in beside it; the title, summary and trend cards stay still, keep the old month's values during the drag, and update when the swipe commits. Also fixed the swipe sticking mid-drag with the clone left on screen (found by Bryan on his phone): re-rendering the calendar at drag start destroys the touched day cell, so touchmove/touchend stopped bubbling to the calendar and the finish handler never ran. Move/end/cancel now listen on the document, like the page swipe, and any leftover clone is cleared when a new calendar touch starts.
