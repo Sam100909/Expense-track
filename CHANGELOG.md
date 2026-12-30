@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.7 — 2026-12-30
+
+- Dashboard page height fixed so the breakdown card ends above the bottom navigation; legend scrolls inside, last rows no longer hidden under the + button.
+
 ## 1.2.6 — 2026-12-30
 
 - Doughnut outside labels align with their arcs (hidden tiny-slice labels no longer push visible labels out of place).
