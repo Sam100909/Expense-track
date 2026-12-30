@@ -5699,8 +5699,15 @@ function setupAddMenu() {
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
     document.getElementById("addMenuBudget")?.addEventListener("click", function () { closeAddMenu(); navigateToPage("budget"); });
     document.getElementById("analyzeBudgetButton")?.addEventListener("click", function () { navigateToPage("budget"); });
-    document.getElementById("analyzePrevMonth")?.addEventListener("click", function () { shiftDashboardMonth(-1); });
-    document.getElementById("analyzeNextMonth")?.addEventListener("click", function () { shiftDashboardMonth(1); });
+    let analyzeSwipeX = null;
+    const calendarCard = document.querySelector(".analyze-calendar-card");
+    calendarCard?.addEventListener("touchstart", function (event) { analyzeSwipeX = event.touches[0].clientX; }, { passive: true });
+    calendarCard?.addEventListener("touchend", function (event) {
+        if (analyzeSwipeX === null) return;
+        const dx = event.changedTouches[0].clientX - analyzeSwipeX;
+        analyzeSwipeX = null;
+        if (Math.abs(dx) > 50) shiftDashboardMonth(dx < 0 ? 1 : -1);
+    }, { passive: true });
     document.getElementById("analyzeCalendar")?.addEventListener("click", function (event) {
         const cell = event.target.closest("[data-analyze-date]");
         if (!cell) return;
@@ -5780,7 +5787,7 @@ function renderAnalyzePage() {
         }).join("") + (dayItems.length > 2 ? '<p class="analyze-empty">+' + (dayItems.length - 2) + ' more</p>' : "") : '<p class="analyze-empty">No transactions this day.</p>');
     const byCategory = {};
     expenses.forEach(function (item) { byCategory[item.category] = (byCategory[item.category] || 0) + Number(item.amount || 0); });
-    const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
+    const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
     document.getElementById("analyzeCategories").innerHTML = categoryEntries.length ? categoryEntries.map(function (entry) {
         const meta = categoryMeta[entry[0]] || categoryMeta["Other"];
         const percent = spent > 0 ? Math.round(entry[1] / spent * 100) : 0;

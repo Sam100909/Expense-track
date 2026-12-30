@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=1.1.1">
+    <link rel="stylesheet" href="style.css?v=1.1.2">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -374,12 +374,6 @@
             <!-- SETTINGS -->
 
             <section id="analyzePage" class="page">
-                <div class="page-header analyze-page-header"><div><span class="eyebrow">INSIGHTS</span><h1>Analyze</h1></div></div>
-                <div class="analyze-month-bar">
-                    <button id="analyzePrevMonth" class="icon-button" type="button" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
-                    <strong id="analyzeMonthLabel"></strong>
-                    <button id="analyzeNextMonth" class="icon-button" type="button" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
-                </div>
                 <section class="analyze-card analyze-summary-card">
                     <div class="analyze-summary-grid">
                         <div><span>Income</span><strong id="analyzeIncome" class="analyze-income-value">—</strong></div>
@@ -388,8 +382,8 @@
                     </div>
                     <p id="analyzeVsLastMonth" class="analyze-vs"></p>
                 </section>
-                <section class="analyze-card">
-                    <div class="analyze-card-heading"><h3>Daily spending</h3><span id="analyzeDailyAverage"></span></div>
+                <section class="analyze-card analyze-calendar-card" data-no-page-swipe>
+                    <div class="analyze-card-heading"><h3 id="analyzeMonthLabel"></h3><span id="analyzeDailyAverage"></span></div>
                     <div class="analyze-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
                     <div id="analyzeCalendar" class="analyze-calendar"></div>
                     <div id="analyzeDayDetail" class="analyze-day-detail"></div>
@@ -519,7 +513,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.1.1</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.1.2</p>
 
             </section>
 
@@ -888,11 +882,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=1.1.1"></script>
+<script type="module" src="./script.js?v=1.1.2"></script>
 
 <script>
     (function () {
-        const APP_BUILD = "1.1.1";
+        const APP_BUILD = "1.1.2";
         const buildVersion = document.getElementById("buildVersion");
         if (buildVersion) buildVersion.textContent = "Version " + APP_BUILD;
         let registration = null;

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.2 — 2026-12-30
+
+- Analyze: removed INSIGHTS/Analyze header and month arrow bar; month+year now the calendar card title, swipe the calendar left/right to change month; calendar and cards compacted so category ranking and highlights fit on the same fixed screen.
+
 ## 1.1.1 — 2026-12-30
 
 - Analyze page is now one fixed screen (no page scrolling): removed the top Budget button, compact header/month bar/cards/calendar, top 4 categories, day detail capped at 2 rows. Budget stays in the + add menu.

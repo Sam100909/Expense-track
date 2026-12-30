@@ -4046,3 +4046,11 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-highlight { flex: 1; min-width: 0; gap: 8px; }
 #analyzePage .analyze-highlight strong { font-size: 13px; }
 #analyzePage .analyze-empty { padding: 4px 0; }
+
+/* 1.1.2 Analyze compact, swipe calendar */
+#analyzePage { height: calc(100dvh - 118px); gap: 9px; }
+#analyzePage .analyze-day { height: clamp(32px, 4.8dvh, 42px); }
+#analyzePage .analyze-calendar, #analyzePage .analyze-weekdays { gap: 5px; }
+#analyzePage .analyze-card { padding: 12px 15px; }
+#analyzePage .analyze-summary-grid strong { font-size: 17px; }
+#analyzePage .analyze-day-detail-heading { margin-bottom: 4px; }
