@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.16.1 — 2026-12-31
+
+- Mascot speech bubble moved below the mascot; above him it was clipped by the balance card's overflow (Bryan's screenshot).
+
 ## 1.16.0 — 2026-12-31
 
 - Mascot trial (Bryan: keep if it works, delete if not): simple line-art chibi boy as layered SVG in a white circle on the balance card, idle bob + blink. Tap him for reactions — jump with a heart, spin, wave, and a sleepy "stop poking" every seventh tap — each with a speech bubble. Four expressions only (normal, happy, wow, sleepy). Adding income makes him jump with stars; adding an expense makes him nod as a coin drops. Girl version, outfits and more placements planned if Bryan approves.
