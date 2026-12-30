@@ -3804,3 +3804,17 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 .settings-picker-item.selected { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface-soft)); }
 #settingsPage .build-version { text-align: center; color: var(--text-tertiary); padding: 18px 0 6px; }
 @media (min-width: 761px) { #settingsPage.active { height: calc(100dvh - 120px); } }
+
+/* v99 Settings row layout fix */
+#settingsPage .setting-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
+#settingsPage .setting-row-main { flex: 1 1 auto; }
+#settingsPage .setting-row-main .tx-row-icon { width: 42px; height: 42px; flex: 0 0 42px; margin-right: 12px; overflow: hidden; }
+#settingsPage .nickname-card .setting-row { flex-wrap: wrap; }
+#settingsPage .nickname-form { flex: 1 1 100%; display: flex; gap: 10px; }
+#settingsPage .nickname-form .form-input { flex: 1; min-width: 0; }
+#settingsPage .segmented-control { flex: 0 0 auto; width: auto; }
+@media (max-width: 520px) {
+    #settingsPage .setting-row { flex-wrap: wrap; }
+    #settingsPage .settings-picker-button { margin-left: 54px; }
+    #settingsPage .segmented-control { margin-left: 54px; flex: 1 1 calc(100% - 54px); }
+}

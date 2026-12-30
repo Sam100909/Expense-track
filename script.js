@@ -4023,7 +4023,7 @@ function refreshNicknameLanguage() {
     const input = document.getElementById("nicknameInput"), button = document.getElementById("saveNicknameButton"), row = input?.closest(".setting-row");
     if (input) { input.placeholder = t("Your nickname"); input.setAttribute("aria-label", t("Nickname")); }
     if (button) button.textContent = t("Save");
-    if (row) { const heading = row.querySelector("strong"), description = row.querySelector("div span"); if (heading) heading.textContent = t("Nickname"); if (description) description.textContent = t("Shown in your Dashboard greeting"); }
+    if (row) { const heading = row.querySelector("strong"), description = row.querySelector(".setting-row-main > div span"); if (heading) heading.textContent = t("Nickname"); if (description) description.textContent = t("Shown in your Dashboard greeting"); }
 }
 
 

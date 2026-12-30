@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v99 — 2026-12-30
+
+- Fixed Settings row layout: icon, title and subtitle sit on one row with the control on the right; fixed duplicated subtitle text appearing inside the nickname icon.
+
 ## v98 — 2026-12-30
 
 - Settings page unified with the other pages: account card uses the user's deepened accent gradient like the balance card, every row has a category-style icon tile, Currency and Language use custom centred pickers instead of native dropdowns, section headings and cards match, page fixed to one screen with internal scrolling.
