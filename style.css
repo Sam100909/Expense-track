@@ -4135,3 +4135,12 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 /* 1.2.10 legend visible */
 #dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(262px, 78vw); }
 @media (max-width: 760px) { #dashboardPage.active { height: calc(100dvh - 152px); } }
+
+/* 1.2.11 dashboard scrolls, ring full size, no scrollbar */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(300px, 86vw); }
+#dashboardPage .dashboard-spending-card { overflow: visible; }
+#dashboardPage .dashboard-spending-card .spending-legend { overflow: visible; flex: none; scrollbar-width: none; }
+#dashboardPage .dashboard-spending-card .spending-legend::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  #dashboardPage.active { height: auto; min-height: 0; overflow: visible; padding-bottom: 96px; }
+}

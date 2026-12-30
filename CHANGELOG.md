@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.11 — 2026-12-30
+
+- Dashboard page scrolls vertically again, ring back to full size, legend scrollbar hidden, bottom padding so last rows clear the nav.
+
 ## 1.2.10 — 2026-12-30
 
 - Breakdown card rebalanced: ring smaller, legend rows visible inside card above nav, long label shortened so it does not clip.
