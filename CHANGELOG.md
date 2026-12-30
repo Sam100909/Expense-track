@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.1 — 2026-12-30
+
+- Analyze page is now one fixed screen (no page scrolling): removed the top Budget button, compact header/month bar/cards/calendar, top 4 categories, day detail capped at 2 rows. Budget stays in the + add menu.
+
 ## 1.1.0 — 2026-12-30
 
 - New Analyze page replaces Budget in the navigation: income vs expenses with savings rate, comparison with last month, daily-spending calendar heatmap (tap a day for its transactions), category ranking bars, and highlights (biggest day/expense, no-spend days). Budget moved into the + add menu (Add Expense / Add Income / Budget) and a Budget button on Analyze.

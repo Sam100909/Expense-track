@@ -5773,14 +5773,14 @@ function renderAnalyzePage() {
     const dayLabel = new Date(analyzeSelectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
     document.getElementById("analyzeDayDetail").innerHTML =
         '<div class="analyze-day-detail-heading"><strong>' + escapeHTML(dayLabel) + '</strong><span>' + (dayTotal > 0 ? formatCurrency(dayTotal) : "") + '</span></div>' +
-        (dayItems.length ? dayItems.map(function (item) {
+        (dayItems.length ? dayItems.slice(0, 2).map(function (item) {
             const meta = categoryMeta[item.category] || categoryMeta["Other"];
             const sign = item.type === "income" ? "+" : "-";
             return '<div class="analyze-day-row"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span class="analyze-day-row-copy"><strong>' + escapeHTML(item.title || getCategoryDisplayName(item.category)) + '</strong><small>' + escapeHTML(getCategoryDisplayName(item.category)) + '</small></span><strong class="' + (item.type === "income" ? "analyze-income-value" : "") + '">' + sign + formatCurrency(item.amount) + '</strong></div>';
-        }).join("") : '<p class="analyze-empty">No transactions this day.</p>');
+        }).join("") + (dayItems.length > 2 ? '<p class="analyze-empty">+' + (dayItems.length - 2) + ' more</p>' : "") : '<p class="analyze-empty">No transactions this day.</p>');
     const byCategory = {};
     expenses.forEach(function (item) { byCategory[item.category] = (byCategory[item.category] || 0) + Number(item.amount || 0); });
-    const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; });
+    const categoryEntries = Object.entries(byCategory).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4);
     document.getElementById("analyzeCategories").innerHTML = categoryEntries.length ? categoryEntries.map(function (entry) {
         const meta = categoryMeta[entry[0]] || categoryMeta["Other"];
         const percent = spent > 0 ? Math.round(entry[1] / spent * 100) : 0;

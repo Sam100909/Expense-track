@@ -4026,3 +4026,23 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .analyze-highlight small { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .add-menu-list { display: flex; flex-direction: column; gap: 8px; }
 .add-menu-item { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; justify-content: initial; gap: 12px; text-align: left; }
+
+/* 1.1.1 Analyze fixed one screen */
+#analyzePage { height: calc(100dvh - 128px); overflow: hidden; display: none; flex-direction: column; gap: 10px; padding-bottom: 0; }
+#analyzePage.active { display: flex; }
+#analyzePage .page-header { margin-bottom: 0; }
+#analyzePage .page-header h1 { font-size: 30px; }
+#analyzePage .analyze-month-bar { margin: 0; }
+#analyzePage .analyze-card { padding: 13px 16px; margin-bottom: 0; }
+#analyzePage .analyze-card-heading { margin-bottom: 9px; }
+#analyzePage .analyze-summary-grid strong { font-size: 18px; }
+#analyzePage .analyze-vs { margin-top: 7px; }
+#analyzePage .analyze-vs:empty { display: none; }
+#analyzePage .analyze-day { aspect-ratio: auto; height: clamp(34px, 5.4dvh, 46px); border-radius: 10px; }
+#analyzePage .analyze-day-detail { margin-top: 10px; padding-top: 9px; }
+#analyzePage .analyze-day-row { padding: 4px 0; }
+#analyzePage .analyze-category-row { padding: 5px 0; }
+#analyzePage .analyze-highlights { flex-direction: row; gap: 8px; }
+#analyzePage .analyze-highlight { flex: 1; min-width: 0; gap: 8px; }
+#analyzePage .analyze-highlight strong { font-size: 13px; }
+#analyzePage .analyze-empty { padding: 4px 0; }
