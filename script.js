@@ -183,6 +183,7 @@ document.addEventListener("DOMContentLoaded", function () {
     setupNavigation();
     setupTransactionModal();
     setupTransactionView();
+    setupSplashScreen();
     setupHistoryNavigation();
     setupExpenseAnalysis();
     setupQuickActions();
@@ -1232,6 +1233,18 @@ function closeTopOverlayForBack() {
         return true;
     }
     return false;
+}
+
+function setupSplashScreen() {
+    const splash = document.getElementById("splashScreen");
+    if (!splash) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hide = function () {
+        splash.classList.add("splash-done");
+        setTimeout(function () { splash.remove(); }, 500);
+    };
+    splash.addEventListener("click", hide);
+    setTimeout(hide, reduced ? 150 : 1500);
 }
 
 function setupHistoryNavigation() {

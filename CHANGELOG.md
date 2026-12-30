@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v87 — 2026-12-30
+
+- Added an entrance splash animation: logo pops in and floats over a gradient with a loading bar, then fades out. Tap to skip; respects reduced-motion settings.
+
 ## v86 — 2026-12-30
 
 - Fixed dark theme resetting to light on refresh: the theme choice is now saved, and the saved theme is applied before first paint so there is no white flash.
