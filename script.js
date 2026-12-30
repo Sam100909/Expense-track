@@ -3727,7 +3727,7 @@ function exportTransactions(format) {
     if (!rows.length) { showToast(t("No transactions to export"), true); return; }
     const filename = "expense-track-" + getDateKey(new Date()) + "." + format;
     if (format === "json") {
-        const payload = { app: "Expense Track", version: "v76", exportedAt: new Date().toISOString(), currency: state.currency, transactions: rows };
+        const payload = { app: "Expense Track", version: "v77", exportedAt: new Date().toISOString(), currency: state.currency, transactions: rows };
         downloadTextFile(filename, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
     } else {
         const escapeCsv = function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; };

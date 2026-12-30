@@ -3481,3 +3481,39 @@ body.dark .converter-card,body.dark .currency-selector-card { background:var(--s
 .expense-category-transaction > div { min-width:0; }
 .expense-category-transaction p { margin:5px 0 0; color:var(--text); font-size:14px; overflow-wrap:anywhere; }
 .expense-category-transaction > strong { color:var(--text); font-size:14px; white-space:nowrap; }
+
+/* v77: export rows match the converter row (no grey button background) */
+.settings-tools > .settings-card > .settings-tool,
+.settings-tools > .settings-card > .settings-tool:hover,
+.settings-tools > .settings-card > .settings-tool:active,
+.settings-tools > .settings-card > .settings-tool:focus {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    filter: none;
+    opacity: 1;
+    padding: 10px 0;
+    cursor: pointer;
+    font: inherit;
+}
+.settings-tools > .settings-card > .settings-tool:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 12px;
+}
+.settings-tools .settings-tool-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 19px;
+    background: transparent;
+}
+.settings-tools > .settings-card > .settings-tool::before,
+.settings-tools > .settings-card > .settings-tool::after {
+    content: none;
+    background: transparent;
+    background-color: transparent;
+    box-shadow: none;
+}

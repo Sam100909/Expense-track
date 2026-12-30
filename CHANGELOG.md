@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v77 — 2026-12-30
+
+- Fixed the Export CSV/JSON rows in Settings showing a grey button background; they now match the Currency Converter row.
+
 ## v76 — 2026-12-30
 
 - Added CSV and JSON export in Settings → Tools. Export is a read-only backup download; it does not change or delete any user data.
