@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v84 — 2026-12-30
+
+- Category picker (expense and income) is now a centred dialog instead of a bottom sheet.
+
 ## v83 — 2026-12-30
 
 - Back gesture/button now closes the top overlay first everywhere (category picker, currency picker, guest import, sidebar) and stays on the current page/form instead of switching the page behind it.
