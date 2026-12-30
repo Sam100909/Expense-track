@@ -2,6 +2,11 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.9.0 — 2026-12-30
+
+- Cha-ching money sound after adding an Expense or Income, at Bryan's request. Synthesised live with Web Audio (register click, low thunk, bell and coin sparkle) — no audio file, works offline and in guest mode. Plays only on a successful new transaction (including offline-queued saves); editing, deleting, budget saves and failed saves stay silent. The audio context is primed inside the save tap so playback after the async save is not blocked.
+- Doughnut ring back to full size: Bryan wanted the ring as big as before the 1.8.4 label fix. Side padding is fixed at 70px again; labels are 12px (was 13px) with a tighter 9px gap, and a label too wide for the space beside the ring shrinks just enough to fit (floor 9.5px) instead of clipping or shrinking the ring. Shorter labels stay at 12px, both sides covered.
+
 ## 1.8.4 — 2026-12-30
 
 - Doughnut external labels no longer clip (Maintenance lost its M at the card edge). Two causes: the label clamp's min/max order always picked the unclamped position so it never applied, on either side; and the fixed 70px side padding was narrower than long labels. The clamp now keeps labels inside the canvas on both sides, and side padding is sized symmetrically to the longest shown label (64–104px), so the ring shrinks just enough for labels to fit and stays centred under the centre total. Padding updates when the month's categories change.

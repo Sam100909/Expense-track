@@ -584,6 +584,93 @@ function loadFirestoreTransactions(userId) {
 
 
 /* =========================================================
+   MONEY SOUND (cha-ching after adding expense/income)
+   Synthesised with Web Audio — no audio file, works offline.
+========================================================= */
+
+let moneyAudioContext = null;
+
+function primeMoneySound() {
+    // Create/resume inside the save tap's gesture, so playback after the
+    // async save is not blocked by autoplay policies.
+    try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!moneyAudioContext) moneyAudioContext = new AudioCtor();
+        if (moneyAudioContext.state === "suspended") moneyAudioContext.resume();
+    } catch (error) { /* sound is optional; never block saving */ }
+}
+
+function playMoneySound() {
+    try {
+        primeMoneySound();
+        const ctx = moneyAudioContext;
+        if (!ctx) return;
+        const start = ctx.currentTime + 0.01;
+        const master = ctx.createGain();
+        master.gain.value = 0.9;
+        master.connect(ctx.destination);
+
+        // "Ka": short mechanical click of the register drawer.
+        const clickBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.04), ctx.sampleRate);
+        const clickData = clickBuffer.getChannelData(0);
+        for (let i = 0; i < clickData.length; i++) {
+            clickData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / clickData.length, 2);
+        }
+        const click = ctx.createBufferSource();
+        click.buffer = clickBuffer;
+        const clickFilter = ctx.createBiquadFilter();
+        clickFilter.type = "bandpass";
+        clickFilter.frequency.value = 2400;
+        clickFilter.Q.value = 0.8;
+        const clickGain = ctx.createGain();
+        clickGain.gain.setValueAtTime(0.35, start);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, start + 0.05);
+        click.connect(clickFilter).connect(clickGain).connect(master);
+        click.start(start);
+
+        // Low thunk under the click.
+        const thunk = ctx.createOscillator();
+        thunk.type = "sine";
+        thunk.frequency.setValueAtTime(190, start);
+        thunk.frequency.exponentialRampToValueAtTime(90, start + 0.09);
+        const thunkGain = ctx.createGain();
+        thunkGain.gain.setValueAtTime(0.18, start);
+        thunkGain.gain.exponentialRampToValueAtTime(0.001, start + 0.1);
+        thunk.connect(thunkGain).connect(master);
+        thunk.start(start);
+        thunk.stop(start + 0.11);
+
+        // "Ching": register bell plus coin sparkle, slightly after the click.
+        const bellAt = start + 0.07;
+        [[2093, 0.16, 0.55], [2637, 0.09, 0.42], [3136, 0.05, 0.3]].forEach(function (partial) {
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = partial[0];
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(partial[1], bellAt);
+            gain.gain.exponentialRampToValueAtTime(0.0008, bellAt + partial[2]);
+            osc.connect(gain).connect(master);
+            osc.start(bellAt);
+            osc.stop(bellAt + partial[2] + 0.02);
+        });
+        [[4200, 0.1], [5600, 0.16]].forEach(function (coin) {
+            const osc = ctx.createOscillator();
+            osc.type = "triangle";
+            osc.frequency.value = coin[0];
+            const gain = ctx.createGain();
+            const at = start + coin[1];
+            gain.gain.setValueAtTime(0.045, at);
+            gain.gain.exponentialRampToValueAtTime(0.0008, at + 0.16);
+            osc.connect(gain).connect(master);
+            osc.start(at);
+            osc.stop(at + 0.18);
+        });
+    } catch (error) { /* sound is optional; never block saving */ }
+}
+
+
+/* =========================================================
    SAVE TRANSACTION
 ========================================================= */
 
@@ -672,6 +759,7 @@ async function saveTransaction() {
     };
 
     setTransactionSubmitting(true);
+    if (!state.editingTransactionId) primeMoneySound();
 
     if (state.editingTransactionId) {
 
@@ -765,6 +853,7 @@ async function saveTransaction() {
             resetTransactionForm();
             closeTransactionModal();
             updateAll();
+            playMoneySound();
 
             showToast(
                 "Transaction added"
@@ -813,6 +902,7 @@ async function saveTransaction() {
             resetTransactionForm();
             closeTransactionModal();
             updateAll();
+            playMoneySound();
             showToast("Transaction saved and will sync when you reconnect");
             setTransactionSubmitting(false);
             return;
@@ -821,6 +911,7 @@ async function saveTransaction() {
         resetTransactionForm();
         closeTransactionModal();
         updateAll();
+        playMoneySound();
 
         showToast(
             state.currentType === "income"
@@ -4216,23 +4307,8 @@ function getExternalLabelGeometry(centerX, centerY, outerRadius, canvasWidth, ch
     // Clamp inside the canvas so a long label (e.g. Maintenance) is never
     // clipped at either edge; the old min/max order always picked the
     // unclamped position, so the clamp never applied.
-    const textX = side > 0 ? Math.min(canvasWidth - textWidth - 4, ringEdgeX + 12) : Math.max(textWidth + 4, ringEdgeX - 12);
-    return { labelY, textX, left: side > 0 ? textX : textX - textWidth, right: side > 0 ? textX + textWidth : textX };
-}
-
-function getExternalLabelPadding(labels) {
-    // Symmetric side padding sized to the longest shown label, so the ring
-    // shrinks just enough for labels to fit instead of clipping, and stays
-    // centred under the centre total.
-    let longest = 0;
-    try {
-        const measure = document.createElement("canvas").getContext("2d");
-        measure.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
-        labels.forEach(function (label) { if (label) longest = Math.max(longest, measure.measureText(t(label)).width); });
-    } catch (error) {
-        labels.forEach(function (label) { if (label) longest = Math.max(longest, t(label).length * 7); });
-    }
-    return Math.round(Math.max(64, Math.min(104, longest + 18)));
+    const textX = side > 0 ? Math.min(canvasWidth - textWidth - 2, ringEdgeX + 9) : Math.max(textWidth + 2, ringEdgeX - 9);
+    return { labelY, textX, left: side > 0 ? textX : textX - textWidth, right: side > 0 ? textX + textWidth : textX, ringEdgeX };
 }
 
 const chartExternalLabels = {
@@ -4245,15 +4321,29 @@ const chartExternalLabels = {
             const angle = (arc.startAngle + arc.endAngle) / 2;
             (Math.cos(angle) >= 0 ? sides[1] : sides[0]).push({ arc, index, angle });
         });
-        ctx.save(); ctx.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
+        // Labels are 12px and the ring keeps its full size (fixed 70px side
+        // padding). A label too wide for the space beside the ring shrinks
+        // just enough to fit (floor 9.5px) instead of clipping or forcing
+        // the ring smaller; shorter labels stay at 12px.
+        const baseFontSize = 12, fontFamily = "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.save(); ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
         sides.forEach(function (side, sideIndex) {
             side.sort(function (a, b) { return Math.sin(a.angle) - Math.sin(b.angle); });
             let previousY = chart.chartArea.top - 18;
             side.forEach(function (item, position) {
-                const arc = item.arc, direction = sideIndex ? 1 : -1, text = t(labels[item.index] || ""), textWidth = ctx.measureText(text).width;
+                const arc = item.arc, direction = sideIndex ? 1 : -1, text = t(labels[item.index] || "");
                 const midpointY = meta.data.length === 1 ? arc.y : arc.y + Math.sin(item.angle) * (arc.outerRadius + 12);
                 const desiredY = side.length === 1 ? midpointY : Math.max(chart.chartArea.top + 12, Math.min(chart.chartArea.bottom - 12, midpointY));
-                const geometry = getExternalLabelGeometry(arc.x, arc.y, arc.outerRadius, chart.width, chart.chartArea.top, chart.chartArea.bottom, direction, Math.max(desiredY, previousY + 18), textWidth);
+                ctx.font = "500 " + baseFontSize + "px " + fontFamily;
+                let textWidth = ctx.measureText(text).width;
+                let geometry = getExternalLabelGeometry(arc.x, arc.y, arc.outerRadius, chart.width, chart.chartArea.top, chart.chartArea.bottom, direction, Math.max(desiredY, previousY + 18), textWidth);
+                const available = direction > 0 ? chart.width - geometry.ringEdgeX - 11 : geometry.ringEdgeX - 11;
+                if (textWidth > available && available > 0) {
+                    const fontSize = Math.max(9.5, baseFontSize * available / textWidth);
+                    ctx.font = "500 " + fontSize + "px " + fontFamily;
+                    textWidth = ctx.measureText(text).width;
+                    geometry = getExternalLabelGeometry(arc.x, arc.y, arc.outerRadius, chart.width, chart.chartArea.top, chart.chartArea.bottom, direction, geometry.labelY, textWidth);
+                }
                 previousY = geometry.labelY;
                 ctx.textAlign = direction > 0 ? "left" : "right"; ctx.textBaseline = "middle"; ctx.fillText(text, geometry.textX, geometry.labelY);
             });
@@ -4297,18 +4387,17 @@ function renderSpendingBreakdown() {
     }
     const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]).replace("Car Maintenance", "Maintenance") : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
-    const labelPadding = getExternalLabelPadding(labels);
     if (state.spendingChart) {
         state.spendingChart.data.labels = labels;
         state.spendingChart.data.datasets[0].data = values;
         state.spendingChart.data.datasets[0].backgroundColor = colors;
-        state.spendingChart.options.layout.padding.left = labelPadding;
-        state.spendingChart.options.layout.padding.right = labelPadding;
+        state.spendingChart.options.layout.padding.left = 70;
+        state.spendingChart.options.layout.padding.right = 70;
         if (state.spendingChart.options.plugins.chartExternalLabels) state.spendingChart.options.plugins.chartExternalLabels.labels = labels;
         state.spendingChart.update("none");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: labelPadding, right: labelPadding, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
 }
 
 function renderRecentDashboard() {
