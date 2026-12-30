@@ -5800,8 +5800,8 @@ function renderAnalyzePage() {
         return '<div class="analyze-highlight"><span class="recent-item-icon tx-row-icon" style="--category-color:' + color + '"><i class="fa-solid ' + icon + '"></i></span><span><small>' + label + '</small><strong>' + value + '</strong></span></div>';
     };
     document.getElementById("analyzeHighlights").innerHTML =
-        highlight("fa-fire", "#EF4444", "Biggest spending day", biggestDay ? new Date(monthKey + "-" + String(biggestDay[0]).padStart(2, "0") + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short" }) + " · " + formatCurrency(biggestDay[1]) : "—") +
-        highlight("fa-receipt", "#F59E0B", "Biggest expense", biggestExpense ? escapeHTML(biggestExpense.title || getCategoryDisplayName(biggestExpense.category)) + " · " + formatCurrency(biggestExpense.amount) : "—") +
+        highlight("fa-fire", "#EF4444", "Biggest day", biggestDay ? new Date(monthKey + "-" + String(biggestDay[0]).padStart(2, "0") + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short" }) + " · " + formatCurrency(biggestDay[1]) : "—") +
+        highlight("fa-receipt", "#F59E0B", "Top expense", biggestExpense ? escapeHTML(biggestExpense.title || getCategoryDisplayName(biggestExpense.category)) + " · " + formatCurrency(biggestExpense.amount) : "—") +
         highlight("fa-leaf", "#10B981", "No-spend days", String(Math.max(0, noSpendDays)) + " days");
 }
 

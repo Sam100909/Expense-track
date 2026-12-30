@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.3 — 2026-12-30
+
+- Analyze layout redo: smaller calendar cells, tighter cards, Highlights as three centred columns (icon/label/value) so nothing is cramped or cut off on one screen.
+
 ## 1.1.2 — 2026-12-30
 
 - Analyze: removed INSIGHTS/Analyze header and month arrow bar; month+year now the calendar card title, swipe the calendar left/right to change month; calendar and cards compacted so category ranking and highlights fit on the same fixed screen.
