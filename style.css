@@ -2085,14 +2085,25 @@ html.transaction-modal-open, html.transaction-modal-open body { overflow:hidden;
    one compact row instead of two stacked cards, so the result sits
    higher and the dialog is much shorter. */
 .converter-modal-card .converter-currency-stack { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; margin-top:14px; }
-.converter-modal-card .currency-selector-card { position:relative; min-height:0; display:flex; flex-direction:column; align-items:flex-start; gap:7px; padding:11px 13px; border-radius:16px; }
+.converter-modal-card .currency-selector-card { position:relative; min-height:0; display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:12px 14px; border:1.5px solid color-mix(in srgb,var(--primary) 22%,var(--border)); border-radius:18px; background:color-mix(in srgb,var(--primary) 5%,var(--surface-solid)); box-shadow:0 4px 14px color-mix(in srgb,var(--text) 6%,transparent); }
+.converter-modal-card .currency-selector-card:hover { border-color:color-mix(in srgb,var(--primary) 45%,var(--border)); box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 14%,transparent); }
+.converter-modal-card .currency-selector-label { display:inline-flex; align-items:center; gap:6px; font-weight:700; letter-spacing:.1em; }
+.converter-modal-card .currency-selector-label::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--primary); }
+.converter-modal-card .currency-selector-trailing { width:22px; height:22px; display:grid; place-items:center; border:1px solid var(--border); border-radius:50%; background:var(--surface-solid); }
+.converter-modal-card .currency-selector-trailing > i { font-size:9px; }
 .converter-modal-card .currency-selector-main { gap:8px; }
-.converter-modal-card .currency-flag { font-size:22px; }
-.converter-modal-card .currency-selector-main strong { font-size:15px; }
+.converter-modal-card .currency-flag { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--border); border-radius:12px; background:var(--surface-solid); box-shadow:0 2px 6px color-mix(in srgb,var(--text) 6%,transparent); font-size:21px; line-height:1; }
+.converter-modal-card .currency-selector-main strong { font-size:16px; font-weight:750; letter-spacing:.01em; }
 .converter-modal-card .currency-selector-main small { font-size:11px; }
 .converter-modal-card .currency-symbol { display:none; }
-.converter-modal-card .currency-selector-trailing { position:absolute; top:11px; right:11px; }
-.converter-modal-card .converter-currency-stack .converter-swap { display:grid; place-items:center; width:38px; height:38px; min-height:38px; align-self:center; z-index:2; margin:0 -13px; padding:0; }
+.converter-modal-card .currency-selector-trailing { position:absolute; top:10px; right:10px; }
+.converter-modal-card .converter-currency-stack .converter-swap { display:grid; place-items:center; grid-column:2; grid-row:1; width:38px; height:38px; min-height:38px; align-self:center; justify-self:center; z-index:2; margin:0 -13px; padding:0; }
+.converter-modal-card #converterFromCard { grid-column:1; grid-row:1; }
+.converter-modal-card #converterToCard { grid-column:3; grid-row:1; }
+.converter-modal-card .currency-selector-main { width:100%; min-width:0; }
+.converter-modal-card .currency-flag { flex:0 0 auto; }
+.converter-modal-card .currency-selector-main > span:last-child { min-width:0; }
+.converter-modal-card .currency-selector-main small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .converter-modal-card .converter-swap i { color:#fff; font-size:14px; line-height:1; }
 .converter-modal-card .converter-result { margin-top:14px; padding:14px 16px; }
 .converter-modal-card .converter-result strong { font-size:clamp(24px,6vw,32px); }
@@ -2142,7 +2153,7 @@ body.dark .converter-card, body.dark .currency-selector-card { background:var(--
 }
 
 /* custom category picker (replaces native select dropdown) */
-.category-select-hidden { display: none; }
+.category-select-hidden { display: none !important; }
 .category-picker-button {
     width: 100%;
     min-height: 52px;

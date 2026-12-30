@@ -2686,10 +2686,7 @@ function formatCurrency(amount) {
 function setupFilters() {
 
     [
-        "searchInput",
-        "typeFilter",
-        "categoryFilter",
-        "selectedMonthInput"
+        "searchInput"
     ].forEach(function (id) {
 
         const element =
@@ -2715,20 +2712,19 @@ function setupFilters() {
     });
 
 
-    updateCategoryFilter();
-
     setupTransactionFilterUI();
 
 }
 
 
 let filterMonthViewYear = null;
+const txFilters = { type: "all", category: "all" };
 let txLastResult = { count: null, net: 0 };
 
 function syncTransactionFilterUI(resultCount, netTotal) {
     if (typeof resultCount === "number") txLastResult = { count: resultCount, net: Number(netTotal || 0) };
-    const type = document.getElementById("typeFilter")?.value || "all";
-    const category = document.getElementById("categoryFilter")?.value || "all";
+    const type = txFilters.type;
+    const category = txFilters.category;
     const search = document.getElementById("searchInput");
     document.querySelectorAll("[data-tx-type]").forEach(function (button) {
         button.classList.toggle("active", button.dataset.txType === type);
@@ -2768,7 +2764,6 @@ function syncTransactionFilterUI(resultCount, netTotal) {
             const parts = String(state.transactionMonth).split("-");
             addChip(new Intl.DateTimeFormat(getLocale(), { month: "short", year: "numeric" }).format(new Date(Number(parts[0]), Number(parts[1]) - 1, 1)), function () {
                 state.transactionMonth = getMonthKey(new Date());
-                document.getElementById("selectedMonthInput").value = state.transactionMonth;
                 renderAllTransactions();
             });
         }
@@ -2776,19 +2771,19 @@ function syncTransactionFilterUI(resultCount, netTotal) {
 }
 
 function setTransactionTypeFilter(value) {
-    const select = document.getElementById("typeFilter");
-    if (select) { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); }
+    txFilters.type = value;
+    renderAllTransactions();
 }
 function setTransactionCategoryFilter(value) {
-    const select = document.getElementById("categoryFilter");
-    if (select) { select.value = value; select.dispatchEvent(new Event("change", { bubbles: true })); }
+    txFilters.category = value;
+    renderAllTransactions();
 }
 
 function renderFilterCategoryPicker() {
     const grid = document.getElementById("filterCategoryGrid");
     if (!grid) return;
     document.getElementById("filterCategoryTitle").textContent = t("All categories");
-    const current = document.getElementById("categoryFilter")?.value || "all";
+    const current = txFilters.category;
     const unique = [...new Set([...categories.expense, ...categories.income])];
     grid.innerHTML = "";
     const addItem = function (value, label, icon, color) {
@@ -2826,7 +2821,6 @@ function renderFilterMonthPicker() {
         item.textContent = new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(new Date(filterMonthViewYear, month - 1, 1));
         item.addEventListener("click", function () {
             state.transactionMonth = key;
-            document.getElementById("selectedMonthInput").value = key;
             document.getElementById("filterMonthModal")?.classList.add("hidden");
             renderAllTransactions();
             document.getElementById("monthFilterButton")?.focus();
@@ -2853,7 +2847,6 @@ function setupTransactionFilterUI() {
     filterModal?.addEventListener("click", function (event) { if (event.target === filterModal) closeFilterModal(); });
     document.getElementById("txFilterClear")?.addEventListener("click", function () {
         state.transactionMonth = getMonthKey(new Date());
-        document.getElementById("selectedMonthInput").value = state.transactionMonth;
         setTransactionTypeFilter("all");
         setTransactionCategoryFilter("all");
         renderAllTransactions();
@@ -2876,7 +2869,6 @@ function setupTransactionFilterUI() {
     document.getElementById("filterMonthNextYear")?.addEventListener("click", function () { filterMonthViewYear += 1; renderFilterMonthPicker(); });
     document.getElementById("filterMonthThisMonth")?.addEventListener("click", function () {
         state.transactionMonth = getMonthKey(new Date());
-        document.getElementById("selectedMonthInput").value = state.transactionMonth;
         monthModal?.classList.add("hidden");
         renderAllTransactions();
     });
@@ -2887,67 +2879,6 @@ function setupTransactionFilterUI() {
         if (filterModal && !filterModal.classList.contains("hidden")) closeFilterModal();
     });
     syncTransactionFilterUI();
-}
-
-function updateCategoryFilter() {
-
-    const select =
-        document.getElementById(
-            "categoryFilter"
-        );
-
-
-    if (!select) {
-        return;
-    }
-
-
-    const current =
-        select.value || "all";
-
-
-    const allCategories = [
-        ...categories.expense,
-        ...categories.income
-    ];
-
-
-    const unique = [
-        ...new Set(
-            allCategories
-        )
-    ];
-
-
-    select.innerHTML = '<option value="all">' + t("All categories") + '</option>';
-
-
-    unique.forEach(
-        function (category) {
-
-            const option =
-                document.createElement(
-                    "option"
-                );
-
-
-            option.value =
-                category;
-
-            option.textContent = getCategoryDisplayName(category);
-
-
-            select.appendChild(
-                option
-            );
-
-        }
-    );
-
-
-    select.value =
-        current;
-
 }
 
 function refreshTransactionFilterLanguage() {
@@ -3605,8 +3536,6 @@ function updateAll() {
     updateDashboard();
 
 
-    updateCategoryFilter();
-
     renderAllTransactions();
 
     updateCategoryOptions();
@@ -3920,8 +3849,6 @@ function getAllTimeBalance() {
 }
 
 function updateMonthUI() {
-    const input = document.getElementById("selectedMonthInput");
-    if (input) input.value = state.transactionMonth;
     const label = document.getElementById("dashboardMonthLabel");
     if (label) label.textContent = monthLabel().toLocaleUpperCase(getLocale());
 }
@@ -4056,7 +3983,6 @@ function setupSwipeClickSuppression() {
 }
 
 function setupMonthSelector() {
-    document.getElementById("selectedMonthInput")?.addEventListener("change", function (event) { if (isValidMonth(event.target.value)) { state.transactionMonth = event.target.value; renderAllTransactions(); } });
     updateMonthUI();
 }
 
@@ -4105,7 +4031,7 @@ function getCategorySpending() {
 
 function renderAllTransactions() {
     const container = document.getElementById("allTransactions"); if (!container) return;
-    const search = (document.getElementById("searchInput")?.value || "").toLowerCase(), type = document.getElementById("typeFilter")?.value || "all", category = document.getElementById("categoryFilter")?.value || "all";
+    const search = (document.getElementById("searchInput")?.value || "").toLowerCase(), type = txFilters.type, category = txFilters.category;
     const items = state.transactions.filter(function (item) {
         const matchesText = String(item.category || "").toLowerCase().includes(search) || String(item.subcategory || "").toLowerCase().includes(search) || getCategoryDisplayName(item.category || "").toLowerCase().includes(search) || getCategoryDisplayName(item.subcategory || "").toLowerCase().includes(search) || String(item.note || "").toLowerCase().includes(search);
         const matchesType = type === "all" || item.type === type, matchesCategory = category === "all" || item.category === category;

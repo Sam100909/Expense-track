@@ -24,7 +24,8 @@ const state = { selectedMonth: '2026-12', transactionMonth: '2026-09', selectedD
     { id:'e', date:'2026-09-02', type:'income', category:'Salary', amount:200, note:'match' }
 ] };
 let modalOpen = false;
-const context = vm.createContext({ state, console, Date, Number, String, Object, Array, Math,
+const txFilters = { type: 'all', category: 'all' };
+const context = vm.createContext({ state, txFilters, console, Date, Number, String, Object, Array, Math,
     getLocale: () => 'en-GB', t: x => x, escapeHTML: x => x, getCategoryDisplayName: x => x, formatCurrency: x => String(x),
     categoryMeta: { Other: { color: '#000', icon: 'fa-shapes' }, Salary: { color: '#111', icon: 'fa-money-bill' } },
     loadBudget() {}, updateAll() {}, syncTransactionFilterUI() {}, openTransactionView() {},
@@ -57,14 +58,14 @@ assert.equal(state.transactionMonth, '2026-09'); // dashboard month does not mov
 context.setSelectedMonth('2026-13'); assert.equal(state.selectedMonth, '2027-02'); // invalid month ignored
 context.setSelectedMonth('2026-12');
 // Transaction list: newest first, grouped by day.
-element('searchInput').value = ''; element('typeFilter').value = 'all'; element('categoryFilter').value = 'all';
+element('searchInput').value = ''; txFilters.type = 'all'; txFilters.category = 'all';
 state.transactionMonth = '2026-12';
 context.renderAllTransactions();
 const list = element('allTransactions').innerHTML;
 assert(list.indexOf('21 Dec 2026') < list.indexOf('20 Dec 2026'));
 assert(list.indexOf('20 Dec 2026') < list.indexOf('>1 Dec 2026<'));
 // Combined filters with no match show the empty state for that month.
-element('searchInput').value = 'match'; element('typeFilter').value = 'expense'; element('categoryFilter').value = 'Salary';
+element('searchInput').value = 'match'; txFilters.type = 'expense'; txFilters.category = 'Salary';
 state.transactionMonth = '2026-09';
 context.renderAllTransactions();
 assert(element('allTransactions').innerHTML.includes('September 2026'));
@@ -73,6 +74,9 @@ assert.equal((html.match(/id="searchInput"/g) || []).length, 1);
 assert.equal((html.match(/id="budgetForm"/g) || []).length, 1);
 assert(!html.includes('id="dateFilter"'));
 assert(!html.includes('expenseCategoryModal'));
+// Filter state is JS-only (1.13.2): the hidden native selects that
+// surfaced on Bryan's Transactions page are gone for good.
+assert(!html.includes('id="typeFilter"') && !html.includes('id="categoryFilter"') && !html.includes('id="selectedMonthInput"'));
 // Converter lives on the balance card as a dialog now (1.13.0): no
 // converter page, no Settings Tools entry, eight mainstream currencies.
 assert(html.includes('id="converterOpenButton"') && html.includes('id="converterModal"'));

@@ -2,6 +2,12 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.13.2 — 2026-12-30
+
+- Deleted the hidden native "All types" / "All categories" selects (and the hidden month input) that surfaced on Bryan's Transactions page — he never asked for those controls; the Filters dialog is the only filter UI. Transaction filter state now lives in a JS object instead of hidden DOM selects, and the remaining hidden picker selects are hardened with `display:none !important` so they can never surface.
+- Converter currency boxes restyled at Bryan's request: tinted framed cards with an accent-tinted border and soft shadow, flag in a rounded tile, dotted FROM/TO labels, chevron in a small circle.
+- Fixed the converter side-by-side layout from Bryan's screenshot: the old mobile media query still forced the swap button into grid row 2, leaving the third column empty so both currency cards shrank to the left and the swap button dropped below them. From, swap, and To now have explicit grid columns in one row, and long currency names ellipsis instead of clipping at the card edge.
+
 ## 1.13.1 — 2026-12-30
 
 - Converter dialog compacted at Bryan's suggestion from his screenshot: From and To now sit side by side in one row with the swap button overlapping the seam (left-right arrows), instead of two stacked cards, so the converted amount sits higher and the dialog is much shorter. The status line is plain text beside the updated date instead of a full-width pill bar, and the swap icon is explicitly centred and white (it was invisible in his screenshot).
