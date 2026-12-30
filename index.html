@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=1.1.5">
+    <link rel="stylesheet" href="style.css?v=1.1.6">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -264,7 +264,7 @@
 
 
                 <section id="expenseBreakdownCard" class="chart-card spending-card dashboard-spending-card expense-breakdown-trigger">
-                    <div id="dashboardMonthHeader" class="section-header dashboard-month-header"><div class="dashboard-month-heading"><button id="dashboardMonthButton" class="eyebrow month-label-button" type="button" aria-haspopup="dialog"><span id="dashboardMonthLabel"></span><i class="fa-solid fa-chevron-down"></i></button><h3 class="breakdown-title"><span class="legend-icon" style="--category-color:#8B5CF6"><i class="fa-solid fa-chart-pie"></i></span>Expense Breakdown</h3></div><div class="month-arrows"><button id="previousDashboardMonth" class="icon-button" type="button" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button><button id="nextDashboardMonth" class="icon-button" type="button" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button><button id="recentButton" class="recent-button" type="button"><i class="fa-solid fa-clock-rotate-left"></i><span>Recent</span></button></div></div>
+                    <div id="dashboardMonthHeader" class="section-header dashboard-month-header"><div class="dashboard-month-heading"><button id="dashboardMonthButton" class="eyebrow month-label-button" type="button" aria-haspopup="dialog"><span id="dashboardMonthLabel"></span><i class="fa-solid fa-chevron-down"></i></button><h3 class="breakdown-title"><span class="legend-icon" style="--category-color:#8B5CF6"><i class="fa-solid fa-chart-pie"></i></span>Expense Breakdown</h3></div><div class="month-arrows"><button id="recentButton" class="recent-button" type="button"><i class="fa-solid fa-clock-rotate-left"></i><span>Recent</span></button></div></div>
                     <div id="spendingEmpty" role="button" tabindex="0" aria-label="Open expense analysis" data-no-page-swipe class="empty-state compact-empty"><div class="empty-icon"><i class="fa-solid fa-chart-pie"></i></div><h4>No expenses this month</h4><p>Add an expense to see your category breakdown.</p></div>
                     <div id="spendingContent" role="button" tabindex="0" aria-label="Open expense analysis" data-no-page-swipe class="spending-content hidden"><div class="doughnut-wrap"><canvas id="spendingChart" aria-label="Expense breakdown chart"></canvas><div class="doughnut-center"><span>Expenses</span><strong id="chartTotal">—</strong></div></div><div id="spendingLegend" class="spending-legend" aria-label="Expense categories"></div></div>
                 </section>
@@ -513,7 +513,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.1.5</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">Version 1.1.6</p>
 
             </section>
 
@@ -882,11 +882,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=1.1.5"></script>
+<script type="module" src="./script.js?v=1.1.6"></script>
 
 <script>
     (function () {
-        const APP_BUILD = "1.1.5";
+        const APP_BUILD = "1.1.6";
         const buildVersion = document.getElementById("buildVersion");
         if (buildVersion) buildVersion.textContent = "Version " + APP_BUILD;
         let registration = null;

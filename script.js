@@ -4659,6 +4659,63 @@ function shiftDashboardMonth(delta) {
     setSelectedMonth(String(Math.floor(index / 12)).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0"));
 }
 
+
+function setupBreakdownMonthSwipe() {
+    const card = document.querySelector(".dashboard-spending-card");
+    if (!card) return;
+    card.setAttribute("data-no-page-swipe", "");
+    let startX = 0, startY = 0, tracking = false, dragging = false, lastDx = 0;
+    card.addEventListener("touchstart", function (event) {
+        tracking = false; dragging = false; lastDx = 0;
+        if (event.touches.length !== 1 || state.currentPage !== "dashboard") return;
+        if (event.target.closest("button")) return;
+        startX = event.touches[0].clientX; startY = event.touches[0].clientY;
+        tracking = true;
+    }, { passive: true });
+    card.addEventListener("touchmove", function (event) {
+        if (!tracking || event.touches.length !== 1) return;
+        const dx = event.touches[0].clientX - startX, dy = event.touches[0].clientY - startY;
+        if (!dragging) {
+            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
+            if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+            dragging = true;
+            card.style.transition = "none";
+        }
+        if (event.cancelable) event.preventDefault();
+        lastDx = dx;
+        card.style.transform = "translateX(" + dx * 0.55 + "px)";
+        card.style.opacity = String(1 - Math.min(0.35, Math.abs(dx) / 500));
+    }, { passive: false });
+    function finish() {
+        if (!tracking) return;
+        tracking = false;
+        if (!dragging) return;
+        dragging = false;
+        const dx = lastDx;
+        card.style.transition = "transform .22s ease-out, opacity .22s ease-out";
+        if (Math.abs(dx) > 60) {
+            const sign = dx < 0 ? -1 : 1;
+            card.style.transform = "translateX(" + sign * 70 + "px)";
+            card.style.opacity = "0";
+            setTimeout(function () {
+                shiftDashboardMonth(dx < 0 ? 1 : -1);
+                card.style.transition = "none";
+                card.style.transform = "translateX(" + -sign * 70 + "px)";
+                requestAnimationFrame(function () {
+                    card.style.transition = "transform .24s ease-out, opacity .24s ease-out";
+                    card.style.transform = "";
+                    card.style.opacity = "";
+                });
+            }, 220);
+        } else {
+            card.style.transform = "";
+            card.style.opacity = "";
+        }
+    }
+    card.addEventListener("touchend", finish, { passive: true });
+    card.addEventListener("touchcancel", finish, { passive: true });
+}
+
 function setupDashboardMonthControls() {
     const modal = document.getElementById("dashboardMonthModal");
     const close = function () {
@@ -4691,8 +4748,7 @@ function setupDashboardMonthControls() {
     document.getElementById("dashboardMonthInput").addEventListener("change", function (event) {
         if (isValidMonth(event.target.value)) { setSelectedMonth(event.target.value); close(); }
     });
-    document.getElementById("previousDashboardMonth").addEventListener("click", function () { shiftDashboardMonth(-1); });
-    document.getElementById("nextDashboardMonth").addEventListener("click", function () { shiftDashboardMonth(1); });
+    setupBreakdownMonthSwipe();
 }
 
 // A single recognizer owns each touch, including click suppression after a drag.
@@ -5747,7 +5803,6 @@ function setupAddMenu() {
     document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("expense"); });
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
     document.getElementById("addMenuBudget")?.addEventListener("click", function () { closeAddMenu(); navigateToPage("budget"); });
-    document.getElementById("analyzeBudgetButton")?.addEventListener("click", function () { navigateToPage("budget"); });
     let analyzeSwipeX = null;
     const calendarCard = document.querySelector(".analyze-calendar-card");
     calendarCard?.addEventListener("touchstart", function (event) { analyzeSwipeX = event.touches[0].clientX; }, { passive: true });
@@ -5845,13 +5900,13 @@ function renderAnalyzePage() {
     const biggestDay = Object.entries(byDay).sort(function (a, b) { return b[1] - a[1]; })[0];
     const biggestExpense = expenses.slice().sort(function (a, b) { return Number(b.amount || 0) - Number(a.amount || 0); })[0];
     const noSpendDays = elapsedDays - Object.keys(byDay).filter(function (day) { return Number(day) <= elapsedDays; }).length;
-    const highlight = function (icon, color, label, value) {
-        return '<div class="analyze-highlight"><span class="recent-item-icon tx-row-icon" style="--category-color:' + color + '"><i class="fa-solid ' + icon + '"></i></span><span><small>' + label + '</small><strong>' + value + '</strong></span></div>';
+    const highlight = function (icon, color, label, value, sub) {
+        return '<div class="analyze-highlight"><span class="recent-item-icon tx-row-icon" style="--category-color:' + color + '"><i class="fa-solid ' + icon + '"></i></span><span><small>' + label + '</small><strong>' + value + '</strong>' + (sub ? '<em>' + sub + '</em>' : '') + '</span></div>';
     };
     document.getElementById("analyzeHighlights").innerHTML =
-        highlight("fa-fire", "#EF4444", "Biggest day", biggestDay ? new Date(monthKey + "-" + String(biggestDay[0]).padStart(2, "0") + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short" }) + " · " + formatCurrency(biggestDay[1]) : "—") +
-        highlight("fa-receipt", "#F59E0B", "Top expense", biggestExpense ? escapeHTML(biggestExpense.title || getCategoryDisplayName(biggestExpense.category)) + " · " + formatCurrency(biggestExpense.amount) : "—") +
-        highlight("fa-leaf", "#10B981", "No-spend days", String(Math.max(0, noSpendDays)) + " days");
+        highlight("fa-fire", "#EF4444", "Biggest day", biggestDay ? new Date(monthKey + "-" + String(biggestDay[0]).padStart(2, "0") + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short" }) : "—", biggestDay ? formatCurrency(biggestDay[1]) : "") +
+        highlight("fa-receipt", "#F59E0B", "Top expense", biggestExpense ? escapeHTML(biggestExpense.title || getCategoryDisplayName(biggestExpense.category)) : "—", biggestExpense ? formatCurrency(biggestExpense.amount) : "") +
+        highlight("fa-leaf", "#10B981", "No-spend days", String(Math.max(0, noSpendDays)), "days");
 }
 
 function setupCurrencyConverter() {

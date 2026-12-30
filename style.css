@@ -4080,3 +4080,8 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .page.swipe-dragging { position: relative; z-index: 5; animation: none !important; will-change: transform; }
 .page.swipe-neighbor { display: block !important; position: fixed; z-index: 4; margin: 0; overflow: hidden; animation: none !important; will-change: transform; pointer-events: none; background: var(--background, transparent); }
 #analyzePage.swipe-neighbor { display: flex !important; }
+
+/* 1.1.6 highlights two-line values */
+#analyzePage .analyze-highlight { min-width: 0; }
+#analyzePage .analyze-highlight strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+#analyzePage .analyze-highlight em { font-style: normal; color: var(--text-secondary); font-size: 12px; font-weight: 600; white-space: nowrap; }

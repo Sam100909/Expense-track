@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.6 — 2026-12-30
+
+- Dashboard Expense Breakdown: month arrows removed; swipe the card left/right to change month with finger-following drag and slide transition; Recent button sits at the top-right where the arrows were. Analyze Highlights values split into two lines so they no longer collide.
+
 ## 1.1.5 — 2026-12-30
 
 - Page swipe order fixed to Home → Analyze → Transactions → Settings (old hardcoded order skipped Analyze), and swiping now follows the finger: the next page slides in with the drag and settles or springs back on release.
