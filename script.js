@@ -5314,6 +5314,7 @@ const chartExternalLabels = {
         const meta = chart.getDatasetMeta(0), labels = options.labels || [], ctx = chart.ctx;
         const sides = [[], []];
         meta.data.forEach(function (arc, index) {
+            if (!labels[index]) return;
             const angle = (arc.startAngle + arc.endAngle) / 2;
             (Math.cos(angle) >= 0 ? sides[1] : sides[0]).push({ arc, index, angle });
         });

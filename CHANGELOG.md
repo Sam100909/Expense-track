@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.6 — 2026-12-30
+
+- Doughnut outside labels align with their arcs (hidden tiny-slice labels no longer push visible labels out of place).
+
 ## 1.2.5 — 2026-12-30
 
 - Doughnut ring centred in the breakdown card.
