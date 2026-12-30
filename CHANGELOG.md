@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v110 — 2026-12-30
+
+- Dark theme redesigned: charcoal gradient background with a subtle glow from the user's own accent colours, lifted card surfaces with soft borders and shadows, accent gradient buttons and active nav. No longer flat all-black, and custom colours are kept in dark mode.
+
 ## v109 — 2026-12-30
 
 - Settings section rows are compact: icon on the left, title and subtitle on the right, full-width control below, with tighter spacing so the modal is not mostly empty space.

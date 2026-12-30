@@ -3892,3 +3892,48 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 .settings-section-modal-card .setting-row-main > div span { display: block !important; }
 .settings-section-modal-card .divider { margin: 2px 0; }
 .settings-section-modal-card .settings-card { padding: 8px 16px; }
+
+/* v110 Dark theme: charcoal with depth, accent colours kept */
+body.dark {
+    --background: #191b21;
+    --surface: #262a33;
+    --surface-solid: #262a33;
+    --surface-soft: #2f333d;
+    --text: #f2f3f7;
+    --text-secondary: #b9bdc9;
+    --text-tertiary: #8d93a3;
+    --border: rgba(255,255,255,.1);
+    background:
+        radial-gradient(120% 60% at 85% -10%, color-mix(in srgb, var(--secondary) 22%, transparent), transparent 60%),
+        radial-gradient(100% 55% at -10% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 55%),
+        linear-gradient(180deg, #1d2027, #15171c);
+    background-attachment: fixed;
+    color: var(--text);
+}
+body.dark .settings-card, body.dark .summary-card, body.dark .analytics-card, body.dark .chart-card,
+body.dark .transactions-list-card, body.dark .budget-page-card, body.dark .modal-card {
+    background: linear-gradient(180deg, #2a2e38, #23262f);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: 0 12px 30px rgba(0,0,0,.35);
+}
+body.dark .primary-button, body.dark .mobile-nav-add {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+}
+body.dark .mobile-floating-nav {
+    background: rgba(34,37,45,.88);
+    border-color: rgba(255,255,255,.1);
+}
+body.dark .mobile-nav-item.active {
+    color: #fff;
+    background: color-mix(in srgb, var(--primary) 32%, transparent);
+}
+body.dark .form-input, body.dark .select-input, body.dark .amount-input,
+body.dark .tx-filter-button, body.dark .settings-picker-item, body.dark .segmented-control {
+    background: #2f333d;
+    border-color: rgba(255,255,255,.1);
+    color: var(--text);
+}
+body.dark .segment.active { background: #454b59; color: #fff; }
+body.dark .icon-button { background: #2f333d; color: var(--text); }
+body.dark .divider { background: rgba(255,255,255,.08); }
