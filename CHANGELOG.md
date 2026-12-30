@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.7.3 — 2026-12-30
+
+- Analyze calendar readability: date numbers are darker/bolder. The spending heat tint is capped at 55% so the highest-spending day no longer becomes a solid block hiding its number when another day is selected; the selected day is now a filled accent cell with white number/amount, and today keeps an accent outline.
+
 ## 1.7.2 — 2026-12-30
 
 - Page swipe works from any area of every page, including on the dashboard ring and buttons (the click after a drag is still suppressed). Only text inputs, the bottom nav, the Analyze date grid (month swipe), and screen edges (system Back) are excluded.

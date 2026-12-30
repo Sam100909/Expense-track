@@ -2616,13 +2616,16 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 .analyze-vs.down { color: #16A34A; }
 .analyze-weekdays, .analyze-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .analyze-weekdays { margin-bottom: 6px; }
-.analyze-weekdays span { text-align: center; color: var(--text-tertiary); font-size: 11px; font-weight: 700; }
-.analyze-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-soft); color: var(--text-secondary); font: inherit; cursor: pointer; padding: 2px; }
+.analyze-weekdays span { text-align: center; color: var(--text-secondary); font-size: 11px; font-weight: 700; }
+.analyze-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-soft); color: var(--text); font: inherit; cursor: pointer; padding: 2px; }
 .analyze-day.empty { background: transparent; cursor: default; }
-.analyze-day.has-spend { background: color-mix(in srgb, var(--primary) calc(var(--heat, .2) * 100%), var(--surface-soft)); color: var(--text); }
-.analyze-day.selected { border-color: var(--primary); }
+.analyze-day.has-spend { background: color-mix(in srgb, var(--primary) calc(var(--heat, .2) * 55%), var(--surface-soft)); color: var(--text); }
+.analyze-day.today { border-color: color-mix(in srgb, var(--primary) 55%, transparent); }
+.analyze-day.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+.analyze-day.selected .analyze-day-num, .analyze-day.selected .analyze-day-amount { color: #fff; }
 .analyze-day.today .analyze-day-num { color: var(--primary); font-weight: 800; }
-.analyze-day-num { font-size: 13px; font-weight: 600; line-height: 1; }
+.analyze-day.selected.today .analyze-day-num { color: #fff; }
+.analyze-day-num { font-size: 13px; font-weight: 700; line-height: 1; }
 .analyze-day-amount { font-size: 10px; font-weight: 700; line-height: 1; opacity: .85; }
 .analyze-day-detail { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
 .analyze-day-detail-heading { display: flex; justify-content: space-between; margin-bottom: 8px; }
@@ -2682,8 +2685,6 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #dashboardPage.swipe-neighbor, #transactionsPage.swipe-neighbor, #analyzePage.swipe-neighbor { display: flex !important; flex-direction: column; }
 .page.no-page-enter, .page.no-page-enter *, .page.swipe-neighbor * { animation: none !important; }
 
-/* Analyze: selected day stays readable on the filled cell */
-#analyzePage .analyze-day.selected.has-spend, #analyzePage .analyze-day.selected.has-spend .analyze-day-num { color: #fff; }
 
 /* Dashboard doughnut: ring fills the card; tap it for the category list */
 #dashboardPage .dashboard-spending-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
