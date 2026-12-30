@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.5.0 — 2026-12-30
+
+- Transaction amount entry is now cents-style at Bryan's request: the decimal point is always shown and digits shift left as you type, so RM 53.00 is entered as 5300 (5 → 0.05, 53 → 0.53, 530 → 5.30, 5300 → 53.00). No need to type the decimal point. Stored amounts are unchanged.
+
 ## 1.4.1 — 2026-12-30
 
 - Tapping a category row no longer jumps to Transactions. It opens the transaction form directly (the same interface as the + button, prefilled for editing); if the category has several transactions that month, the dialog first lists them to pick one. The edit form now also has a Delete button under Save Changes (with the usual undo toast), shown only when editing.

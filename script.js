@@ -1557,6 +1557,19 @@ function setupTransactionModal() {
     setupDatePicker();
     setupRecentModal();
     setupCategoryListModal();
+    const amountField = document.getElementById("amountInput");
+    amountField?.addEventListener("input", function () {
+        const digits = amountField.value.replace(/\D/g, "").slice(0, 9);
+        amountField.value = (Number(digits || 0) / 100).toFixed(2);
+        amountField.setSelectionRange(amountField.value.length, amountField.value.length);
+    });
+    ["focus", "click"].forEach(function (eventName) {
+        amountField?.addEventListener(eventName, function () {
+            requestAnimationFrame(function () {
+                amountField.setSelectionRange(amountField.value.length, amountField.value.length);
+            });
+        });
+    });
     document.getElementById("deleteEditingTransactionButton")?.addEventListener("click", function () {
         const id = state.editingTransactionId;
         if (!id) return;
@@ -1748,7 +1761,7 @@ function displayTransactionModal(type, transaction = null) {
 
 
     if (amount) {
-        amount.value = transaction ? transaction.amount : "";
+        amount.value = transaction ? Number(transaction.amount || 0).toFixed(2) : "0.00";
     }
 
 
