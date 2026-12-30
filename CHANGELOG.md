@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.3.0 — 2026-12-30
+
+- Dashboard breakdown simplified at Bryan's request: the category list under the doughnut is removed, the ring fills the card, and tapping the ring opens a centred "Expense categories" dialog (month · total subtitle, icon rows with amount and percentage, largest first). Closes via X, backdrop, Escape and the Back gesture like other overlays. A small "Tap to view categories" hint sits under the ring.
+
 ## 1.2.18 — 2026-12-30
 
 - Dashboard category list: first (largest) row was clipped above the scroll area, so Bills appeared first even though Shopping is largest. Root cause was `justify-content: center` on the column-flex legend: when the rows overflow the card, centring pushes the top rows out of reach and `scrollTop = 0` cannot recover them. Changed to `justify-content: safe center` (centred when it fits, top-aligned when it overflows), with a regression check in `scripts/verify-month-navigation.cjs`.
