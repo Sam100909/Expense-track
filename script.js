@@ -1243,7 +1243,9 @@ function closeTopOverlayForBack() {
         return true;
     }
     if (isOverlayVisible("settingsSectionModal")) {
-        document.getElementById("settingsSectionModal").classList.add("hidden");
+        const sectionModal = document.getElementById("settingsSectionModal");
+        if (sectionModal.__closeSettingsSection) sectionModal.__closeSettingsSection();
+        else sectionModal.classList.add("hidden");
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -3606,6 +3608,7 @@ function setupSettingsSections() {
         Array.from(body.children).forEach(function (child) { holder.appendChild(child); });
         modal.classList.add("hidden");
     };
+    modal.__closeSettingsSection = close;
     entries.forEach(function (entry) {
         const button = document.createElement("button");
         button.type = "button";
@@ -3616,6 +3619,7 @@ function setupSettingsSections() {
             modal.querySelector("#settingsSectionTitle").textContent = t(entry.title);
             const heading = entry.section.querySelector("h3");
             if (heading) heading.classList.add("hidden");
+            Array.from(body.children).forEach(function (child) { holder.appendChild(child); });
             body.appendChild(entry.section);
             modal.classList.remove("hidden");
         });

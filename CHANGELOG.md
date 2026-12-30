@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v105 — 2026-12-30
+
+- Fixed Settings menu buttons showing the previous section as well: opening a section now clears the modal first, and the Back gesture returns the section properly. Tools shows only Currency Converter; Preferences shows Currency, Language and Theme; Appearance shows Accent colours.
+
 ## v104 — 2026-12-30
 
 - Custom accent colours are kept in a readable range: lightness and saturation are clamped so colours cannot become too pale or too dark for card text, including colours saved before this update. The tone slider and colour wheel ranges are narrowed to match.
