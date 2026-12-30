@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.14.2 — 2026-12-30
+
+- Dark theme now coordinates with the chosen theme instead of going all black (Bryan's report). Root cause: a legacy `body.dark` rule replaced `--primary`/`--secondary` with light grey, killing every accent surface in dark mode. Removed; dark surfaces are now tinted by the theme — ambient primary/secondary glows in the background, cards carry a whisper of primary with accent-tinted borders, the balance card keeps its full gradient with a coloured glow shadow, the active Light/Dark segment and bottom nav pick up the accent, and Analysis heat/trend colours follow the theme in dark too.
+
 ## 1.14.1 — 2026-12-30
 
 - Theme presets redone as true gradients at Bryan's request, researched from widely loved published gradient pairs (uiGradients Purple Love, Sexy Blue, Roseanna; Pacific; Crimson Tide; Deep Space; Amber Glow; 50 Shades of Grey) and adapted with a deepened primary end so white text stays readable: Violet, Love, Ocean, Pacific, Crimson, Roseanna, Ember, Midnight, Amber, Graphite. Swatches now blend smoothly instead of a hard split, primary buttons carry the theme gradient, and the picker preview matches the real balance card's deepened gradient.

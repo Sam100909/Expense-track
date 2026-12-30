@@ -16,9 +16,9 @@
 
 /* Early overrides. Order matters: later sections refine these rules. */
 
-body.dark { --primary:#e3e4e2; --secondary:#a9acb0; --success:#6bb997; --danger:#ee8a93; }
+body.dark { --success:#6bb997; --danger:#ee8a93; }
 body.dark input, body.dark select, body.dark textarea, body.dark .modal-card, body.dark .transaction-submit-area, body.dark .mobile-floating-nav { color:var(--text); background:var(--surface-solid); }
-body.dark .primary-button { color:#1c1d20; background:var(--primary); }
+body.dark .primary-button { color:#fff; }
 body.modal-open { overflow:hidden; }.topbar-actions { min-width:0; }.sync-status[hidden] { display:none; }
 .transactions-title { margin:0 0 20px; font-size:clamp(30px,4vw,42px); letter-spacing:-.06em; }.transaction-date-group { display:grid; gap:8px; margin:24px 0; }.transaction-date-group h2 { color:var(--text-secondary); font-size:13px; font-weight:750; }.compact-transaction { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:14px; min-height:68px; padding:13px 15px; cursor:default; }.compact-transaction .transaction-info span { text-transform:capitalize; }
 
@@ -2592,24 +2592,28 @@ body.dark {
     --text-tertiary: #8d93a3;
     --border: rgba(255,255,255,.1);
     background:
-        radial-gradient(120% 60% at 85% -10%, color-mix(in srgb, var(--secondary) 22%, transparent), transparent 60%),
-        radial-gradient(100% 55% at -10% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 55%),
-        linear-gradient(180deg, #1d2027, #15171c);
+        radial-gradient(120% 60% at 85% -10%, color-mix(in srgb, var(--secondary) 30%, transparent), transparent 62%),
+        radial-gradient(100% 55% at -10% 0%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, #1d2027), #14161b);
     background-attachment: fixed;
     color: var(--text);
 }
 body.dark .settings-card, body.dark .summary-card, body.dark .chart-card, body.dark .modal-card {
-    background: linear-gradient(180deg, #2a2e38, #23262f);
-    border: 1px solid rgba(255,255,255,.09);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 8%, #2a2e38), color-mix(in srgb, var(--secondary) 5%, #22252e));
+    border: 1px solid color-mix(in srgb, var(--primary) 18%, rgba(255,255,255,.09));
     box-shadow: 0 12px 30px rgba(0,0,0,.35);
+}
+body.dark .balance-card {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 88%, #000), color-mix(in srgb, var(--secondary) 82%, #000));
+    box-shadow: 0 16px 38px color-mix(in srgb, var(--primary) 38%, transparent);
 }
 body.dark .primary-button, body.dark .mobile-nav-add {
     background: linear-gradient(135deg, var(--primary), var(--secondary));
     color: #fff;
 }
 body.dark .mobile-floating-nav {
-    background: rgba(34,37,45,.88);
-    border-color: rgba(255,255,255,.1);
+    background: color-mix(in srgb, var(--primary) 7%, rgba(34,37,45,.88));
+    border-color: color-mix(in srgb, var(--primary) 20%, rgba(255,255,255,.1));
 }
 body.dark .mobile-nav-item.active {
     color: #fff;
@@ -2620,7 +2624,7 @@ body.dark .form-input, body.dark .amount-input, body.dark .tx-filter-button, bod
     border-color: rgba(255,255,255,.1);
     color: var(--text);
 }
-body.dark .segment.active { background: #454b59; color: #fff; }
+body.dark .segment.active { background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--secondary))); color: #fff; }
 body.dark .icon-button { background: #2f333d; color: var(--text); }
 body.dark .divider { background: rgba(255,255,255,.08); }
 
