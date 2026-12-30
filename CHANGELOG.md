@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.14.0 — 2026-12-30
+
+- Appearance is now a Theme picker (Bryan asked for curated themes with the best colour judgement, coordinated with the doughnut chart and Analysis). Ten preset pairs (Violet, Scarlet, Sapphire, Ocean, Emerald, Sunset, Rose, Amber, Plum, Graphite) as gradient swatches with a live preview (mini balance card, button, chip, trend bars) that updates as you tap. Custom colour is one wheel plus tone; the partner colour is derived automatically so the pair always harmonises. A saved custom pair is preserved exactly: it shows as a "Your colour" row, opening/closing changes nothing, and storage keys are unchanged. Coordination: balance-card/+ gradients, primary buttons, Analysis calendar heat, trend bars (selected bar now carries the theme gradient) and converter tints all derive from the theme pair; category identity colours (doughnut ring, category icons) stay fixed so recognition survives a theme change, and preset pairs are chosen to sit well with that palette.
+
 ## 1.13.4 — 2026-12-30
 
 - Preferences shows only three rows — Currency, Language, Theme — at Bryan's request from his screenshot. The native MYR/English dropdowns and the picker boxes under each row are gone; Currency and Language are tappable rows with the current value and a chevron on the right, opening the centred picker. Their hidden native selects are deleted (options and apply logic live in JS), and the remaining hidden form selects (transaction category, budget category) got inline `display:none` so they can never surface.

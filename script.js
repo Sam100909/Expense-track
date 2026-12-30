@@ -4111,9 +4111,23 @@ function normalizeAccentColour(hex) {
 
 function setupAppearancePersistence() {
     const modal = document.getElementById("colourModal"), wheels = Array.from(document.querySelectorAll("[data-colour-wheel]"));
-    const primary = document.getElementById("modalPrimaryColor"), secondary = document.getElementById("modalSecondaryColor");
     const preview = document.getElementById("appearancePreview");
-    if (!modal || wheels.length !== 2 || !primary || !secondary) return;
+    if (!modal || wheels.length !== 1) return;
+    // Curated theme pairs. Every coloured surface derives from these
+    // two values: balance-card and + button gradients, primary
+    // buttons, Analysis calendar heat and trend bars, converter
+    // tints. Category colours stay fixed on purpose — they are
+    // identity colours (Food amber, Transport blue) shared by the
+    // doughnut ring and every category icon, so recognition survives
+    // a theme change; the pairs below are chosen to sit well with
+    // that palette instead of fighting it.
+    const themePresets = [
+        ["Violet", "#7C5CFC", "#5CC8FF"], ["Scarlet", "#B42318", "#F9703E"],
+        ["Sapphire", "#4338CA", "#38BDF8"], ["Ocean", "#0B7285", "#3BC9DB"],
+        ["Emerald", "#0B7A55", "#5FB878"], ["Sunset", "#DE5D2E", "#F2A541"],
+        ["Rose", "#C2255C", "#F2789F"], ["Amber", "#B45309", "#E8A33D"],
+        ["Plum", "#7E2A5C", "#B565A7"], ["Graphite", "#3E4756", "#7C8DA6"]
+    ];
     const values = { primary: "#7C5CFC", secondary: "#5CC8FF" }, baseColours = { ...values }, tones = { primary: .5, secondary: .5 }, pickerStorageKey = "expense_colour_picker_state";
     let pointerFrame = 0, pendingPointer = null, resizeFrame = 0;
     const hsvToHex = function (hue, saturation, value = 1) {
@@ -4157,16 +4171,28 @@ function setupAppearancePersistence() {
         context.lineWidth = 3; context.strokeStyle = "#ffffff"; context.shadowColor = "rgba(0,0,0,.42)"; context.shadowBlur = 4; context.stroke(); context.shadowBlur = 0;
     };
     const updateControls = function () {
-        primary.style.background = values.primary; secondary.style.background = values.secondary;
-        ["primary", "secondary"].forEach(function (target) {
-            const chosen = document.getElementById(target + "ChosenPreview"), tone = document.querySelector('[data-colour-tone="' + target + '"]');
-            if (chosen) chosen.style.background = values[target];
-            if (tone) { tone.value = String(Math.round(tones[target] * 1000)); tone.style.setProperty("--tone-current", values[target]); tone.style.setProperty("--tone-gradient", "linear-gradient(90deg,#000," + baseColours[target] + " 50%,#fff)"); }
+        const chosenPrimary = document.getElementById("primaryChosenPreview"), chosenSecondary = document.getElementById("secondaryChosenPreview");
+        if (chosenPrimary) chosenPrimary.style.background = values.primary;
+        if (chosenSecondary) chosenSecondary.style.background = values.secondary;
+        const tone = document.querySelector('[data-colour-tone="primary"]');
+        if (tone) { tone.value = String(Math.round(tones.primary * 1000)); tone.style.setProperty("--tone-current", values.primary); tone.style.setProperty("--tone-gradient", "linear-gradient(90deg,#000," + baseColours.primary + " 50%,#fff)"); }
+        document.querySelectorAll(".theme-preset").forEach(function (item) {
+            const selected = item.dataset.primary === values.primary.toUpperCase() && item.dataset.secondary === values.secondary.toUpperCase();
+            item.classList.toggle("selected", selected);
+            item.setAttribute("aria-pressed", String(selected));
         });
+        const yourButton = document.getElementById("yourColourButton"), original = modal.__appearanceOriginal;
+        if (yourButton && original) yourButton.classList.toggle("selected", values.primary.toUpperCase() === original.primary.toUpperCase() && values.secondary.toUpperCase() === original.secondary.toUpperCase());
         wheels.forEach(drawWheel);
     };
     const refresh = function () { const styles = getComputedStyle(document.documentElement); if (preview) { preview.children[0].style.background = styles.getPropertyValue("--primary").trim(); preview.children[1].style.background = styles.getPropertyValue("--secondary").trim(); } renderSpendingBreakdown(); };
-    const apply = function () { values.primary = colourAtTone("primary"); values.secondary = colourAtTone("secondary"); document.documentElement.style.setProperty("--primary", values.primary); document.documentElement.style.setProperty("--secondary", values.secondary); updateControls(); refresh(); };
+    const applyPair = function (primaryColour, secondaryColour) { values.primary = primaryColour.toUpperCase(); values.secondary = secondaryColour.toUpperCase(); document.documentElement.style.setProperty("--primary", values.primary); document.documentElement.style.setProperty("--secondary", values.secondary); updateControls(); refresh(); };
+    // Custom colour: the user picks one colour and the partner is
+    // derived (hue shifted, slightly lighter) so the pair always
+    // harmonises. Until the wheel or tone is touched, a saved custom
+    // pair stays exactly as it was.
+    const deriveSecondary = function (hex) { const hsv = hexToHsv(hex); return normalizeAccentColour(hsvToHex((hsv.hue + 42) % 360, Math.max(.45, Math.min(.85, hsv.saturation)), Math.max(.72, Math.min(.95, hsv.value + .08)))); };
+    const apply = function () { const primaryColour = colourAtTone("primary"); applyPair(primaryColour, deriveSecondary(primaryColour)); };
     const setBaseFromValue = function (target, colour) {
         const hsv = hexToHsv(colour); values[target] = colour;
         if (hsv.value < .01) { baseColours[target] = "#000000"; tones[target] = 0; return; }
@@ -4190,13 +4216,22 @@ function setupAppearancePersistence() {
         let savedPicker = null;
         try { savedPicker = JSON.parse(localStorage.getItem(pickerStorageKey) || "null"); } catch (error) { localStorage.removeItem(pickerStorageKey); }
         restoreSavedPickerState("primary", modal.__appearanceOriginal.primary, savedPicker);
-        restoreSavedPickerState("secondary", modal.__appearanceOriginal.secondary, savedPicker);
+        values.primary = modal.__appearanceOriginal.primary.toUpperCase();
+        values.secondary = modal.__appearanceOriginal.secondary.toUpperCase();
+        const isPreset = themePresets.some(function (preset) { return preset[1] === values.primary && preset[2] === values.secondary; });
+        const yourButton = document.getElementById("yourColourButton");
+        if (yourButton) {
+            yourButton.classList.toggle("hidden", isPreset);
+            document.getElementById("yourColourPrimary").style.background = values.primary;
+            document.getElementById("yourColourSecondary").style.background = values.secondary;
+        }
         history.pushState(createHistoryState(state.currentPage, "appearance"), "", window.location.href);
         modal.classList.remove("hidden");
         document.body.classList.add("modal-open");
         state.activeModal = "appearance";
         requestAnimationFrame(updateControls);
         document.getElementById("closeColourModal")?.focus();
+        updateControls();
     });
     const queuePointerUpdate = function (wheel, event) {
         pendingPointer = { wheel: wheel, x: event.clientX, y: event.clientY };
@@ -4225,8 +4260,21 @@ function setupAppearancePersistence() {
     window.addEventListener("resize", scheduleWheelResize, { passive: true });
     window.addEventListener("orientationchange", scheduleWheelResize, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(scheduleWheelResize).observe(modal);
-    document.getElementById("saveColoursButton")?.addEventListener("click", function () { values.primary = values.primary.toUpperCase(); values.secondary = values.secondary.toUpperCase(); localStorage.setItem("expense_primary_color", values.primary); localStorage.setItem("expense_secondary_color", values.secondary); localStorage.setItem(pickerStorageKey, JSON.stringify({ primary: { colour: values.primary, base: baseColours.primary.toUpperCase(), tone: tones.primary }, secondary: { colour: values.secondary, base: baseColours.secondary.toUpperCase(), tone: tones.secondary } })); localStorage.setItem("expense_has_custom_colors", "true"); closeAppearanceModal({ restore: false }); showToast("Colours saved"); });
-    document.getElementById("resetColoursButton")?.addEventListener("click", function () { baseColours.primary = "#7C5CFC"; baseColours.secondary = "#5CC8FF"; tones.primary = .5; tones.secondary = .5; apply(); });
+    const presetGrid = document.getElementById("themePresetGrid");
+    if (presetGrid) themePresets.forEach(function (preset) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "theme-preset";
+        item.dataset.primary = preset[1];
+        item.dataset.secondary = preset[2];
+        item.setAttribute("aria-pressed", "false");
+        item.innerHTML = '<span class="theme-preset-swatch" style="background:linear-gradient(135deg,' + preset[1] + ' 0 52%,' + preset[2] + ' 52% 100%)"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="theme-preset-name">' + preset[0] + "</span>";
+        item.addEventListener("click", function () { baseColours.primary = preset[1]; tones.primary = .5; applyPair(preset[1], preset[2]); });
+        presetGrid.appendChild(item);
+    });
+    document.getElementById("yourColourButton")?.addEventListener("click", function () { const original = modal.__appearanceOriginal; if (original) { setBaseFromValue("primary", original.primary); applyPair(original.primary, original.secondary); } });
+    document.getElementById("saveColoursButton")?.addEventListener("click", function () { values.primary = values.primary.toUpperCase(); values.secondary = values.secondary.toUpperCase(); localStorage.setItem("expense_primary_color", values.primary); localStorage.setItem("expense_secondary_color", values.secondary); localStorage.setItem(pickerStorageKey, JSON.stringify({ primary: { colour: values.primary, base: baseColours.primary.toUpperCase(), tone: tones.primary }, secondary: { colour: values.secondary, base: values.secondary, tone: .5 } })); localStorage.setItem("expense_has_custom_colors", "true"); closeAppearanceModal({ restore: false }); showToast("Theme saved"); });
+    document.getElementById("resetColoursButton")?.addEventListener("click", function () { baseColours.primary = "#7C5CFC"; tones.primary = .5; applyPair("#7C5CFC", "#5CC8FF"); });
     document.getElementById("closeColourModal")?.addEventListener("click", function () { closeAppearanceModal({ restore: true }); });
     modal.addEventListener("click", function (event) { if (event.target === modal) closeAppearanceModal({ restore: true }); });
     document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !modal.classList.contains("hidden")) closeAppearanceModal({ restore: true }); });
