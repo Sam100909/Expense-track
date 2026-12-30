@@ -4968,6 +4968,22 @@ function setupGuestImport() {
     });
 }
 
+function normalizeAccentColour(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(String(hex || ""))) return hex;
+    const value = parseInt(hex.slice(1), 16);
+    let r = (value >> 16 & 255) / 255, g = (value >> 8 & 255) / 255, b = (value & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+    let hue = 0;
+    if (delta) hue = ((max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta) * 60 + 360) % 360;
+    let lightness = (max + min) / 2;
+    let saturation = delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0;
+    lightness = Math.max(.34, Math.min(.56, lightness));
+    if (saturation > .08) saturation = Math.max(.45, Math.min(.92, saturation));
+    const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation, x = chroma * (1 - Math.abs(hue / 60 % 2 - 1)), match = lightness - chroma / 2;
+    const rgb = hue < 60 ? [chroma, x, 0] : hue < 120 ? [x, chroma, 0] : hue < 180 ? [0, chroma, x] : hue < 240 ? [0, x, chroma] : hue < 300 ? [x, 0, chroma] : [chroma, 0, x];
+    return "#" + rgb.map(function (channel) { return Math.round((channel + match) * 255).toString(16).padStart(2, "0"); }).join("").toUpperCase();
+}
+
 function setupAppearancePersistence() {
     const modal = document.getElementById("colourModal"), wheels = Array.from(document.querySelectorAll("[data-colour-wheel]"));
     const primary = document.getElementById("modalPrimaryColor"), secondary = document.getElementById("modalSecondaryColor");
@@ -4991,7 +5007,7 @@ function setupAppearancePersistence() {
         const start = parseInt(from.slice(1), 16), end = parseInt(to.slice(1), 16);
         return "#" + [16, 8, 0].map(function (shift) { return Math.round(((start >> shift) & 255) + ((((end >> shift) & 255) - ((start >> shift) & 255)) * amount)).toString(16).padStart(2, "0"); }).join("");
     };
-    const colourAtTone = function (target) { return tones[target] <= .5 ? mix("#000000", baseColours[target], tones[target] * 2) : mix(baseColours[target], "#FFFFFF", (tones[target] - .5) * 2); };
+    const colourAtTone = function (target) { const raw = tones[target] <= .5 ? mix(baseColours[target], "#000000", (.5 - tones[target]) * .7) : mix(baseColours[target], "#FFFFFF", (tones[target] - .5) * .36); return normalizeAccentColour(raw); };
     const drawWheel = function (wheel) {
         const rect = wheel.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -5067,7 +5083,7 @@ function setupAppearancePersistence() {
             const rect = point.wheel.getBoundingClientRect(), radius = Math.min(rect.width, rect.height) / 2, dx = point.x - rect.left - radius, dy = point.y - rect.top - radius, distance = Math.hypot(dx, dy);
             if (!radius || distance > radius) return;
             const target = point.wheel.dataset.colourWheel;
-            baseColours[target] = hsvToHex((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, Math.min(1, distance / radius));
+            baseColours[target] = hsvToHex((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, .38 + .62 * Math.min(1, distance / radius));
             apply();
         });
     };
@@ -5077,7 +5093,7 @@ function setupAppearancePersistence() {
         wheel.addEventListener("pointermove", function (event) { if (dragging) queuePointerUpdate(wheel, event); });
         wheel.addEventListener("pointerup", function () { dragging = false; });
         wheel.addEventListener("pointercancel", function () { dragging = false; });
-        wheel.addEventListener("keydown", function (event) { if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return; const target = wheel.dataset.colourWheel, hsv = hexToHsv(baseColours[target]); if (event.key === "ArrowLeft" || event.key === "ArrowRight") hsv.hue = (hsv.hue + (event.key === "ArrowRight" ? 4 : -4) + 360) % 360; else hsv.saturation = Math.max(0, Math.min(1, hsv.saturation + (event.key === "ArrowUp" ? .04 : -.04))); baseColours[target] = hsvToHex(hsv.hue, hsv.saturation); apply(); event.preventDefault(); });
+        wheel.addEventListener("keydown", function (event) { if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return; const target = wheel.dataset.colourWheel, hsv = hexToHsv(baseColours[target]); if (event.key === "ArrowLeft" || event.key === "ArrowRight") hsv.hue = (hsv.hue + (event.key === "ArrowRight" ? 4 : -4) + 360) % 360; else hsv.saturation = Math.max(.38, Math.min(1, hsv.saturation + (event.key === "ArrowUp" ? .04 : -.04))); baseColours[target] = hsvToHex(hsv.hue, hsv.saturation); apply(); event.preventDefault(); });
     });
     document.querySelectorAll("[data-colour-tone]").forEach(function (tone) { tone.addEventListener("input", function () { tones[tone.dataset.colourTone] = Number(tone.value) / 1000; apply(); }); });
     const scheduleWheelResize = function () { if (resizeFrame) return; resizeFrame = requestAnimationFrame(function () { resizeFrame = 0; if (!modal.classList.contains("hidden")) updateControls(); }); };
@@ -5097,8 +5113,8 @@ function applySavedAccentColors() {
     const secondary = localStorage.getItem("expense_secondary_color");
     const hasCustomColors = localStorage.getItem("expense_has_custom_colors") === "true";
     const defaultPrimary = "#7C5CFC", defaultSecondary = "#5CC8FF";
-    document.documentElement.style.setProperty("--primary", hasCustomColors && primary && /^#[0-9a-f]{6}$/i.test(primary) ? primary : defaultPrimary);
-    document.documentElement.style.setProperty("--secondary", hasCustomColors && secondary && /^#[0-9a-f]{6}$/i.test(secondary) ? secondary : defaultSecondary);
+    document.documentElement.style.setProperty("--primary", hasCustomColors && primary && /^#[0-9a-f]{6}$/i.test(primary) ? normalizeAccentColour(primary) : defaultPrimary);
+    document.documentElement.style.setProperty("--secondary", hasCustomColors && secondary && /^#[0-9a-f]{6}$/i.test(secondary) ? normalizeAccentColour(secondary) : defaultSecondary);
 }
 
 function migrateLegacyThemeColors() {

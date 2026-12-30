@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v104 — 2026-12-30
+
+- Custom accent colours are kept in a readable range: lightness and saturation are clamped so colours cannot become too pale or too dark for card text, including colours saved before this update. The tone slider and colour wheel ranges are narrowed to match.
+
 ## v103 — 2026-12-30
 
 - Settings is now a clean menu: Tools, Preferences and Appearance are buttons that open their options in a centred modal, so the page no longer scrolls up and down.
