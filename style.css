@@ -2949,3 +2949,5 @@ body.dark #categoryListModal .chart-legend-item {
 .mascot-fx i { position:absolute; left:50%; top:8px; font-style:normal; font-size:15px; animation:mascotFxFloat .9s ease-out forwards; }
 @keyframes mascotFxFloat { from { opacity:1; transform:translate(-50%,0) scale(.7); } to { opacity:0; transform:translate(calc(-50% + var(--fx-x,0px)),-34px) scale(1.25) rotate(var(--fx-r,0deg)); } }
 @media (prefers-reduced-motion:reduce) { .mascot-svg, .mascot-eyes-normal { animation:none; } }
+
+.mascot-img { object-fit:contain; user-select:none; }

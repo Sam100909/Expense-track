@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.16.3 — 2026-12-31
+
+- Mascot is now the exact generated artwork (mascot-boy.png, background removed) instead of an SVG imitation — Bryan wants it identical to the picture. Reactions, speech bubble and idle bob kept; expression swapping dropped since it is a single image.
+
 ## 1.16.2 — 2026-12-31
 
 - Mascot redrawn in the app's own modern language at Bryan's direction (the brown line-art version clashed with the gradient UI): clean geometric shapes, dark navy hair, hoodie in the theme gradient so he recolours with the chosen theme. Same expressions and reactions.
