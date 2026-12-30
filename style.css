@@ -4075,3 +4075,8 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 #analyzePage .analyze-highlight > span:last-child { align-items: center; gap: 1px; }
 #analyzePage .analyze-highlight small { font-size: 11px; white-space: nowrap; }
 #analyzePage .analyze-highlight strong { font-size: 13px; white-space: nowrap; }
+
+/* 1.1.5 finger-following page swipe */
+.page.swipe-dragging { position: relative; z-index: 5; animation: none !important; will-change: transform; }
+.page.swipe-neighbor { display: block !important; position: fixed; z-index: 4; margin: 0; overflow: hidden; animation: none !important; will-change: transform; pointer-events: none; background: var(--background, transparent); }
+#analyzePage.swipe-neighbor { display: flex !important; }

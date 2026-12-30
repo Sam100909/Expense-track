@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.5 — 2026-12-30
+
+- Page swipe order fixed to Home → Analyze → Transactions → Settings (old hardcoded order skipped Analyze), and swiping now follows the finger: the next page slides in with the drag and settles or springs back on release.
+
 ## 1.1.4 — 2026-12-30
 
 - Swapped Transactions and Analyze positions in the navigation (Home, Analyze, +, Transactions, Settings).

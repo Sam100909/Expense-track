@@ -937,37 +937,88 @@ async function deleteTransaction(id) {
 ========================================================= */
 
 function setupSwipeNavigation() {
-    const pageOrder = ["dashboard", "transactions", "budget", "settings"];
-    let startX = 0, startY = 0, startTime = 0, tracking = false, startPage = null;
+    const pageOrder = ["dashboard", "analyze", "transactions", "settings"];
+    let startX = 0, startY = 0, startTime = 0, tracking = false, dragging = false, startPage = null;
+    let currentEl = null, neighborEl = null, neighborPage = null, pageWidth = 0, lastDx = 0;
+    function cleanup() {
+        [currentEl, neighborEl].forEach(function (el) {
+            if (!el) return;
+            el.style.transform = ""; el.style.transition = "";
+            el.classList.remove("swipe-neighbor", "swipe-dragging");
+            el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
+        });
+        currentEl = neighborEl = neighborPage = null; dragging = false;
+    }
+    function prepareNeighbor(dx) {
+        const index = pageOrder.indexOf(startPage);
+        const target = dx < 0 ? pageOrder[index + 1] : pageOrder[index - 1];
+        if (!target) return false;
+        if (neighborPage === target && neighborEl) return true;
+        if (neighborEl) { neighborEl.classList.remove("swipe-neighbor"); neighborEl.style.transform = ""; }
+        neighborPage = target;
+        neighborEl = document.getElementById(target + "Page");
+        if (!neighborEl) return false;
+        const rect = currentEl.getBoundingClientRect();
+        pageWidth = rect.width;
+        neighborEl.style.left = rect.left + "px";
+        neighborEl.style.top = rect.top + "px";
+        neighborEl.style.width = rect.width + "px";
+        neighborEl.style.height = rect.height + "px";
+        neighborEl.classList.add("swipe-neighbor");
+        return true;
+    }
     document.addEventListener("touchstart", function (event) {
-        tracking = false;
+        tracking = false; dragging = false;
         if (event.touches.length !== 1) return;
         if (state.activeModal || document.body.classList.contains("modal-open")) return;
         if (document.querySelector('[role="dialog"]:not(.hidden)')) return;
         if (document.getElementById("sidebar")?.classList.contains("open")) return;
+        if (!pageOrder.includes(state.currentPage)) return;
         const target = event.target;
-        if (target.closest("input, textarea, select, canvas, [data-no-swipe]")) return;
+        if (target.closest("input, textarea, select, canvas, [data-no-swipe], [data-no-page-swipe], #dashboardMonthHeader, .mobile-floating-nav")) return;
         const touch = event.touches[0];
-        // Ignore the screen edges: that is the system Back gesture zone.
         if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
-        startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage;
-        tracking = true;
+        startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage; lastDx = 0;
+        currentEl = document.getElementById(startPage + "Page");
+        tracking = Boolean(currentEl);
     }, { passive: true });
-    document.addEventListener("touchend", function (event) {
+    document.addEventListener("touchmove", function (event) {
+        if (!tracking || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - startX, dy = touch.clientY - startY;
+        if (!dragging) {
+            if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { tracking = false; return; }
+            if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+            if (!prepareNeighbor(dx)) { tracking = false; return; }
+            dragging = true;
+            currentEl.classList.add("swipe-dragging");
+        }
+        if (event.cancelable) event.preventDefault();
+        if (!prepareNeighbor(dx)) return;
+        lastDx = dx;
+        const sign = dx < 0 ? 1 : -1;
+        currentEl.style.transform = "translateX(" + dx + "px)";
+        neighborEl.style.transform = "translateX(" + (dx + sign * pageWidth) + "px)";
+    }, { passive: false });
+    function finish() {
         if (!tracking) return;
         tracking = false;
-        const touch = event.changedTouches[0];
-        const dx = touch.clientX - startX;
-        const dy = touch.clientY - startY;
-        if (Date.now() - startTime > 600) return;
-        if (Math.abs(dx) < 72 || Math.abs(dy) > 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-        if (state.currentPage !== startPage) return;
-        const current = state.currentPage === "converter" ? "settings" : state.currentPage;
-        const index = pageOrder.indexOf(current);
-        if (index < 0) return;
-        const next = dx < 0 ? pageOrder[index + 1] : pageOrder[index - 1];
-        if (next) navigateToPage(next);
-    }, { passive: true });
+        if (!dragging || !neighborEl) { cleanup(); return; }
+        const dx = lastDx;
+        const velocity = Math.abs(dx) / Math.max(1, Date.now() - startTime);
+        const commit = Math.abs(dx) > pageWidth * 0.28 || (Math.abs(dx) > 45 && velocity > 0.45);
+        const sign = dx < 0 ? 1 : -1;
+        const targetPage = neighborPage;
+        [currentEl, neighborEl].forEach(function (el) { el.style.transition = "transform .24s ease-out"; });
+        currentEl.style.transform = "translateX(" + (commit ? -sign * pageWidth : 0) + "px)";
+        neighborEl.style.transform = "translateX(" + (commit ? 0 : sign * pageWidth) + "px)";
+        setTimeout(function () {
+            cleanup();
+            if (commit && targetPage && state.currentPage === startPage) navigateToPage(targetPage);
+        }, 250);
+    }
+    document.addEventListener("touchend", finish, { passive: true });
+    document.addEventListener("touchcancel", finish, { passive: true });
 }
 
 function setupNavigation() {
@@ -4676,9 +4727,7 @@ function setupPageSwipes() {
         if (Math.abs(dx) > 16 || Math.abs(dy) > 16) suppressClickUntil = Date.now() + 500;
         if (blocked() || state.currentPage !== current.page || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
         if (current.month) { shiftDashboardMonth(dx < 0 ? 1 : -1); return; }
-        const pages = Array.from(document.querySelectorAll(".mobile-nav-item[data-page]")).map(node => node.dataset.page);
-        const index = pages.indexOf(current.page), next = index + (dx < 0 ? 1 : -1);
-        if (index >= 0 && next >= 0 && next < pages.length) navigateToPage(pages[next]);
+        // Page swiping is handled by setupSwipeNavigation (finger-following).
     }, { passive: true });
     document.addEventListener("touchcancel", function () { gesture = null; });
     document.addEventListener("click", function (event) {
