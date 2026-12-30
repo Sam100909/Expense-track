@@ -4089,3 +4089,5 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 
 /* 1.1.8 opaque swipe neighbor */
 .page.swipe-neighbor { background: var(--background); box-shadow: 0 0 40px rgba(0,0,0,.12); }
+.page.swipe-neighbor { background: #f5f5f7; }
+body.dark .page.swipe-neighbor { background: #19191d; }

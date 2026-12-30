@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.10 — 2026-12-30
+
+- Page swipe settle: dragged page stays in place for two frames after navigation so cleanup cannot flash.
+
 ## 1.1.9 — 2026-12-30
 
 - Removed the "Expense Breakdown" title from the dashboard card; month label and Recent button remain, header strip still swipes to change month.

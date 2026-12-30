@@ -1019,9 +1019,15 @@ function setupSwipeNavigation() {
                 const targetEl = document.getElementById(targetPage + "Page");
                 if (targetEl) targetEl.classList.add("no-page-enter");
                 navigateToPage(targetPage);
-                requestAnimationFrame(function () { targetEl?.classList.remove("no-page-enter"); });
+                requestAnimationFrame(function () {
+                    requestAnimationFrame(function () {
+                        cleanup();
+                        targetEl?.classList.remove("no-page-enter");
+                    });
+                });
+            } else {
+                cleanup();
             }
-            cleanup();
         }, 250);
     }
     document.addEventListener("touchend", finish, { passive: true });
