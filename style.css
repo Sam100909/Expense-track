@@ -4144,3 +4144,6 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 @media (max-width: 760px) {
   #dashboardPage.active { height: auto; min-height: 0; overflow: visible; padding-bottom: 96px; }
 }
+
+/* 1.2.12 bigger ring */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(344px, 94vw); }

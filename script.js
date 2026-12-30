@@ -5318,7 +5318,7 @@ const chartExternalLabels = {
             const angle = (arc.startAngle + arc.endAngle) / 2;
             (Math.cos(angle) >= 0 ? sides[1] : sides[0]).push({ arc, index, angle });
         });
-        ctx.save(); ctx.font = "500 14px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
+        ctx.save(); ctx.font = "500 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"; ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--text-secondary").trim();
         sides.forEach(function (side, sideIndex) {
             side.sort(function (a, b) { return Math.sin(a.angle) - Math.sin(b.angle); });
             let previousY = chart.chartArea.top - 18;
@@ -5362,7 +5362,7 @@ function renderSpendingBreakdown() {
         recordDashboardRender("chartUpdate");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 82, right: 66, top: 14, bottom: 14 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 74, right: 60, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
     recordDashboardRender("chartCreate");
 }
 

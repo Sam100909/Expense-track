@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.12 — 2026-12-30
+
+- Doughnut ring enlarged (wider wrap, tighter label padding).
+
 ## 1.2.11 — 2026-12-30
 
 - Dashboard page scrolls vertically again, ring back to full size, legend scrollbar hidden, bottom padding so last rows clear the nav.
