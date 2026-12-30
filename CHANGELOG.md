@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v91 — 2026-12-30
+
+- Dashboard polish: balance card keeps each user's custom accent colours but deepens them for readable white text; smaller doughnut with amount-and-percent legend rows; new Recent transactions card (latest 3, tap to view); staggered card entrance.
+
 ## v90 — 2026-12-30
 
 - Entrance splash tagline is now "Track every expense" instead of mentioning ringgit.

@@ -3660,3 +3660,45 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 }
 
 .splash-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* Dashboard polish v91: keep each user's custom accent colours, only deepen them for contrast */
+.balance-card {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--primary) 80%, #000),
+        color-mix(in srgb, var(--secondary) 74%, #000));
+    text-shadow: 0 1px 10px rgba(0,0,0,.18);
+}
+.balance-card::before { background: rgba(255,255,255,.09); }
+.balance-card::after { background: rgba(255,255,255,.05); }
+.balance-card .card-label { color: rgba(255,255,255,.9); }
+.balance-footer { color: rgba(255,255,255,.92); border-top-color: rgba(255,255,255,.28); }
+.balance-eye-button { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.3); }
+.balance-eye-button:hover { background: rgba(0,0,0,.3); }
+#balanceStatus { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.28); padding: 3px 10px; border-radius: 999px; }
+.dashboard-spending-card .doughnut-wrap { width: min(252px, 100%); }
+.dashboard-spending-card .doughnut-center strong { font-size: clamp(19px, 5vw, 23px); }
+.dashboard-spending-card .spending-legend { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: min(100%, 380px); margin: 6px auto 0; gap: 4px; }
+.dashboard-spending-card .chart-legend-item { display: grid; grid-template-columns: 10px minmax(0,1fr) auto 44px; align-items: center; gap: 9px; min-height: 34px; padding: 4px 8px; border-radius: 12px; font-size: 14px; }
+.dashboard-spending-card .chart-legend-item i { width: 10px; height: 10px; border-radius: 50%; }
+.dashboard-spending-card .chart-legend-item strong { font-size: 13px; }
+.dashboard-spending-card .chart-legend-item small { text-align: right; color: var(--text-tertiary); }
+.recent-card { margin: 0 0 24px; padding: 22px; }
+.recent-header { align-items: center; margin-bottom: 8px; }
+.recent-view-all { border: 0; background: transparent; color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
+.recent-list { display: flex; flex-direction: column; }
+.recent-item { display: flex; align-items: center; gap: 13px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.recent-item:last-child { border-bottom: 0; }
+.recent-item:active { opacity: .65; }
+.recent-item-icon { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 15px; color: var(--category-color); background: color-mix(in srgb, var(--category-color) 15%, transparent); font-size: 18px; }
+.recent-item-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.recent-item-copy strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-item-copy small { color: var(--text-tertiary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-item-amount { font-weight: 700; font-size: 15px; white-space: nowrap; }
+.recent-item-amount.income { color: var(--success); }
+.recent-item-amount.expense { color: var(--text); }
+#dashboardPage.active .balance-card, #dashboardPage.active .dashboard-spending-card, #dashboardPage.active .recent-card, #dashboardPage.active .budget-card { animation: dashboardRise .5s cubic-bezier(.22,1,.36,1) both; }
+#dashboardPage.active .dashboard-spending-card { animation-delay: .07s; }
+#dashboardPage.active .recent-card { animation-delay: .14s; }
+#dashboardPage.active .budget-card { animation-delay: .2s; }
+@keyframes dashboardRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.mobile-nav-add { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 85%, #000), color-mix(in srgb, var(--secondary) 82%, #000)); box-shadow: 0 12px 24px color-mix(in srgb, var(--primary) 38%, transparent); }
