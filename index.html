@@ -17,7 +17,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=78">
+    <link rel="stylesheet" href="style.css?v=79">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -435,10 +435,6 @@
                     <h3>Tools</h3>
                     <div class="settings-card vertical-card">
                         <button class="settings-tool" data-page="converter" type="button"><span class="settings-tool-icon"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><span><strong>Currency Converter</strong></span></button>
-                        <div class="divider"></div>
-                        <button class="settings-tool" id="exportCsvButton" type="button"><span class="settings-tool-icon"><i class="fa-solid fa-file-csv"></i></span><span><strong>Export CSV</strong><small>For Excel / Google Sheets</small></span><i class="fa-solid fa-download"></i></button>
-                        <div class="divider"></div>
-                        <button class="settings-tool" id="exportJsonButton" type="button"><span class="settings-tool-icon"><i class="fa-solid fa-file-code"></i></span><span><strong>Export JSON</strong><small>Backup file, for restoring later</small></span><i class="fa-solid fa-download"></i></button>
                     </div>
                 </div>
 
@@ -479,7 +475,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.78</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.79</p>
 
             </section>
 
@@ -743,11 +739,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=78"></script>
+<script type="module" src="./script.js?v=79"></script>
 
 <script>
     (function () {
-        const APP_BUILD = "v78";
+        const APP_BUILD = "v79";
         const buildVersion = document.getElementById("buildVersion");
         if (buildVersion) buildVersion.textContent = "V." + APP_BUILD.replace(/^v/i, "");
         let registration = null;

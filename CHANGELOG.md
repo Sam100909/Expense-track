@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v79 — 2026-12-30
+
+- Removed the CSV/JSON export feature; it was not needed. No user data was changed.
+
 ## v78 — 2026-12-30
 
 - Clarified export labels: CSV is for Excel / Google Sheets, JSON is a backup file for restoring later.

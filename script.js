@@ -3009,7 +3009,6 @@ function setupSettings() {
 
     setupBalanceToggle();
     setupNicknameSetting();
-    setupDataExport();
 
 
     document
@@ -3677,68 +3676,6 @@ function scheduleGreetingBoundaryCheck() {
 /* =========================================================
    TOAST
 ========================================================= */
-
-/* =========================================================
-   DATA EXPORT (read-only backup; never modifies user data)
-========================================================= */
-
-function setupDataExport() {
-    const csvButton = document.getElementById("exportCsvButton");
-    const jsonButton = document.getElementById("exportJsonButton");
-    if (csvButton) csvButton.addEventListener("click", function () { exportTransactions("csv"); });
-    if (jsonButton) jsonButton.addEventListener("click", function () { exportTransactions("json"); });
-}
-
-function getExportRows() {
-    return state.transactions.slice().sort(function (a, b) {
-        return sortTransactionsNewestFirst(b, a);
-    }).map(function (item) {
-        let createdAt = "";
-        if (item.createdAt && typeof item.createdAt.toDate === "function") createdAt = item.createdAt.toDate().toISOString();
-        else if (item.createdAt && typeof item.createdAt.toMillis === "function") createdAt = new Date(item.createdAt.toMillis()).toISOString();
-        else if (typeof item.createdAt === "string") createdAt = item.createdAt;
-        return {
-            id: String(item.id || ""),
-            date: String(item.date || ""),
-            type: String(item.type || ""),
-            category: String(item.category || ""),
-            amount: Number(item.amount) || 0,
-            currency: state.currency,
-            note: String(item.note || ""),
-            createdAt: createdAt
-        };
-    });
-}
-
-function downloadTextFile(filename, content, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-}
-
-function exportTransactions(format) {
-    const rows = getExportRows();
-    if (!rows.length) { showToast(t("No transactions to export"), true); return; }
-    const filename = "expense-track-" + getDateKey(new Date()) + "." + format;
-    if (format === "json") {
-        const payload = { app: "Expense Track", version: "v78", exportedAt: new Date().toISOString(), currency: state.currency, transactions: rows };
-        downloadTextFile(filename, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
-    } else {
-        const escapeCsv = function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; };
-        const header = ["id", "date", "type", "category", "amount", "currency", "note", "createdAt"];
-        const lines = [header.join(",")].concat(rows.map(function (row) {
-            return header.map(function (key) { return escapeCsv(row[key]); }).join(",");
-        }));
-        downloadTextFile(filename, "\uFEFF" + lines.join("\r\n"), "text/csv;charset=utf-8");
-    }
-    showToast(t("Backup downloaded"));
-}
 
 function showToast(
     message,
@@ -5260,15 +5197,6 @@ Object.assign(translations.zh, {
     "Previous month": "上一月", "Next month": "下一月", "Select month": "選擇年月",
     "Cached rate": "快取匯率", "Rate unavailable": "匯率暫不可用",
     "Transaction saved and will sync when you reconnect": "交易已儲存，重新連線後會同步"
-});
-
-Object.assign(translations.zh, {
-    "Export CSV": "匯出 CSV", "Export JSON": "匯出 JSON",
-    "Download a backup of your transactions": "下載你的交易備份",
-    "No transactions to export": "沒有可匯出的交易",
-    "Backup downloaded": "備份已下載",
-    "For Excel / Google Sheets": "用 Excel / Google Sheets 打開",
-    "Backup file, for restoring later": "備份檔，之後還原用"
 });
 
 function getLanguage() { return localStorage.getItem("expense_language") === "zh" ? "zh" : "en"; }

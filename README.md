@@ -13,13 +13,11 @@ Live app: https://sam100909.github.io/Expense-track/
 - Currency converter with reference rates
 - English / 中文 interface, light and dark theme, custom accent colours
 - Installable PWA with offline app-shell caching
-- Export a backup of all transactions as CSV or JSON (Settings → Tools)
 
 ## Your data
 
 - Signed in: transactions are stored in Firestore under your own user account.
 - Guest mode: transactions are stored only in your browser's local storage on that device.
-- Export is read-only. It downloads a copy and never changes or deletes your data.
 - Updating the app code does not delete user data. Data is only affected if the storage format itself changes, which is treated as a separate, carefully reviewed change.
 
 ## Run locally
@@ -37,7 +35,7 @@ Google sign-in and sync need the Firebase project configured in `firebase-config
 
 - `index.html` — app screens and settings
 - `style.css` — all styling
-- `script.js` — app logic, auth, Firestore sync, budgets, export
+- `script.js` — app logic, auth, Firestore sync, budgets
 - `firebase-config.js` — Firebase project configuration
 - `firestore.rules` — per-user Firestore access rules
 - `sw.js` — service worker / offline cache
@@ -52,4 +50,4 @@ Every update bumps the build version. When releasing, update all of these togeth
 3. `CACHE_NAME` and the `?v=` entries in `sw.js`
 4. A new entry in `CHANGELOG.md`
 
-Current version: v78. See [CHANGELOG.md](CHANGELOG.md).
+Current version: v79. See [CHANGELOG.md](CHANGELOG.md).
