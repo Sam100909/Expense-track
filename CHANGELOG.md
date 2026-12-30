@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v102 — 2026-12-30
+
+- Removed the ACCOUNT heading on Settings. Fixed row icons being hidden on narrow screens and restored the Currency Converter icon tile for consistency.
+
 ## v101 — 2026-12-30
 
 - Settings spacing tightened: smaller gaps between sections, cards and rows; nickname Save button no longer overflows the card.

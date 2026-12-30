@@ -3847,3 +3847,12 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 #settingsPage .nickname-form .primary-button { flex: 0 0 auto; }
 #settingsPage .settings-tool { min-height: 48px; padding: 4px 0; }
 #settingsPage .appearance-card { min-height: 64px; }
+
+/* v102 Settings self-review fixes */
+@media (max-width: 420px) {
+    #settingsPage .setting-row-main > div span { display: none; }
+    #settingsPage .setting-row-main .tx-row-icon { display: grid !important; }
+}
+#settingsPage .settings-tool-icon { background: color-mix(in srgb, var(--primary) 13%, transparent) !important; border-radius: 13px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--primary); }
+#settingsPage .appearance-card { display: flex; align-items: center; gap: 14px; }
+#settingsPage .appearance-card .setting-row-main { flex: 1; }
