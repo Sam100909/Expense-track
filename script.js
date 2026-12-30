@@ -110,6 +110,7 @@ const state = {
     currentPage: "dashboard",
     activeModal: null,
     editingTransactionId: null,
+    selectedSubcategory: "",
     selectedMonth: getMonthKey(new Date()),
     transactionMonth: getMonthKey(new Date()),
     analysisType: "expense",
@@ -553,6 +554,9 @@ function loadFirestoreTransactions(userId) {
                                 category:
                                     data.category ||
                                     "Other",
+                                subcategory:
+                                    data.subcategory ||
+                                    "",
                                 date:
                                     data.date ||
                                     "",
@@ -677,6 +681,7 @@ async function saveTransaction() {
         type: state.currentType,
         amount: amount,
         category: category,
+        subcategory: category === "Food" ? (state.selectedSubcategory || "") : "",
         date: date,
         note: note
     };
@@ -1606,6 +1611,7 @@ function displayTransactionModal(type, transaction = null) {
     if (category) {
         category.value = transaction ? transaction.category : "";
     }
+    state.selectedSubcategory = transaction ? (transaction.subcategory || "") : "";
     syncCategoryPickerButton();
 
 
@@ -1889,7 +1895,7 @@ function displayTransactionView(transaction) {
         sign + formatCurrency(transaction.amount);
     document.getElementById("viewTransactionAmount").className =
         "view-transaction-amount " + amountClass;
-    document.getElementById("viewTransactionCategory").textContent = transaction.category ? getCategoryDisplayName(transaction.category) : "—";
+    document.getElementById("viewTransactionCategory").textContent = transaction.category ? getCategoryDisplayName(transaction.category) + (transaction.subcategory ? " · " + getCategoryDisplayName(transaction.subcategory) : "") : "—";
     document.getElementById("viewTransactionDate").textContent = transaction.date || "—";
     document.getElementById("viewTransactionNote").textContent = transaction.note || "—";
     document.getElementById("editTransactionButton").dataset.transactionId = transaction.id;
@@ -1984,6 +1990,12 @@ const categoryMeta = {
     "Other": { icon: "fa-ellipsis", color: "#78716C" }
 };
 
+const foodSubcategories = [
+    { value: "Delivery", icon: "fa-motorcycle", color: "#F97316" },
+    { value: "Dine-in", icon: "fa-utensils", color: "#F59E0B" },
+    { value: "Home Cooking", icon: "fa-kitchen-set", color: "#22C55E" }
+];
+
 function setupCategoryPicker() {
     const button = document.getElementById("categoryPickerButton");
     const modal = document.getElementById("categoryPickerModal");
@@ -1994,6 +2006,8 @@ function setupCategoryPicker() {
         modal.classList.remove("hidden");
     });
     if (closeButton) closeButton.addEventListener("click", closeCategoryPicker);
+    const backButton = document.getElementById("categoryPickerBack");
+    if (backButton) backButton.addEventListener("click", renderCategoryPicker);
     modal.addEventListener("click", function (event) {
         if (event.target === modal) closeCategoryPicker();
     });
@@ -2013,6 +2027,7 @@ function renderCategoryPicker() {
     const title = document.getElementById("categoryPickerTitle");
     if (!grid || !select) return;
     if (title) title.textContent = t("Select category");
+    document.getElementById("categoryPickerBack")?.classList.add("hidden");
     grid.innerHTML = "";
     categories[state.currentType].forEach(function (category) {
         const meta = categoryMeta[category] || categoryMeta["Other"];
@@ -2025,7 +2040,37 @@ function renderCategoryPicker() {
             + '<span class="category-picker-item-label">' + escapeHTML(getCategoryDisplayName(category)) + '</span>'
             + (selected ? '<i class="fa-solid fa-circle-check category-picker-check"></i>' : "");
         item.addEventListener("click", function () {
+            if (category === "Food") { renderFoodSubcategoryPicker(); return; }
             select.value = category;
+            state.selectedSubcategory = "";
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            syncCategoryPickerButton();
+            closeCategoryPicker();
+        });
+        grid.appendChild(item);
+    });
+}
+
+function renderFoodSubcategoryPicker() {
+    const grid = document.getElementById("categoryPickerGrid");
+    const select = document.getElementById("categoryInput");
+    const title = document.getElementById("categoryPickerTitle");
+    if (!grid || !select) return;
+    if (title) title.textContent = getCategoryDisplayName("Food");
+    document.getElementById("categoryPickerBack")?.classList.remove("hidden");
+    grid.innerHTML = "";
+    foodSubcategories.forEach(function (sub) {
+        const selected = select.value === "Food" && state.selectedSubcategory === sub.value;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "category-picker-item" + (selected ? " selected" : "");
+        item.setAttribute("aria-pressed", String(selected));
+        item.innerHTML = '<span class="category-picker-item-icon" style="--category-color:' + sub.color + '"><i class="fa-solid ' + sub.icon + '"></i></span>'
+            + '<span class="category-picker-item-label">' + escapeHTML(getCategoryDisplayName(sub.value)) + '</span>'
+            + (selected ? '<i class="fa-solid fa-circle-check category-picker-check"></i>' : "");
+        item.addEventListener("click", function () {
+            select.value = "Food";
+            state.selectedSubcategory = sub.value;
             select.dispatchEvent(new Event("change", { bubbles: true }));
             syncCategoryPickerButton();
             closeCategoryPicker();
@@ -2042,11 +2087,13 @@ function syncCategoryPickerButton() {
     const meta = categoryMeta[value];
     const icon = button.querySelector(".category-picker-icon");
     const label = button.querySelector(".category-picker-label");
-    if (label) label.textContent = value ? getCategoryDisplayName(value) : t("Select category");
+    if (value !== "Food") state.selectedSubcategory = "";
+    if (label) label.textContent = value ? getCategoryDisplayName(value) + (state.selectedSubcategory ? " · " + getCategoryDisplayName(state.selectedSubcategory) : "") : t("Select category");
     button.classList.toggle("has-value", Boolean(value));
     if (icon) {
-        icon.innerHTML = '<i class="fa-solid ' + (meta ? meta.icon : "fa-shapes") + '"></i>';
-        icon.style.setProperty("--category-color", meta ? meta.color : "var(--primary)");
+        const subMeta = foodSubcategories.find(function (sub) { return sub.value === state.selectedSubcategory; });
+        icon.innerHTML = '<i class="fa-solid ' + (subMeta ? subMeta.icon : (meta ? meta.icon : "fa-shapes")) + '"></i>';
+        icon.style.setProperty("--category-color", subMeta ? subMeta.color : (meta ? meta.color : "var(--primary)"));
     }
 }
 
@@ -4292,7 +4339,7 @@ function renderAllTransactions() {
     const container = document.getElementById("allTransactions"); if (!container) return;
     const search = (document.getElementById("searchInput")?.value || "").toLowerCase(), type = document.getElementById("typeFilter")?.value || "all", category = document.getElementById("categoryFilter")?.value || "all";
     const items = state.transactions.filter(function (item) {
-        const matchesText = String(item.category || "").toLowerCase().includes(search) || getCategoryDisplayName(item.category || "").toLowerCase().includes(search) || String(item.note || "").toLowerCase().includes(search);
+        const matchesText = String(item.category || "").toLowerCase().includes(search) || String(item.subcategory || "").toLowerCase().includes(search) || getCategoryDisplayName(item.category || "").toLowerCase().includes(search) || getCategoryDisplayName(item.subcategory || "").toLowerCase().includes(search) || String(item.note || "").toLowerCase().includes(search);
         const matchesType = type === "all" || item.type === type, matchesCategory = category === "all" || item.category === category;
         const matchesDate = String(item.date || "").slice(0, 7) === state.transactionMonth;
         return matchesText && matchesType && matchesCategory && matchesDate;
@@ -4313,7 +4360,7 @@ function renderAllTransactions() {
             row.tabIndex = 0;
             row.setAttribute("aria-label", t("View transaction") + ": " + getCategoryDisplayName(item.category || "Other") + ", " + formatCurrency(item.amount));
             row.innerHTML = '<div class="transaction-info"><strong>' + escapeHTML(item.category || "Other") + '</strong>' + (note ? '<span class="transaction-note">' + escapeHTML(note) + '</span>' : '') + '</div><strong class="transaction-amount ' + amountClass + '">' + (item.type === "income" ? "+" : "−") + formatCurrency(item.amount) + '</strong>';
-            row.querySelector(".transaction-info strong").textContent = getCategoryDisplayName(item.category || "Other");
+            row.querySelector(".transaction-info strong").textContent = getCategoryDisplayName(item.category || "Other") + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
             row.addEventListener("click", function () { openTransactionView(item); });
             row.addEventListener("keydown", function (event) {
                 if (event.key !== "Enter" && event.key !== " ") return;
@@ -5257,7 +5304,7 @@ function setupBudgetLegacy2() {
 
 const translations = {
     zh: {
-        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
+        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
     }
 };
 
