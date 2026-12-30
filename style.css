@@ -4112,3 +4112,7 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 #dashboardPage .dashboard-spending-card .spending-content { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 #dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(300px, 86vw); flex: 0 0 auto; }
 #dashboardPage .dashboard-spending-card .spending-legend { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
+
+/* 1.2.5 centre doughnut */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { align-self: center; margin-left: auto; margin-right: auto; }
+#dashboardPage .dashboard-spending-card .spending-legend { width: 100%; }

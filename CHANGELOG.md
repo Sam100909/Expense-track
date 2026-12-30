@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.5 — 2026-12-30
+
+- Doughnut ring centred in the breakdown card.
+
 ## 1.2.4 — 2026-12-30
 
 - Dashboard breakdown card fits above the bottom nav: smaller ring, legend scrolls inside the card instead of running under the + button, tiny slices (<4%) get no outside label to avoid crowding.
