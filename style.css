@@ -2324,7 +2324,8 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2
 .category-list { flex-wrap: nowrap; align-items: stretch; gap: 4px; max-height: min(56dvh, 480px); overflow-y: auto; scrollbar-width: none; }
 .category-list::-webkit-scrollbar { display: none; }
 .category-list-header { justify-content: flex-end; margin-bottom: 6px; }
-.category-list .chart-legend-item { display: grid; align-items: center; gap: 9px; padding: 4px 8px; border-radius: 12px; font-size: 14px; }
+.category-list .chart-legend-item { display: grid; align-items: center; gap: 9px; width: 100%; padding: 4px 8px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 14px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.category-list .chart-legend-item:active { background: var(--surface-soft); }
 .category-list .chart-legend-item i { width: 10px; height: 10px; border-radius: 50%; }
 .category-list .chart-legend-item strong { font-size: 13px; }
 .category-list .chart-legend-item small { text-align: right; color: var(--text-tertiary); }

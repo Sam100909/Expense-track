@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.4.0 — 2026-12-30
+
+- Category rows in the tap-the-ring dialog are now tappable: tapping one jumps to Transactions filtered to that category, expense type and the dashboard's selected month, so its transactions can be opened to edit or delete. Filter chips there can clear the filter as usual.
+
 ## 1.3.1 — 2026-12-30
 
 - Ring centred again: its width was `96vw`, wider than the card's inner width, so it overflowed right and clipped the Shopping label. Now capped at the card's inner width.

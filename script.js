@@ -4237,7 +4237,7 @@ function renderSpendingBreakdown() {
     document.getElementById("chartTotal").textContent = formatCurrency(total);
     const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend");
-    if (legend) { legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<span class="chart-legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></span>'; }).join(""); legend.scrollTop = 0; }
+    if (legend) { legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<button type="button" class="chart-legend-item" data-category="' + escapeHTML(entry[0]) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></button>'; }).join(""); legend.scrollTop = 0; }
     const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]).replace("Car Maintenance", "Maintenance") : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
     if (state.spendingChart) {
@@ -4312,6 +4312,26 @@ function setupCategoryListModal() {
         state.dashboardSpendingSignature = null;
         renderSpendingBreakdown();
         modal.classList.remove("hidden");
+    });
+    document.getElementById("spendingLegend")?.addEventListener("click", function (event) {
+        const row = event.target.closest("[data-category]");
+        if (!row) return;
+        const category = row.dataset.category;
+        const search = document.getElementById("searchInput");
+        if (search) search.value = "";
+        setTransactionTypeFilter("expense");
+        const select = document.getElementById("categoryFilter");
+        if (select && [...select.options].some(function (option) { return option.value === category; })) {
+            setTransactionCategoryFilter(category);
+        } else {
+            setTransactionCategoryFilter("all");
+            if (search) search.value = category;
+        }
+        state.transactionMonth = state.selectedMonth;
+        const monthInput = document.getElementById("selectedMonthInput");
+        if (monthInput) monthInput.value = state.transactionMonth;
+        navigateToPage("transactions");
+        renderAllTransactions();
     });
     document.getElementById("closeCategoryList")?.addEventListener("click", close);
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
