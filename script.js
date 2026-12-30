@@ -674,7 +674,7 @@ async function saveTransaction() {
             true
         );
 
-        dateInput.focus();
+        document.getElementById("datePickerButton")?.focus();
         return;
 
     }
@@ -937,7 +937,7 @@ async function deleteTransaction(id) {
 
 function setupSwipeNavigation() {
     const pageOrder = ["dashboard", "transactions", "budget", "settings"];
-    let startX = 0, startY = 0, startTime = 0, tracking = false;
+    let startX = 0, startY = 0, startTime = 0, tracking = false, startPage = null;
     document.addEventListener("touchstart", function (event) {
         tracking = false;
         if (event.touches.length !== 1) return;
@@ -949,7 +949,7 @@ function setupSwipeNavigation() {
         const touch = event.touches[0];
         // Ignore the screen edges: that is the system Back gesture zone.
         if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
-        startX = touch.clientX; startY = touch.clientY; startTime = Date.now();
+        startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage;
         tracking = true;
     }, { passive: true });
     document.addEventListener("touchend", function (event) {
@@ -960,6 +960,7 @@ function setupSwipeNavigation() {
         const dy = touch.clientY - startY;
         if (Date.now() - startTime > 600) return;
         if (Math.abs(dx) < 72 || Math.abs(dy) > 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        if (state.currentPage !== startPage) return;
         const current = state.currentPage === "converter" ? "settings" : state.currentPage;
         const index = pageOrder.indexOf(current);
         if (index < 0) return;
@@ -1139,7 +1140,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "currencyPicker"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1209,6 +1210,11 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("categoryPickerModal")) {
         document.getElementById("categoryPickerModal").classList.add("hidden");
         document.getElementById("categoryPickerButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("datePickerModal")) {
+        document.getElementById("datePickerModal").classList.add("hidden");
+        document.getElementById("datePickerButton")?.focus();
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -1498,6 +1504,7 @@ function setupQuickActions() {
 
 function setupTransactionModal() {
     setupCategoryPicker();
+    setupDatePicker();
 
     const modal =
         document.getElementById(
@@ -1546,7 +1553,7 @@ function setupTransactionModal() {
     }
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape" && state.activeModal === "transaction" && !isOverlayVisible("categoryPickerModal")) closeTransactionModal();
+        if (event.key === "Escape" && state.activeModal === "transaction" && !isOverlayVisible("categoryPickerModal") && !isOverlayVisible("datePickerModal")) closeTransactionModal();
     });
 
 
@@ -1737,6 +1744,7 @@ function displayTransactionModal(type, transaction = null) {
     }
 
 
+    syncDatePickerButton();
     const title = modal.querySelector("h2");
     const submitButton = document.getElementById("transactionSubmitButton");
 
@@ -2163,6 +2171,136 @@ function renderFoodSubcategoryPicker() {
     });
 }
 
+let datePickerViewYear = null;
+let datePickerViewMonth = null;
+
+function formatDateKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+
+function parseDateKey(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return null;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function syncDatePickerButton() {
+    const label = document.getElementById("datePickerLabel");
+    const button = document.getElementById("datePickerButton");
+    const input = document.getElementById("dateInput");
+    if (!label || !input) return;
+    const date = parseDateKey(input.value);
+    if (!date) {
+        label.textContent = t("Select date");
+        button?.classList.remove("has-value");
+        return;
+    }
+    const todayKey = formatDateKey(new Date());
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const formatted = new Intl.DateTimeFormat(getLocale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(date);
+    label.textContent = input.value === todayKey ? t("Today") + " · " + formatted
+        : input.value === formatDateKey(yesterday) ? t("Yesterday") + " · " + formatted
+        : formatted;
+    button?.classList.add("has-value");
+}
+
+function closeDatePicker() {
+    document.getElementById("datePickerModal")?.classList.add("hidden");
+    document.getElementById("datePickerButton")?.focus();
+}
+
+function selectDatePickerDate(date) {
+    const input = document.getElementById("dateInput");
+    if (!input) return;
+    input.value = formatDateKey(date);
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    syncDatePickerButton();
+    closeDatePicker();
+}
+
+function renderDatePicker() {
+    const grid = document.getElementById("datePickerGrid");
+    const weekdays = document.getElementById("datePickerWeekdays");
+    const monthLabel = document.getElementById("datePickerMonthLabel");
+    const title = document.getElementById("datePickerTitle");
+    if (!grid || datePickerViewYear === null) return;
+    if (title) title.textContent = t("Select date");
+    const todayBtn = document.getElementById("datePickerToday");
+    const yesterdayBtn = document.getElementById("datePickerYesterday");
+    if (todayBtn) todayBtn.textContent = t("Today");
+    if (yesterdayBtn) yesterdayBtn.textContent = t("Yesterday");
+    const first = new Date(datePickerViewYear, datePickerViewMonth, 1);
+    if (monthLabel) monthLabel.textContent = new Intl.DateTimeFormat(getLocale(), { month: "long", year: "numeric" }).format(first);
+    if (weekdays) {
+        weekdays.innerHTML = "";
+        const sunday = new Date(2026, 11, 27);
+        for (let i = 0; i < 7; i++) {
+            const day = new Date(sunday); day.setDate(sunday.getDate() + i);
+            const cell = document.createElement("span");
+            cell.textContent = new Intl.DateTimeFormat(getLocale(), { weekday: "narrow" }).format(day);
+            weekdays.appendChild(cell);
+        }
+    }
+    const selectedKey = document.getElementById("dateInput")?.value || "";
+    const todayKey = formatDateKey(new Date());
+    const startOffset = first.getDay();
+    const daysInMonth = new Date(datePickerViewYear, datePickerViewMonth + 1, 0).getDate();
+    grid.innerHTML = "";
+    for (let i = 0; i < startOffset; i++) {
+        const blank = document.createElement("span");
+        blank.className = "date-picker-blank";
+        grid.appendChild(blank);
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(datePickerViewYear, datePickerViewMonth, day);
+        const key = formatDateKey(date);
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "date-picker-day" + (key === selectedKey ? " selected" : "") + (key === todayKey ? " today" : "");
+        item.textContent = String(day);
+        item.setAttribute("aria-pressed", String(key === selectedKey));
+        item.setAttribute("aria-label", new Intl.DateTimeFormat(getLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date));
+        item.addEventListener("click", function () { selectDatePickerDate(date); });
+        grid.appendChild(item);
+    }
+}
+
+function setupDatePicker() {
+    const button = document.getElementById("datePickerButton");
+    const modal = document.getElementById("datePickerModal");
+    if (!button || !modal) return;
+    button.addEventListener("click", function () {
+        rememberOverlayReturnState();
+        const selected = parseDateKey(document.getElementById("dateInput")?.value) || new Date();
+        datePickerViewYear = selected.getFullYear();
+        datePickerViewMonth = selected.getMonth();
+        renderDatePicker();
+        modal.classList.remove("hidden");
+        modal.querySelector(".date-picker-day.selected, .date-picker-day.today")?.focus();
+    });
+    document.getElementById("closeDatePicker")?.addEventListener("click", closeDatePicker);
+    modal.addEventListener("click", function (event) { if (event.target === modal) closeDatePicker(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) closeDatePicker();
+    });
+    document.getElementById("datePickerPrev")?.addEventListener("click", function () {
+        datePickerViewMonth -= 1;
+        if (datePickerViewMonth < 0) { datePickerViewMonth = 11; datePickerViewYear -= 1; }
+        renderDatePicker();
+    });
+    document.getElementById("datePickerNext")?.addEventListener("click", function () {
+        datePickerViewMonth += 1;
+        if (datePickerViewMonth > 11) { datePickerViewMonth = 0; datePickerViewYear += 1; }
+        renderDatePicker();
+    });
+    document.getElementById("datePickerToday")?.addEventListener("click", function () { selectDatePickerDate(new Date()); });
+    document.getElementById("datePickerYesterday")?.addEventListener("click", function () {
+        const date = new Date(); date.setDate(date.getDate() - 1); selectDatePickerDate(date);
+    });
+    syncDatePickerButton();
+}
+
 function syncCategoryPickerButton() {
     const button = document.getElementById("categoryPickerButton");
     const select = document.getElementById("categoryInput");
@@ -2250,7 +2388,7 @@ function setTransactionSubmitting(isSubmitting) {
     if (!submitButton || !form) return;
 
     submitButton.disabled = isSubmitting;
-    form.querySelectorAll("input, select, textarea, .type-button, #categoryPickerButton").forEach(function (field) {
+    form.querySelectorAll("input, select, textarea, .type-button, #categoryPickerButton, #datePickerButton").forEach(function (field) {
         field.disabled = isSubmitting;
     });
     form.setAttribute("aria-busy", String(isSubmitting));
@@ -5389,7 +5527,7 @@ function setupBudgetLegacy2() {
 
 const translations = {
     zh: {
-        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
+        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Select date":"選擇日期", "Yesterday":"昨天", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Delivery":"外賣", "Dine-in":"堂食", "Home Cooking":"自己煮", "Back":"返回", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
     }
 };
 

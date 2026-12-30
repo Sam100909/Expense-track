@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v85 — 2026-12-30
+
+- Replaced the system date input in the expense/income form with a custom centred calendar in the same style as the category picker, with month navigation and Today/Yesterday shortcuts. Stored date format is unchanged.
+
 ## v84 — 2026-12-30
 
 - Category picker (expense and income) is now a centred dialog instead of a bottom sheet.

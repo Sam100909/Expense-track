@@ -17,7 +17,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=84">
+    <link rel="stylesheet" href="style.css?v=85">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -475,7 +475,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.84</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.85</p>
 
             </section>
 
@@ -656,10 +656,15 @@
 
                     <input
                         id="dateInput"
-                        class="form-input"
-                        type="date"
-                        required
+                        class="category-select-hidden"
+                        type="hidden"
                     >
+
+                    <button id="datePickerButton" class="category-picker-button" type="button" aria-haspopup="dialog">
+                        <span class="category-picker-icon" style="--category-color:#7C5CFC"><i class="fa-solid fa-calendar-day"></i></span>
+                        <span class="category-picker-label" id="datePickerLabel">Select date</span>
+                        <i class="fa-solid fa-chevron-down category-picker-chevron"></i>
+                    </button>
 
                 </div>
 
@@ -707,6 +712,28 @@
                 <button id="closeCategoryPicker" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="categoryPickerGrid" class="category-picker-grid"></div>
+        </div>
+    </div>
+
+
+        <!-- DATE PICKER -->
+    <div id="datePickerModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
+        <div class="modal-card category-picker-card date-picker-card">
+            <div class="modal-header">
+                <div class="category-picker-heading"><h2 id="datePickerTitle">Select date</h2></div>
+                <button id="closeDatePicker" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="date-picker-nav">
+                <button id="datePickerPrev" class="icon-button" type="button" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                <strong id="datePickerMonthLabel"></strong>
+                <button id="datePickerNext" class="icon-button" type="button" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <div class="date-picker-weekdays" id="datePickerWeekdays"></div>
+            <div class="date-picker-grid" id="datePickerGrid"></div>
+            <div class="date-picker-quick">
+                <button id="datePickerYesterday" class="date-picker-chip" type="button">Yesterday</button>
+                <button id="datePickerToday" class="date-picker-chip" type="button">Today</button>
+            </div>
         </div>
     </div>
 
@@ -766,7 +793,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=84"></script>
+<script type="module" src="./script.js?v=85"></script>
 
 <script>
     (function () {
