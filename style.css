@@ -1528,7 +1528,10 @@ body, .main-content { background-color: var(--background); }
     margin-bottom: 16px;
     padding: 34px;
     border-radius: var(--radius-large);
-    box-shadow: 0 22px 48px color-mix(in srgb, var(--primary) 28%, transparent);
+    /* Same soft shadow as the other cards. The old long coloured shadow
+       (0 22px 48px at 28% accent) cast a grey-blue band into the gap above
+       the breakdown card — the "grey seam" Bryan asked to remove. */
+    box-shadow: var(--shadow-small);
 }
 
 .balance-amount {

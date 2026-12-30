@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.8.3 — 2026-12-30
+
+- Removed the grey seam between the balance card and the breakdown card (Bryan circled it). It was the balance card's long coloured shadow (0 22px 48px at 28% accent) cast into the gap; the card now uses the same soft shadow as the other cards. Checked the other large shadows: splash logo, dialogs and the floating + button cast theirs over a backdrop/floating layer on purpose, so they stay.
+
 ## 1.8.2 — 2026-12-30
 
 - Icon centring swept app-wide (Bryan's rule: a fix applies to every place the same thing is involved). The fixed 1.25em centre-aligned glyph box from 1.8.1 now covers all icon tiles — transaction rows, Recent, Analyze rows, category picker, category field, Settings rows/menu, add menu, and empty states — not just the category dialog. Checked and left as-is: icon buttons, bottom-nav icons and chevrons (already flex/grid centred with no fixed small box), and the colour-preview dots (actual dots, not glyphs).
