@@ -4127,3 +4127,7 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 #dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(240px, 68vw); }
 #dashboardPage .dashboard-spending-card .doughnut-center { inset: 33%; }
 @media (max-width: 760px) { #dashboardPage.active { height: calc(100dvh - 176px); } }
+
+/* 1.2.9 restore ring size */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(300px, 86vw); }
+#dashboardPage .dashboard-spending-card .doughnut-center { inset: 36% 30%; }

@@ -5357,11 +5357,12 @@ function renderSpendingBreakdown() {
         state.spendingChart.data.labels = labels;
         state.spendingChart.data.datasets[0].data = values;
         state.spendingChart.data.datasets[0].backgroundColor = colors;
+        if (state.spendingChart.options.plugins.chartExternalLabels) state.spendingChart.options.plugins.chartExternalLabels.labels = labels;
         state.spendingChart.update("none");
         recordDashboardRender("chartUpdate");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 10, spacing: 2, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "78%", animation: false, events: [], plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 64, right: 64, top: 14, bottom: 14 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
     recordDashboardRender("chartCreate");
 }
 

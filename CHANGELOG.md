@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.9 — 2026-12-30
+
+- Restored thin-ring doughnut with outside labels; only the breakdown card frame height changed (ends above the + button).
+
 ## 1.2.8 — 2026-12-30
 
 - Doughnut reverted to previous style (no outside labels, they clipped); dashboard height shortened further so legend ends above bottom nav.
