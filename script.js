@@ -185,7 +185,6 @@ document.addEventListener("DOMContentLoaded", function () {
     setupTransactionView();
     setupSplashScreen();
     setupHistoryNavigation();
-    setupExpenseAnalysis();
     setupQuickActions();
     setupFilters();
     setupSettings();
@@ -989,7 +988,7 @@ function setupSwipeNavigation() {
         if (document.getElementById("sidebar")?.classList.contains("open")) return;
         if (!pageOrder.includes(state.currentPage)) return;
         const target = event.target;
-        if (target.closest("input, textarea, select, canvas, [data-no-swipe], [data-no-page-swipe], #dashboardMonthHeader, .mobile-floating-nav")) return;
+        if (target.closest("input, textarea, select, canvas, [data-no-swipe], [data-no-page-swipe], .mobile-floating-nav")) return;
         const touch = event.touches[0];
         if (touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
         startX = touch.clientX; startY = touch.clientY; startTime = Date.now(); startPage = state.currentPage; lastDx = 0;
@@ -4784,7 +4783,6 @@ function setupDashboardMonthControls() {
     document.getElementById("dashboardMonthPrevYear").addEventListener("click", function () { pickerYear--; renderDashboardMonthGrid(); });
     document.getElementById("dashboardMonthNextYear").addEventListener("click", function () { pickerYear++; renderDashboardMonthGrid(); });
     document.getElementById("dashboardMonthThisMonth").addEventListener("click", function () { const now = new Date(); setSelectedMonth(now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")); pickerYear = null; close(); });
-    setupBreakdownMonthSwipe();
 }
 
 // A single recognizer owns each touch, including click suppression after a drag.
@@ -4796,8 +4794,7 @@ function setupPageSwipes() {
         if (event.touches.length !== 1 || blocked()) return;
         const touch = event.touches[0], target = event.target;
         if (!target.closest(".page") || touch.clientX < 28 || touch.clientX > window.innerWidth - 28) return;
-        const month = target.closest("#dashboardMonthHeader");
-        if (!month && target.closest('input, select, textarea, button, a, [contenteditable], canvas, [data-no-page-swipe], [data-swipe-ignore], [role="slider"], .spending-content, .colour-wheel, .mobile-bottom-nav')) return;
+        if (target.closest('input, select, textarea, button, a, [contenteditable], canvas, [data-no-page-swipe], [data-swipe-ignore], [role="slider"], .colour-wheel, .mobile-bottom-nav')) return;
         // Preserve components with their own horizontal scrolling.
         for (let node = target; !month && node && !node.classList.contains("page"); node = node.parentElement) {
             if (node.scrollWidth > node.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return;
@@ -5378,7 +5375,7 @@ function renderSpendingBreakdown() {
         recordDashboardRender("chartUpdate");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 74, right: 60, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
     recordDashboardRender("chartCreate");
 }
 

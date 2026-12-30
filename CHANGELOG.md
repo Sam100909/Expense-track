@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.15 — 2026-12-30
+
+- Doughnut centred with equal label padding (Shopping label no longer clipped). Expense Analysis modal removed. Breakdown month-swipe removed; horizontal swipe switches pages everywhere on dashboard.
+
 ## 1.2.14 — 2026-12-30
 
 - Dashboard fixed one screen again; category legend scrolls inside the card (no scrollbar), ring kept large.
