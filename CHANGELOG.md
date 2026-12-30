@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.4.1 — 2026-12-30
+
+- Tapping a category row no longer jumps to Transactions. It opens the transaction form directly (the same interface as the + button, prefilled for editing); if the category has several transactions that month, the dialog first lists them to pick one. The edit form now also has a Delete button under Save Changes (with the usual undo toast), shown only when editing.
+
 ## 1.4.0 — 2026-12-30
 
 - Category rows in the tap-the-ring dialog are now tappable: tapping one jumps to Transactions filtered to that category, expense type and the dashboard's selected month, so its transactions can be opened to edit or delete. Filter chips there can clear the filter as usual.

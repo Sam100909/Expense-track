@@ -1557,6 +1557,12 @@ function setupTransactionModal() {
     setupDatePicker();
     setupRecentModal();
     setupCategoryListModal();
+    document.getElementById("deleteEditingTransactionButton")?.addEventListener("click", function () {
+        const id = state.editingTransactionId;
+        if (!id) return;
+        closeTransactionModal();
+        deleteTransaction(id);
+    });
 
     const modal =
         document.getElementById(
@@ -1811,6 +1817,7 @@ function displayTransactionModal(type, transaction = null) {
             ? '<i class="fa-solid fa-check"></i> ' + t("Save Changes")
             : '<i class="fa-solid fa-check"></i> ' + t(state.currentType === "income" ? "Add Income" : "Add Expense");
     }
+    document.getElementById("deleteEditingTransactionButton")?.classList.toggle("hidden", !transaction);
     const noteInput = document.getElementById("noteInput");
     if (noteInput) noteInput.placeholder = t("Add a note...");
 
@@ -4314,24 +4321,31 @@ function setupCategoryListModal() {
         modal.classList.remove("hidden");
     });
     document.getElementById("spendingLegend")?.addEventListener("click", function (event) {
+        const editRow = event.target.closest("[data-transaction-id]");
+        if (editRow) {
+            const transaction = state.transactions.find(function (item) { return item.id === editRow.dataset.transactionId; });
+            if (transaction) { modal.classList.add("hidden"); openTransactionModal(transaction.type, transaction); }
+            return;
+        }
         const row = event.target.closest("[data-category]");
         if (!row) return;
         const category = row.dataset.category;
-        const search = document.getElementById("searchInput");
-        if (search) search.value = "";
-        setTransactionTypeFilter("expense");
-        const select = document.getElementById("categoryFilter");
-        if (select && [...select.options].some(function (option) { return option.value === category; })) {
-            setTransactionCategoryFilter(category);
-        } else {
-            setTransactionCategoryFilter("all");
-            if (search) search.value = category;
+        const items = state.transactions.filter(function (item) {
+            return item.type === "expense" && (item.category || "Other") === category && String(item.date || "").slice(0, 7) === state.selectedMonth;
+        }).sort(sortTransactionsNewestFirst);
+        if (items.length === 1) {
+            modal.classList.add("hidden");
+            openTransactionModal(items[0].type, items[0]);
+            return;
         }
-        state.transactionMonth = state.selectedMonth;
-        const monthInput = document.getElementById("selectedMonthInput");
-        if (monthInput) monthInput.value = state.transactionMonth;
-        navigateToPage("transactions");
-        renderAllTransactions();
+        if (!items.length) return;
+        const legend = document.getElementById("spendingLegend");
+        const meta = categoryMeta[category] || categoryMeta["Other"];
+        legend.innerHTML = items.map(function (item) {
+            const label = item.note || getCategoryDisplayName(category) + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
+            return '<button type="button" class="chart-legend-item" data-transaction-id="' + escapeHTML(item.id) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(label) + '</span><strong>' + escapeHTML(formatCurrency(item.amount)) + '</strong><small>' + escapeHTML(String(item.date || "").slice(5)) + '</small></button>';
+        }).join("");
+        legend.scrollTop = 0;
     });
     document.getElementById("closeCategoryList")?.addEventListener("click", close);
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
