@@ -3702,3 +3702,18 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 #dashboardPage.active .budget-card { animation-delay: .2s; }
 @keyframes dashboardRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 .mobile-nav-add { background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 85%, #000), color-mix(in srgb, var(--secondary) 82%, #000)); box-shadow: 0 12px 24px color-mix(in srgb, var(--primary) 38%, transparent); }
+
+/* v92: Recent as a button + modal; breakdown fills the remaining dashboard space */
+.recent-button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-small); }
+.recent-button:active { transform: scale(.96); }
+.recent-button i { color: var(--primary); }
+.recent-modal-card { width: min(440px, 100%); }
+.recent-modal-card .recent-list { max-height: min(56dvh, 480px); overflow-y: auto; }
+.recent-view-all-button { margin-top: 14px; }
+.recent-empty { text-align: center; color: var(--text-tertiary); padding: 28px 0; }
+#dashboardPage.active { display: flex; flex-direction: column; min-height: calc(100dvh - 215px); }
+#dashboardPage .dashboard-spending-card { flex: 1; display: flex; flex-direction: column; margin-bottom: 16px; }
+#dashboardPage .spending-content { flex: 1; align-content: center; }
+#dashboardPage .compact-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dashboard-spending-card .doughnut-wrap { width: min(300px, 74vw); }
+@media (min-width: 761px) { #dashboardPage.active { min-height: calc(100dvh - 150px); } }

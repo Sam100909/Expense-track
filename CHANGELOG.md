@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v92 — 2026-12-30
+
+- Recent transactions moved off the dashboard into a Recent button in the top bar that opens a centred modal (latest 10), keeping the dashboard to one screen. Expense Breakdown now fills the remaining dashboard space.
+
 ## v91 — 2026-12-30
 
 - Dashboard polish: balance card keeps each user's custom accent colours but deepens them for readable white text; smaller doughnut with amount-and-percent legend rows; new Recent transactions card (latest 3, tap to view); staggered card entrance.

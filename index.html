@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=91">
+    <link rel="stylesheet" href="style.css?v=92">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -205,6 +205,7 @@
                 <div class="topbar-actions">
 
                     <span id="syncStatus" class="sync-status" role="status" hidden>Synced</span>
+                    <button id="recentButton" class="recent-button" type="button"><i class="fa-solid fa-clock-rotate-left"></i><span>Recent</span></button>
 
                     <time id="dashboardTodayDate" class="dashboard-today-date" datetime="">Today</time>
 
@@ -271,10 +272,6 @@
 
 
 
-                <section id="recentCard" class="chart-card recent-card hidden" aria-labelledby="recentTitle">
-                    <div class="section-header recent-header"><div><span class="eyebrow">RECENT</span><h3 id="recentTitle">Recent transactions</h3></div><button id="recentViewAll" class="recent-view-all" type="button">View all</button></div>
-                    <div id="recentList" class="recent-list"></div>
-                </section>
 
                 <section class="budget-card" aria-labelledby="budgetTitle">
                     <div class="budget-heading"><div><span class="eyebrow">PLAN</span><h3 id="budgetTitle">Category Budgets</h3></div></div>
@@ -495,7 +492,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.91</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.92</p>
 
             </section>
 
@@ -757,6 +754,19 @@
         </div>
     </div>
 
+
+        <!-- RECENT TRANSACTIONS -->
+    <div id="recentModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="recentModalTitle">
+        <div class="modal-card category-picker-card recent-modal-card">
+            <div class="modal-header">
+                <div class="category-picker-heading"><h2 id="recentModalTitle">Recent transactions</h2></div>
+                <button id="closeRecentModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="recentList" class="recent-list"></div>
+            <button id="recentViewAll" class="primary-button full-width recent-view-all-button" type="button">View all</button>
+        </div>
+    </div>
+
 <!-- VIEW TRANSACTION MODAL -->
     <div id="transactionViewModal" class="modal hidden">
         <div class="modal-card view-transaction-card">
@@ -813,7 +823,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=91"></script>
+<script type="module" src="./script.js?v=92"></script>
 
 <script>
     (function () {
