@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v103 — 2026-12-30
+
+- Settings is now a clean menu: Tools, Preferences and Appearance are buttons that open their options in a centred modal, so the page no longer scrolls up and down.
+
 ## v102 — 2026-12-30
 
 - Removed the ACCOUNT heading on Settings. Fixed row icons being hidden on narrow screens and restored the Currency Converter icon tile for consistency.

@@ -1141,7 +1141,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "currencyPicker"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1240,6 +1240,10 @@ function closeTopOverlayForBack() {
     }
     if (isOverlayVisible("settingsPickerModal")) {
         document.getElementById("settingsPickerModal").classList.add("hidden");
+        return true;
+    }
+    if (isOverlayVisible("settingsSectionModal")) {
+        document.getElementById("settingsSectionModal").classList.add("hidden");
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -3572,11 +3576,69 @@ function setupSettingsPickers() {
     syncSettingsPickerButtons();
 }
 
+function setupSettingsSections() {
+    const page = document.getElementById("settingsPage");
+    if (!page || document.getElementById("settingsMenuCard")) return;
+    const sections = Array.from(page.querySelectorAll(".settings-section")).slice(1);
+    if (sections.length < 3) return;
+    const holder = document.createElement("div");
+    holder.className = "hidden";
+    holder.id = "settingsSectionHolder";
+    page.appendChild(holder);
+    sections.forEach(function (section) { holder.appendChild(section); });
+    const menu = document.createElement("div");
+    menu.className = "settings-card settings-menu-card";
+    menu.id = "settingsMenuCard";
+    const entries = [
+        { title: "Tools", icon: "fa-screwdriver-wrench", color: "#F97316", section: sections[0] },
+        { title: "Preferences", icon: "fa-sliders", color: "#3B82F6", section: sections[1] },
+        { title: "Appearance", icon: "fa-palette", color: "#EC4899", section: sections[2] }
+    ];
+    const modal = document.createElement("div");
+    modal.id = "settingsSectionModal";
+    modal.className = "modal category-picker-modal hidden";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.innerHTML = '<div class="modal-card category-picker-card settings-section-modal-card"><div class="modal-header"><div class="category-picker-heading"><h2 id="settingsSectionTitle"></h2></div><button id="closeSettingsSection" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div id="settingsSectionBody"></div></div>';
+    document.body.appendChild(modal);
+    const body = modal.querySelector("#settingsSectionBody");
+    const close = function () {
+        Array.from(body.children).forEach(function (child) { holder.appendChild(child); });
+        modal.classList.add("hidden");
+    };
+    entries.forEach(function (entry) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "settings-menu-item";
+        button.innerHTML = '<span class="recent-item-icon tx-row-icon" style="--category-color:' + entry.color + '"><i class="fa-solid ' + entry.icon + '"></i></span><strong>' + escapeHTML(t(entry.title)) + '</strong><i class="fa-solid fa-chevron-right settings-menu-chevron"></i>';
+        button.addEventListener("click", function () {
+            rememberOverlayReturnState();
+            modal.querySelector("#settingsSectionTitle").textContent = t(entry.title);
+            const heading = entry.section.querySelector("h3");
+            if (heading) heading.classList.add("hidden");
+            body.appendChild(entry.section);
+            modal.classList.remove("hidden");
+        });
+        menu.appendChild(button);
+    });
+    const firstSection = page.querySelector(".settings-section");
+    firstSection.after(menu);
+    modal.querySelector("#closeSettingsSection").addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden") && !isOverlayVisible("settingsPickerModal")) close();
+    });
+    modal.addEventListener("click", function (event) {
+        if (event.target.closest("[data-page]") || event.target.closest("#openColourModal")) close();
+    }, true);
+}
+
 function setupSettings() {
 
     setupBalanceToggle();
     setupNicknameSetting();
     setupSettingsPickers();
+    setupSettingsSections();
 
 
     document
