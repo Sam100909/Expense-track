@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.3 — 2026-12-30
+
+- Doughnut chart sized up so the ring and outside labels have room (was rendered tiny inside label padding).
+
 ## 1.2.2 — 2026-12-30
 
 - App icon reverted to the previous black-and-white minimal coin-stack icon everywhere (PWA/maskable, favicon, splash, login, sidebar); splash/manifest colours back to #46474d. Dashboard doughnut restyled like Digital Wellbeing: thin ring, category colours, category names labelled outside the ring. Analyze Highlights card removed; selected calendar day number readable on filled cell; adding a transaction from Analyze defaults to the selected calendar date.

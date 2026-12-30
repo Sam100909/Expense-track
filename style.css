@@ -4102,3 +4102,7 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 
 /* 1.2.2 analyze selected day readable */
 #analyzePage .analyze-day.selected.has-spend, #analyzePage .analyze-day.selected.has-spend .analyze-day-num { color: #fff; }
+
+/* 1.2.3 doughnut with outside labels needs room */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(350px, 92vw); margin: 6px auto 10px; }
+#dashboardPage .dashboard-spending-card .doughnut-center { inset: 36% 30%; }
