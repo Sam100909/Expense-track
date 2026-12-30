@@ -3937,3 +3937,16 @@ body.dark .tx-filter-button, body.dark .settings-picker-item, body.dark .segment
 body.dark .segment.active { background: #454b59; color: #fff; }
 body.dark .icon-button { background: #2f333d; color: var(--text); }
 body.dark .divider { background: rgba(255,255,255,.08); }
+
+/* v111 Bright relevant icon tiles across the app */
+.legend-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 11px; font-size: 14px; color: var(--category-color); background: color-mix(in srgb, var(--category-color) 16%, transparent); }
+.dashboard-spending-card .chart-legend-item { grid-template-columns: 32px minmax(0,1fr) auto 44px; min-height: 40px; }
+.breakdown-title { display: flex; align-items: center; gap: 10px; }
+.tx-row-icon, .recent-item-icon, .category-picker-item-icon, .settings-menu-item .tx-row-icon {
+    background: color-mix(in srgb, var(--category-color, var(--primary)) 17%, transparent) !important;
+    color: var(--category-color, var(--primary));
+}
+body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, body.dark .category-picker-item-icon {
+    background: color-mix(in srgb, var(--category-color, var(--primary)) 26%, transparent) !important;
+}
+.mobile-nav-item.active i { color: var(--primary); }

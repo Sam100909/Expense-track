@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v111 — 2026-12-30
+
+- Icon refresh across the app in the Settings menu style: Expense Breakdown legend rows now show bright category icon tiles instead of plain dots, the breakdown title has a chart icon, and category icon tiles everywhere use a clearer coloured background (stronger in dark mode).
+
 ## v110 — 2026-12-30
 
 - Dark theme redesigned: charcoal gradient background with a subtle glow from the user's own accent colours, lifted card surfaces with soft borders and shadows, accent gradient buttons and active nav. No longer flat all-black, and custom colours are kept in dark mode.
