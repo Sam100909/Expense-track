@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.11 — 2026-12-30
+
+- Page swipe: incoming page now covers the full viewport with an opaque background (content padded to its natural position), so the two pages no longer ghost through each other mid-drag.
+
 ## 1.1.10 — 2026-12-30
 
 - Page swipe settle: dragged page stays in place for two frames after navigation so cleanup cannot flash.

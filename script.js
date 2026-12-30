@@ -946,6 +946,7 @@ function setupSwipeNavigation() {
             el.style.transform = ""; el.style.transition = "";
             el.classList.remove("swipe-neighbor", "swipe-dragging");
             el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
+            el.style.paddingLeft = ""; el.style.paddingRight = ""; el.style.paddingTop = ""; el.style.boxSizing = "";
         });
         currentEl = neighborEl = neighborPage = null; dragging = false;
     }
@@ -964,9 +965,14 @@ function setupSwipeNavigation() {
         neighborEl.style.left = "-9999px"; neighborEl.style.top = "0px";
         neighborEl.style.width = rect.width + "px"; neighborEl.style.height = "auto";
         const naturalTop = neighborEl.getBoundingClientRect().top;
-        neighborEl.style.left = rect.left + "px";
-        neighborEl.style.top = Math.max(0, naturalTop) + "px";
-        neighborEl.style.height = (window.innerHeight - Math.max(0, naturalTop)) + "px";
+        neighborEl.style.left = "0px";
+        neighborEl.style.top = "0px";
+        neighborEl.style.width = window.innerWidth + "px";
+        neighborEl.style.height = window.innerHeight + "px";
+        neighborEl.style.paddingLeft = rect.left + "px";
+        neighborEl.style.paddingRight = rect.left + "px";
+        neighborEl.style.paddingTop = Math.max(0, naturalTop) + "px";
+        neighborEl.style.boxSizing = "border-box";
         return true;
     }
     document.addEventListener("touchstart", function (event) {
