@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v82 — 2026-12-30
+
+- Fixed the category picker sheet being covered by the mobile bottom navigation (raised its stacking order above the nav).
+
 ## v81 — 2026-12-30
 
 - Food now has three subcategories in the category picker: Delivery, Dine-in, and Home Cooking. It is stored as an optional subcategory, so older Food transactions without one still work and Food totals/budgets stay combined.
