@@ -866,6 +866,7 @@ async function saveTransaction() {
 
             persistGuestTransactions();
             createRecurringRuleIfNeeded(transactionData);
+            mascotReact(transactionData.type === "income" ? "income" : "expense");
 
             resetTransactionForm();
             closeTransactionModal();
@@ -916,6 +917,7 @@ async function saveTransaction() {
 
         queueTransactionWrite(writePromise, "Failed to save transaction");
         createRecurringRuleIfNeeded(transactionData);
+            mascotReact(transactionData.type === "income" ? "income" : "expense");
         if (!navigator.onLine) {
             resetTransactionForm();
             closeTransactionModal();
@@ -4804,6 +4806,80 @@ function updateBudgetAlert() {
 }
 
 /* =========================================================
+   MASCOT: tap reactions + expressions (trial, removable)
+========================================================= */
+
+let mascotTapCount = 0;
+let mascotBubbleTimer = null;
+
+function setMascotExpression(name) {
+    document.querySelectorAll(".mascot-eyes").forEach(function (el) {
+        el.classList.toggle("hidden", !el.classList.contains("mascot-eyes-" + name));
+    });
+    const mouth = name === "happy" ? "open" : name === "wow" ? "o" : "smile";
+    document.querySelectorAll(".mascot-mouth").forEach(function (el) {
+        el.classList.toggle("hidden", !el.classList.contains("mascot-mouth-" + mouth));
+    });
+}
+
+function mascotSay(text) {
+    const bubble = document.getElementById("mascotBubble");
+    if (!bubble) return;
+    bubble.textContent = text;
+    bubble.classList.remove("hidden");
+    clearTimeout(mascotBubbleTimer);
+    mascotBubbleTimer = setTimeout(function () { bubble.classList.add("hidden"); }, 1900);
+}
+
+function mascotFx(symbols) {
+    const fx = document.getElementById("mascotFx");
+    if (!fx) return;
+    fx.innerHTML = "";
+    symbols.forEach(function (symbol, index) {
+        const el = document.createElement("i");
+        el.textContent = symbol;
+        el.style.setProperty("--fx-x", (index - (symbols.length - 1) / 2) * 22 + "px");
+        el.style.setProperty("--fx-r", (index % 2 ? 18 : -18) + "deg");
+        el.style.animationDelay = index * 70 + "ms";
+        fx.appendChild(el);
+    });
+    setTimeout(function () { fx.innerHTML = ""; }, 1300);
+}
+
+function mascotReact(kind) {
+    const button = document.getElementById("mascotButton");
+    if (!button) return;
+    const zh = getLanguage() === "zh";
+    const reactions = {
+        income: { anim: "react-jump", face: "happy", fx: ["⭐", "🪙", "⭐"], say: zh ? "收入到賬，好耶！" : "Income in, yay!" },
+        expense: { anim: "react-nod", face: "normal", fx: ["🪙"], say: zh ? "記好了，存起來。" : "Noted, saved away." },
+        tapHappy: { anim: "react-jump", face: "happy", fx: ["❤️"], say: zh ? "嘿嘿，被你發現了" : "Hehe, you found me" },
+        tapSpin: { anim: "react-spin", face: "wow", fx: ["✨", "✨"], say: zh ? "轉圈圈！" : "Spinning!" },
+        tapWave: { anim: "react-wave", face: "happy", fx: [], say: zh ? "今天也要好好記帳哦" : "Let's track well today" },
+        tapSleepy: { anim: "react-nod", face: "sleepy", fx: ["💤"], say: zh ? "別戳了啦，我困了" : "Stop poking, I'm sleepy" }
+    };
+    const reaction = reactions[kind] || reactions.tapHappy;
+    button.classList.remove("react-jump", "react-spin", "react-wave", "react-nod");
+    void button.offsetWidth;
+    button.classList.add(reaction.anim);
+    setMascotExpression(reaction.face);
+    mascotFx(reaction.fx);
+    mascotSay(reaction.say);
+    setTimeout(function () {
+        button.classList.remove(reaction.anim);
+        setMascotExpression("normal");
+    }, 1500);
+}
+
+function setupMascot() {
+    document.getElementById("mascotButton")?.addEventListener("click", function () {
+        mascotTapCount += 1;
+        const cycle = ["tapHappy", "tapSpin", "tapWave", "tapHappy"];
+        mascotReact(mascotTapCount % 7 === 0 ? "tapSleepy" : cycle[mascotTapCount % cycle.length]);
+    });
+}
+
+/* =========================================================
    CURRENCY CONVERTER
 ========================================================= */
 
@@ -5393,7 +5469,7 @@ function setupCurrencyConverter() {
     updateConverterCurrencyCards();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupMascot(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();

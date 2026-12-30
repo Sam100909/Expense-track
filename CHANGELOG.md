@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.16.0 — 2026-12-31
+
+- Mascot trial (Bryan: keep if it works, delete if not): simple line-art chibi boy as layered SVG in a white circle on the balance card, idle bob + blink. Tap him for reactions — jump with a heart, spin, wave, and a sleepy "stop poking" every seventh tap — each with a speech bubble. Four expressions only (normal, happy, wow, sleepy). Adding income makes him jump with stars; adding an expense makes him nod as a coin drops. Girl version, outfits and more placements planned if Bryan approves.
+
 ## 1.15.0 — 2026-12-30
 
 - Five small-button features Bryan asked for all at once, subtle placements: (1) Recurring — a Monthly toggle beside the amount when adding; the entry repeats automatically each month (deterministic IDs, never duplicates, past entries untouched), managed from a small Recurring button on Transactions; rules sync in Firestore, guest rules stay local. (2) Duplicate — copy icon in the transaction view opens the form prefilled with today's date. (3) Foreign currency — small currency chip beside the amount; enter in SGD/USD/etc., live converted preview, saved in the main currency with the original amount kept in the note; rate failure blocks the save instead of guessing. (4) Budget alert — a small pill under the dashboard month when a category reaches 80% of its budget (red when over), tapping opens the category dialog. (5) Analysis insight — one line naming the category with the biggest change vs last month when it moves 30% or more.
