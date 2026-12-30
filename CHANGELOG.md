@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.16.2 — 2026-12-31
+
+- Mascot redrawn in the app's own modern language at Bryan's direction (the brown line-art version clashed with the gradient UI): clean geometric shapes, dark navy hair, hoodie in the theme gradient so he recolours with the chosen theme. Same expressions and reactions.
+
 ## 1.16.1 — 2026-12-31
 
 - Mascot speech bubble moved below the mascot; above him it was clipped by the balance card's overflow (Bryan's screenshot).
