@@ -3950,3 +3950,12 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
     background: color-mix(in srgb, var(--category-color, var(--primary)) 26%, transparent) !important;
 }
 .mobile-nav-item.active i { color: var(--primary); }
+
+/* v112 Icon glyphs keep their category colour */
+.tx-row-icon i, .recent-item-icon i, .category-picker-item-icon i, .legend-icon i, .settings-menu-item .tx-row-icon i {
+    color: var(--category-color, var(--primary)) !important;
+}
+#settingsPage .setting-row-main .tx-row-icon, .settings-section-modal-card .setting-row-main .tx-row-icon {
+    background: color-mix(in srgb, var(--category-color) 18%, transparent) !important;
+}
+.segment.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.12); font-weight: 700; }

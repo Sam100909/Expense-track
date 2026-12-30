@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v112 — 2026-12-30
+
+- Fixed icon glyphs rendering grey inside coloured tiles (Preferences Currency/Language/Theme and similar rows): icons now keep their bright category colour. Theme Light/Dark selected state is clearer.
+
 ## v111 — 2026-12-30
 
 - Icon refresh across the app in the Settings menu style: Expense Breakdown legend rows now show bright category icon tiles instead of plain dots, the breakdown title has a chart icon, and category icon tiles everywhere use a clearer coloured background (stronger in dark mode).
