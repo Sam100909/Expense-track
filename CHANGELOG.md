@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.7.1 — 2026-12-30
+
+- Analyze month swipe is limited to the date grid (1–31) only. Swiping anywhere else on Analyze, including the rest of the calendar card, switches pages as usual.
+
 ## 1.7.0 — 2026-12-30
 
 - Analyze has its own month now: swiping months on Analyze no longer changes the Dashboard ring month. Dashboard month changes only from the Dashboard month picker.

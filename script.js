@@ -4647,7 +4647,7 @@ function setupAddMenu() {
     document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("expense"); });
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
     let analyzeSwipe = null, analyzeSwipeSuppressClickUntil = 0;
-    const calendarCard = document.querySelector(".analyze-calendar-card");
+    const calendarCard = document.getElementById("analyzeCalendar");
     const analyzePage = document.getElementById("analyzePage");
     const shiftAnalyzeMonth = function (delta) {
         const [year, month] = state.analyzeMonth.split("-").map(Number);
