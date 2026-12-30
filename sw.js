@@ -1,12 +1,12 @@
 // Bump this value whenever app-shell files change. The cache-first fetch
 // strategy otherwise continues serving an older HTML/JavaScript bundle.
-const CACHE_NAME = "expense-track-v113";
+const CACHE_NAME = "expense-track-1.0.0";
 
 const FILES_TO_CACHE = [
 "./",
 "./index.html",
-"./style.css?v=113",
-"./script.js?v=113",
+"./style.css?v=1.0.0",
+"./script.js?v=1.0.0",
 "./firebase-config.js",
 "./manifest.json",
 "./app-icon.png",
@@ -42,7 +42,7 @@ caches.keys()
 return Promise.all(
 cacheNames
 .filter(function (name) {
-return name.startsWith("expense-track-v") && name !== CACHE_NAME;
+return name.startsWith("expense-track-") && name !== CACHE_NAME;
 })
 .map(function (name) {
 return caches.delete(name);
