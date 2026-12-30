@@ -17,7 +17,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=79">
+    <link rel="stylesheet" href="style.css?v=80">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -475,7 +475,7 @@
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.79</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.80</p>
 
             </section>
 
@@ -578,14 +578,15 @@
 
                 <div class="form-group">
 
-                    <label for="categoryInput">
+                    <label for="categoryPickerButton">
                         Category
                     </label>
 
                     <select
                         id="categoryInput"
-                        class="form-input"
-                        required
+                        class="form-input category-select-hidden"
+                        aria-hidden="true"
+                        tabindex="-1"
                     >
 
                         <option value="">
@@ -612,6 +613,10 @@
                             Household
                         </option>
 
+                        <option value="Rent">
+                            Rent
+                        </option>
+
                         <option value="Bills">
                             Bills
                         </option>
@@ -624,11 +629,21 @@
                             Education
                         </option>
 
+                        <option value="Health">
+                            Health
+                        </option>
+
                         <option value="Other">
                             Other
                         </option>
 
                     </select>
+
+                    <button id="categoryPickerButton" class="category-picker-button" type="button" aria-haspopup="dialog">
+                        <span class="category-picker-icon"><i class="fa-solid fa-shapes"></i></span>
+                        <span class="category-picker-label">Select category</span>
+                        <i class="fa-solid fa-chevron-down category-picker-chevron"></i>
+                    </button>
 
                 </div>
 
@@ -683,7 +698,19 @@
     </div>
 
 
-    <!-- VIEW TRANSACTION MODAL -->
+        <!-- CATEGORY PICKER -->
+    <div id="categoryPickerModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="categoryPickerTitle">
+        <div class="modal-card category-picker-card">
+            <div class="category-picker-handle" aria-hidden="true"></div>
+            <div class="modal-header">
+                <div><h2 id="categoryPickerTitle">Select category</h2></div>
+                <button id="closeCategoryPicker" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="categoryPickerGrid" class="category-picker-grid"></div>
+        </div>
+    </div>
+
+<!-- VIEW TRANSACTION MODAL -->
     <div id="transactionViewModal" class="modal hidden">
         <div class="modal-card view-transaction-card">
             <div class="modal-header">
@@ -739,11 +766,11 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=79"></script>
+<script type="module" src="./script.js?v=80"></script>
 
 <script>
     (function () {
-        const APP_BUILD = "v79";
+        const APP_BUILD = "v80";
         const buildVersion = document.getElementById("buildVersion");
         if (buildVersion) buildVersion.textContent = "V." + APP_BUILD.replace(/^v/i, "");
         let registration = null;

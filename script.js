@@ -147,6 +147,8 @@ const categories = {
         "Car Maintenance",
         "Shopping",
         "Household",
+
+        "Rent",
         "Bills",
         "Entertainment",
         "Education",
@@ -653,7 +655,7 @@ async function saveTransaction() {
             true
         );
 
-        categoryInput.focus();
+        document.getElementById("categoryPickerButton")?.focus();
         return;
 
     }
@@ -1407,6 +1409,7 @@ function setupQuickActions() {
 ========================================================= */
 
 function setupTransactionModal() {
+    setupCategoryPicker();
 
     const modal =
         document.getElementById(
@@ -1603,6 +1606,7 @@ function displayTransactionModal(type, transaction = null) {
     if (category) {
         category.value = transaction ? transaction.category : "";
     }
+    syncCategoryPickerButton();
 
 
     if (date && transaction) {
@@ -1961,6 +1965,91 @@ function getTransactionModalTitle() {
 }
 
 
+const categoryMeta = {
+    "Food": { icon: "fa-utensils", color: "#F59E0B" },
+    "Transport": { icon: "fa-bus", color: "#3B82F6" },
+    "Car Maintenance": { icon: "fa-screwdriver-wrench", color: "#64748B" },
+    "Shopping": { icon: "fa-bag-shopping", color: "#EC4899" },
+    "Household": { icon: "fa-house", color: "#10B981" },
+    "Rent": { icon: "fa-key", color: "#14B8A6" },
+    "Bills": { icon: "fa-file-invoice-dollar", color: "#8B5CF6" },
+    "Entertainment": { icon: "fa-clapperboard", color: "#EF4444" },
+    "Education": { icon: "fa-graduation-cap", color: "#06B6D4" },
+    "Health": { icon: "fa-heart-pulse", color: "#F43F5E" },
+    "Salary": { icon: "fa-money-bill-wave", color: "#16A34A" },
+    "Allowance": { icon: "fa-wallet", color: "#0EA5E9" },
+    "Bonus": { icon: "fa-gift", color: "#D946EF" },
+    "Gift": { icon: "fa-gift", color: "#F97316" },
+    "Business": { icon: "fa-briefcase", color: "#6366F1" },
+    "Other": { icon: "fa-ellipsis", color: "#78716C" }
+};
+
+function setupCategoryPicker() {
+    const button = document.getElementById("categoryPickerButton");
+    const modal = document.getElementById("categoryPickerModal");
+    const closeButton = document.getElementById("closeCategoryPicker");
+    if (!button || !modal) return;
+    button.addEventListener("click", function () {
+        renderCategoryPicker();
+        modal.classList.remove("hidden");
+    });
+    if (closeButton) closeButton.addEventListener("click", closeCategoryPicker);
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeCategoryPicker();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) closeCategoryPicker();
+    });
+}
+
+function closeCategoryPicker() {
+    document.getElementById("categoryPickerModal")?.classList.add("hidden");
+    document.getElementById("categoryPickerButton")?.focus();
+}
+
+function renderCategoryPicker() {
+    const grid = document.getElementById("categoryPickerGrid");
+    const select = document.getElementById("categoryInput");
+    const title = document.getElementById("categoryPickerTitle");
+    if (!grid || !select) return;
+    if (title) title.textContent = t("Select category");
+    grid.innerHTML = "";
+    categories[state.currentType].forEach(function (category) {
+        const meta = categoryMeta[category] || categoryMeta["Other"];
+        const selected = select.value === category;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "category-picker-item" + (selected ? " selected" : "");
+        item.setAttribute("aria-pressed", String(selected));
+        item.innerHTML = '<span class="category-picker-item-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span>'
+            + '<span class="category-picker-item-label">' + escapeHTML(getCategoryDisplayName(category)) + '</span>'
+            + (selected ? '<i class="fa-solid fa-circle-check category-picker-check"></i>' : "");
+        item.addEventListener("click", function () {
+            select.value = category;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            syncCategoryPickerButton();
+            closeCategoryPicker();
+        });
+        grid.appendChild(item);
+    });
+}
+
+function syncCategoryPickerButton() {
+    const button = document.getElementById("categoryPickerButton");
+    const select = document.getElementById("categoryInput");
+    if (!button || !select) return;
+    const value = select.value;
+    const meta = categoryMeta[value];
+    const icon = button.querySelector(".category-picker-icon");
+    const label = button.querySelector(".category-picker-label");
+    if (label) label.textContent = value ? getCategoryDisplayName(value) : t("Select category");
+    button.classList.toggle("has-value", Boolean(value));
+    if (icon) {
+        icon.innerHTML = '<i class="fa-solid ' + (meta ? meta.icon : "fa-shapes") + '"></i>';
+        icon.style.setProperty("--category-color", meta ? meta.color : "var(--primary)");
+    }
+}
+
 function updateCategoryOptions() {
 
     const select =
@@ -2019,6 +2108,7 @@ function updateCategoryOptions() {
     if (categories[state.currentType].includes(selectedCategory)) {
         select.value = selectedCategory;
     }
+    syncCategoryPickerButton();
 
 }
 
@@ -2029,7 +2119,7 @@ function setTransactionSubmitting(isSubmitting) {
     if (!submitButton || !form) return;
 
     submitButton.disabled = isSubmitting;
-    form.querySelectorAll("input, select, textarea, .type-button").forEach(function (field) {
+    form.querySelectorAll("input, select, textarea, .type-button, #categoryPickerButton").forEach(function (field) {
         field.disabled = isSubmitting;
     });
     form.setAttribute("aria-busy", String(isSubmitting));
@@ -5167,7 +5257,7 @@ function setupBudgetLegacy2() {
 
 const translations = {
     zh: {
-        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
+        "Dashboard":"儀表板", "Transactions":"交易", "Budget":"預算", "Settings":"設定", "Converter":"匯率換算", "Home":"首頁", "Search":"搜尋", "Hide filters":"隱藏篩選", "Search transactions":"搜尋交易", "All types":"所有類型", "All categories":"所有分類", "Selected month":"所選月份", "All time":"所有時間", "Today":"今天", "Last 7 days":"最近 7 天", "This month":"本月", "Expense":"支出", "Income":"收入", "Add Expense":"新增支出", "Add Income":"新增收入", "Edit transaction":"編輯交易", "Save Changes":"儲存變更", "Saving…":"儲存中…", "Amount":"金額", "Category":"分類", "Date":"日期", "Note":"備註", "Select category":"選擇分類", "Add a note…":"新增備註…", "Edit":"編輯", "Delete":"刪除", "Cancel":"取消", "Close":"關閉", "No transactions":"沒有交易", "No transactions found":"找不到交易", "No expenses this month":"本月沒有支出", "Expense Breakdown":"支出分類", "Expenses":"支出", "Total Balance":"總餘額", "Available balance":"可用餘額", "Healthy":"健康", "Balanced":"平衡", "Over budget":"超出預算", "Category Budgets":"分類預算", "No category budgets set":"尚未設定分類預算", "Add a category budget to track your spending.":"新增分類預算以追蹤支出。", "Add Category Budget":"新增分類預算", "Edit Category Budget":"編輯分類預算", "Category budget saved":"分類預算已儲存", "Category budget deleted":"分類預算已刪除", "remaining":"剩餘", "over budget":"超出預算", "used":"已使用", "Language":"語言", "Choose the app language":"選擇應用程式語言", "Currency":"貨幣", "Theme":"主題", "Light":"淺色", "Dark":"深色", "Tools":"工具", "Preferences":"偏好設定", "Account":"帳戶", "Currency Converter":"匯率換算", "Exchange estimate":"匯率估算", "From":"從", "To":"至", "Converted amount":"換算金額", "Choose currency":"選擇貨幣", "Search currency":"搜尋貨幣", "Offline":"離線", "Sync failed":"同步失敗", "Food":"餐飲", "Transport":"交通", "Car Maintenance":"汽車保養", "Shopping":"購物", "Household":"家居", "Rent":"房租", "Bills":"帳單", "Entertainment":"娛樂", "Education":"教育", "Health":"健康", "Other":"其他", "Salary":"薪資", "Allowance":"津貼", "Bonus":"獎金", "Gift":"禮物", "Business":"商業"
     }
 };
 

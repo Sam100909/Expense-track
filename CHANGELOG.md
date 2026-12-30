@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v80 — 2026-12-30
+
+- Replaced the native category dropdown with a custom bottom-sheet picker: category icons, colours, and a clear selected state. Added a Rent expense category (also available in category budgets). Existing stored category values are unchanged, so existing data is unaffected.
+
 ## v79 — 2026-12-30
 
 - Removed the CSV/JSON export feature; it was not needed. No user data was changed.
