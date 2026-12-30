@@ -3628,7 +3628,7 @@ body.dark .converter-card,body.dark .currency-selector-card { background:var(--s
 .splash-screen {
     position: fixed; inset: 0; z-index: 3000;
     display: grid; place-items: center;
-    background: radial-gradient(120% 90% at 50% 30%, #4a4c53 0%, #35373d 55%, #2b2c31 100%);
+    background: radial-gradient(120% 90% at 50% 30%, #4e4f56 0%, #46474d 55%, #3a3b41 100%);
     overflow: hidden;
     transition: opacity .45s ease, visibility .45s;
 }
