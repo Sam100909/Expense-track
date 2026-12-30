@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v106 — 2026-12-30
+
+- Fixed APP_BUILD stuck at v83 since v83: the displayed version and service-worker registration now use the real build number, so updates are detected and shown correctly.
+
 ## v105 — 2026-12-30
 
 - Fixed Settings menu buttons showing the previous section as well: opening a section now clears the modal first, and the Back gesture returns the section properly. Tools shows only Currency Converter; Preferences shows Currency, Language and Theme; Appearance shows Accent colours.
