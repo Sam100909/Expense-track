@@ -18,7 +18,7 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     >
 
-    <link rel="stylesheet" href="style.css?v=97">
+    <link rel="stylesheet" href="style.css?v=98">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./app-icon-512.png" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="./app-icon-512.png" sizes="512x512">
@@ -401,7 +401,7 @@
                         Account
                     </h3>
 
-                    <div class="settings-card">
+                    <div class="settings-card settings-account-card">
 
                         <div class="settings-user">
 
@@ -439,7 +439,7 @@
 
                     <div class="settings-card vertical-card nickname-card">
                     <div class="setting-row">
-                        <div><strong>Nickname</strong><span>Shown in your Dashboard greeting</span></div>
+                        <div class="setting-row-main"><span class="recent-item-icon tx-row-icon" style="--category-color:#F59E0B"><i class="fa-solid fa-pen"></i></span><div><strong>Nickname</strong><span>Shown in your Dashboard greeting</span></div></div>
                         <form id="nicknameForm" class="nickname-form">
                             <input id="nicknameInput" class="form-input" type="text" maxlength="40" autocomplete="nickname" placeholder="Your nickname" aria-label="Nickname">
                             <button id="saveNicknameButton" class="primary-button" type="submit">Save</button>
@@ -460,22 +460,20 @@
                     <h3>Preferences</h3>
                     <div class="settings-card vertical-card">
                         <div class="setting-row">
-                            <div><strong>Currency</strong><span>Used for all transaction totals</span></div>
-                            <select id="currencySelect" class="select-input" aria-label="Currency">
+                            <div class="setting-row-main"><span class="recent-item-icon tx-row-icon" style="--category-color:#10B981"><i class="fa-solid fa-coins"></i></span><div><strong>Currency</strong><span>Used for all transaction totals</span></div></div><select id="currencySelect" class="category-select-hidden" aria-hidden="true" tabindex="-1">
                                 <option value="MYR">MYR (RM)</option><option value="USD">USD ($)</option><option value="SGD">SGD (S$)</option><option value="CNY">CNY (¥)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="JPY">JPY (¥)</option><option value="AUD">AUD (A$)</option>
-                            </select>
+                            </select><button id="currencyPickerButton" class="tx-filter-button settings-picker-button" type="button" aria-haspopup="dialog"><span>MYR (RM)</span><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
                         <div class="divider"></div>
                         <div class="setting-row">
-                            <div><strong>Language</strong><span>Choose the app language</span></div>
-                            <select id="languageSelect" class="select-input" aria-label="Language">
+                            <div class="setting-row-main"><span class="recent-item-icon tx-row-icon" style="--category-color:#3B82F6"><i class="fa-solid fa-language"></i></span><div><strong>Language</strong><span>Choose the app language</span></div></div><select id="languageSelect" class="category-select-hidden" aria-hidden="true" tabindex="-1">
                                 <option value="en">English</option>
                                 <option value="zh">中文</option>
-                            </select>
+                            </select><button id="languagePickerButton" class="tx-filter-button settings-picker-button" type="button" aria-haspopup="dialog"><span>English</span><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
                         <div class="divider"></div>
                         <div class="setting-row">
-                            <div><strong>Theme</strong><span>Choose how the app looks</span></div>
+                            <div class="setting-row-main"><span class="recent-item-icon tx-row-icon" style="--category-color:#8B5CF6"><i class="fa-solid fa-circle-half-stroke"></i></span><div><strong>Theme</strong><span>Choose how the app looks</span></div></div>
                             <div class="segmented-control" aria-label="Theme">
                                 <button class="segment active" type="button" data-theme="light">Light</button>
                                 <button class="segment" type="button" data-theme="dark">Dark</button>
@@ -487,13 +485,13 @@
                 <div class="settings-section">
                     <h3>Appearance</h3>
                     <div class="settings-card appearance-card">
-                        <div><strong>Accent colours</strong><span>Personalise your dashboard palette</span></div>
+                        <div class="setting-row-main"><span class="recent-item-icon tx-row-icon" style="--category-color:#EC4899"><i class="fa-solid fa-palette"></i></span><div><strong>Accent colours</strong><span>Personalise your dashboard palette</span></div></div>
                         <div id="appearancePreview" class="appearance-preview" aria-label="Current primary and secondary colours"><i></i><i></i></div>
                         <button id="openColourModal" class="secondary-button" type="button">Customise Colours</button>
                     </div>
                 </div>
 
-                <p id="buildVersion" class="build-version" aria-label="Build version">V.97</p>
+                <p id="buildVersion" class="build-version" aria-label="Build version">V.98</p>
 
             </section>
 
@@ -785,6 +783,15 @@
         </div>
     </div>
 
+
+        <!-- SETTINGS PICKER -->
+    <div id="settingsPickerModal" class="modal category-picker-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsPickerTitle">
+        <div class="modal-card category-picker-card date-picker-card">
+            <div class="modal-header"><div class="category-picker-heading"><h2 id="settingsPickerTitle">Select</h2></div><button id="closeSettingsPicker" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <div id="settingsPickerList" class="settings-picker-list"></div>
+        </div>
+    </div>
+
 <!-- VIEW TRANSACTION MODAL -->
     <div id="transactionViewModal" class="modal hidden">
         <div class="modal-card view-transaction-card">
@@ -841,7 +848,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
 <div id="dashboardMonthModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dashboardMonthTitle"><section class="modal-card expense-analysis-card"><div class="modal-header"><h2 id="dashboardMonthTitle">Select month</h2><button id="closeDashboardMonth" type="button" class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><input id="dashboardMonthInput" class="select-input" type="month" min="0001-01" max="9999-12" aria-label="Select month"></section></div>
-<script type="module" src="./script.js?v=97"></script>
+<script type="module" src="./script.js?v=98"></script>
 
 <script>
     (function () {

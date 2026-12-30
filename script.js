@@ -1141,7 +1141,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "currencyPicker"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1236,6 +1236,10 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("budgetCategoryPickerModal")) {
         document.getElementById("budgetCategoryPickerModal").classList.add("hidden");
         document.getElementById("budgetCategoryPickerButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("settingsPickerModal")) {
+        document.getElementById("settingsPickerModal").classList.add("hidden");
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -3523,10 +3527,56 @@ function renderCategoryChart() {
    SETTINGS
 ========================================================= */
 
+function syncSettingsPickerButtons() {
+    const currency = document.getElementById("currencySelect");
+    const currencyLabel = document.querySelector("#currencyPickerButton span");
+    if (currency && currencyLabel) currencyLabel.textContent = currency.options[currency.selectedIndex]?.textContent || currency.value;
+    const language = document.getElementById("languageSelect");
+    const languageLabel = document.querySelector("#languagePickerButton span");
+    if (language && languageLabel) languageLabel.textContent = language.options[language.selectedIndex]?.textContent || language.value;
+}
+
+function setupSettingsPickers() {
+    const modal = document.getElementById("settingsPickerModal");
+    if (!modal) return;
+    const close = function () { modal.classList.add("hidden"); };
+    const openPicker = function (selectId, title) {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        rememberOverlayReturnState();
+        document.getElementById("settingsPickerTitle").textContent = t(title);
+        const list = document.getElementById("settingsPickerList");
+        list.innerHTML = "";
+        Array.from(select.options).forEach(function (option) {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "settings-picker-item" + (option.value === select.value ? " selected" : "");
+            item.innerHTML = "<span>" + escapeHTML(option.textContent) + "</span>" + (option.value === select.value ? '<i class="fa-solid fa-circle-check"></i>' : "");
+            item.addEventListener("click", function () {
+                select.value = option.value;
+                select.dispatchEvent(new Event("change", { bubbles: true }));
+                syncSettingsPickerButtons();
+                close();
+            });
+            list.appendChild(item);
+        });
+        modal.classList.remove("hidden");
+    };
+    document.getElementById("currencyPickerButton")?.addEventListener("click", function () { openPicker("currencySelect", "Currency"); });
+    document.getElementById("languagePickerButton")?.addEventListener("click", function () { openPicker("languageSelect", "Language"); });
+    document.getElementById("closeSettingsPicker")?.addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) close();
+    });
+    syncSettingsPickerButtons();
+}
+
 function setupSettings() {
 
     setupBalanceToggle();
     setupNicknameSetting();
+    setupSettingsPickers();
 
 
     document
@@ -5864,6 +5914,7 @@ function applyLanguage(language) {
     renderBudgetLanguage();
     updateMonthUI();
     renderExpenseAnalysis();
+    syncSettingsPickerButtons();
 }
 
 function updateBudgetUILegacy2() {

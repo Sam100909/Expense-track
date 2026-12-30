@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v98 — 2026-12-30
+
+- Settings page unified with the other pages: account card uses the user's deepened accent gradient like the balance card, every row has a category-style icon tile, Currency and Language use custom centred pickers instead of native dropdowns, section headings and cards match, page fixed to one screen with internal scrolling.
+
 ## v97 — 2026-12-30
 
 - Budget page restyled to match: category in the budget form uses the custom centred icon picker instead of the system dropdown, budget rows show category icons, page is fixed to one screen with the card filling down to the bottom navigation and the list scrolling inside.
