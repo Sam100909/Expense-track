@@ -3818,3 +3818,20 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
     #settingsPage .settings-picker-button { margin-left: 54px; }
     #settingsPage .segmented-control { margin-left: 54px; flex: 1 1 calc(100% - 54px); }
 }
+
+/* v100 Settings compact rows: icon left, text middle, control right, one row */
+#settingsPage .setting-row { flex-wrap: nowrap !important; min-height: 64px; padding: 8px 0; }
+#settingsPage .setting-row-main { display: flex !important; flex-direction: row !important; align-items: center !important; flex: 1 1 auto; min-width: 0; }
+#settingsPage .setting-row-main .tx-row-icon { width: 40px !important; height: 40px !important; flex: 0 0 40px !important; margin: 0 12px 0 0 !important; border-radius: 13px; font-size: 16px; }
+#settingsPage .setting-row-main > div { min-width: 0; }
+#settingsPage .setting-row-main strong { font-size: 15px; white-space: nowrap; }
+#settingsPage .setting-row-main span { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#settingsPage .settings-picker-button { flex: 0 0 auto; min-width: 118px; min-height: 44px; margin-left: 0 !important; }
+#settingsPage .segmented-control { flex: 0 0 150px; margin-left: 0 !important; }
+#settingsPage .nickname-card .setting-row { flex-wrap: wrap !important; }
+#settingsPage .nickname-form { margin-left: 52px; flex-basis: calc(100% - 52px); }
+@media (max-width: 420px) {
+    #settingsPage .setting-row-main span { display: none; }
+    #settingsPage .settings-picker-button { min-width: 104px; }
+    #settingsPage .segmented-control { flex-basis: 132px; }
+}

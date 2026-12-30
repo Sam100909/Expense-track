@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v100 — 2026-12-30
+
+- Settings rows are compact single rows: icon on the left, title and subtitle in the middle, control on the right. Nickname input aligns under the title.
+
 ## v99 — 2026-12-30
 
 - Fixed Settings row layout: icon, title and subtitle sit on one row with the control on the right; fixed duplicated subtitle text appearing inside the nickname icon.
