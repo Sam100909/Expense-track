@@ -2900,34 +2900,52 @@ function refreshTransactionFilterLanguage() {
    SETTINGS
 ========================================================= */
 
+const settingsCurrencyOptions = [
+    ["MYR", "MYR (RM)"], ["USD", "USD ($)"], ["SGD", "SGD (S$)"], ["CNY", "CNY (¥)"],
+    ["EUR", "EUR (€)"], ["GBP", "GBP (£)"], ["JPY", "JPY (¥)"], ["AUD", "AUD (A$)"]
+];
+const settingsLanguageOptions = [["en", "English"], ["zh", "中文"]];
+
 function syncSettingsPickerButtons() {
-    const currency = document.getElementById("currencySelect");
-    const currencyLabel = document.querySelector("#currencyPickerButton span");
-    if (currency && currencyLabel) currencyLabel.textContent = currency.options[currency.selectedIndex]?.textContent || currency.value;
-    const language = document.getElementById("languageSelect");
-    const languageLabel = document.querySelector("#languagePickerButton span");
-    if (language && languageLabel) languageLabel.textContent = language.options[language.selectedIndex]?.textContent || language.value;
+    const currencyLabel = document.querySelector("#currencyPickerButton .settings-row-value span");
+    if (currencyLabel) {
+        const found = settingsCurrencyOptions.find(function (option) { return option[0] === state.currency; });
+        currencyLabel.textContent = found ? found[1] : state.currency;
+    }
+    const languageLabel = document.querySelector("#languagePickerButton .settings-row-value span");
+    if (languageLabel) languageLabel.textContent = getLanguage() === "zh" ? "中文" : "English";
+}
+
+function setCurrencyPreference(value) {
+    state.currency = value;
+    localStorage.setItem("expense_currency", state.currency);
+    updateAll();
+    syncSettingsPickerButtons();
+    showToast(t("Currency updated"));
+}
+
+function setLanguagePreference(value) {
+    localStorage.setItem("expense_language", value);
+    applyLanguage(value);
+    showToast(value === "zh" ? "语言已更新" : "Language updated");
 }
 
 function setupSettingsPickers() {
     const modal = document.getElementById("settingsPickerModal");
     if (!modal) return;
     const close = function () { modal.classList.add("hidden"); };
-    const openPicker = function (selectId, title) {
-        const select = document.getElementById(selectId);
-        if (!select) return;
+    const openPicker = function (options, current, title, onPick) {
         rememberOverlayReturnState();
         document.getElementById("settingsPickerTitle").textContent = t(title);
         const list = document.getElementById("settingsPickerList");
         list.innerHTML = "";
-        Array.from(select.options).forEach(function (option) {
+        options.forEach(function (option) {
             const item = document.createElement("button");
             item.type = "button";
-            item.className = "settings-picker-item" + (option.value === select.value ? " selected" : "");
-            item.innerHTML = "<span>" + escapeHTML(option.textContent) + "</span>" + (option.value === select.value ? '<i class="fa-solid fa-circle-check"></i>' : "");
+            item.className = "settings-picker-item" + (option[0] === current ? " selected" : "");
+            item.innerHTML = "<span>" + escapeHTML(option[1]) + "</span>" + (option[0] === current ? '<i class="fa-solid fa-circle-check"></i>' : "");
             item.addEventListener("click", function () {
-                select.value = option.value;
-                select.dispatchEvent(new Event("change", { bubbles: true }));
+                onPick(option[0]);
                 syncSettingsPickerButtons();
                 close();
             });
@@ -2935,8 +2953,8 @@ function setupSettingsPickers() {
         });
         modal.classList.remove("hidden");
     };
-    document.getElementById("currencyPickerButton")?.addEventListener("click", function () { openPicker("currencySelect", "Currency"); });
-    document.getElementById("languagePickerButton")?.addEventListener("click", function () { openPicker("languageSelect", "Language"); });
+    document.getElementById("currencyPickerButton")?.addEventListener("click", function () { openPicker(settingsCurrencyOptions, state.currency, "Currency", setCurrencyPreference); });
+    document.getElementById("languagePickerButton")?.addEventListener("click", function () { openPicker(settingsLanguageOptions, getLanguage(), "Language", setLanguagePreference); });
     document.getElementById("closeSettingsPicker")?.addEventListener("click", close);
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
     document.addEventListener("keydown", function (event) {
@@ -3057,72 +3075,6 @@ function setupSettings() {
 
             }
         );
-
-
-    const language =
-        document.getElementById(
-            "languageSelect"
-        );
-
-
-    if (language) {
-
-        language.addEventListener(
-            "change",
-            function () {
-
-                localStorage.setItem(
-                    "expense_language",
-                    language.value
-                );
-                applyLanguage(language.value);
-
-
-                showToast(
-                    language.value === "zh"
-                        ? "语言已更新"
-                        : "Language updated"
-                );
-
-            }
-        );
-
-    }
-
-
-    const currency =
-        document.getElementById(
-            "currencySelect"
-        );
-
-
-    if (currency) {
-
-        currency.addEventListener(
-            "change",
-            function () {
-
-                state.currency =
-                    currency.value;
-
-
-                localStorage.setItem(
-                    "expense_currency",
-                    state.currency
-                );
-
-
-                updateAll();
-
-
-                showToast(
-                    "Currency updated"
-                );
-
-            }
-        );
-
-    }
 
 
     const primary =
@@ -4302,7 +4254,7 @@ function migrateLegacyThemeColors() {
 
 function loadLocalSettings() {
     const currency = localStorage.getItem("expense_currency");
-    if (currency) { state.currency = currency; const select = document.getElementById("currencySelect"); if (select) select.value = currency; }
+    if (currency) state.currency = currency;
     state.balanceVisible = localStorage.getItem("expense_balance_visible") !== "false";
     updateBalanceVisibilityUI();
     let appearance = localStorage.getItem("expense_appearance") || localStorage.getItem("expense_theme") || "light";
@@ -5381,7 +5333,6 @@ function getCategoryDisplayName(category, language = getLanguage()) {
 
 function applyLanguage(language) {
     localStorage.setItem("expense_language", language === "zh" ? "zh" : "en");
-    const select = document.getElementById("languageSelect"); if (select) select.value = getLanguage();
     updateAll(); updateMonthUI(); refreshTransactionFilterLanguage(); refreshNicknameLanguage(); updateTodayDateLabel();
     const modalTitle = document.querySelector("#transactionModal:not(.hidden) h2"); if (modalTitle) modalTitle.textContent = getTransactionModalTitle();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

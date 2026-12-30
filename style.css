@@ -2523,6 +2523,14 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2
 /* v107 Settings section options stack vertically */
 .settings-section-modal-card .setting-row { display: flex !important; flex-direction: column !important; align-items: stretch !important; }
 .settings-section-modal-card .settings-picker-button { width: 100%; min-height: 50px; justify-content: space-between; }
+/* Preferences: Currency / Language are tappable rows showing the
+   current value on the right; tapping opens the centred picker.
+   No dropdown boxes under the rows. */
+.settings-value-row { width:100%; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+.settings-section-modal-card .settings-value-row { flex-direction:row !important; align-items:center !important; justify-content:space-between; gap:14px; }
+.setting-row-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.settings-row-value { display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; color:var(--text-secondary); font-size:14px; font-weight:600; }
+.settings-row-value > i { color:var(--text-tertiary); font-size:11px; }
 .settings-section-modal-card .segmented-control { width: 100%; flex: none; }
 .settings-section-modal-card .segment { flex: 1; min-height: 44px; }
 .settings-section-modal-card .appearance-card { flex-direction: column; align-items: stretch; gap: 14px; }

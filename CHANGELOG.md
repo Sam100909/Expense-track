@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.13.4 — 2026-12-30
+
+- Preferences shows only three rows — Currency, Language, Theme — at Bryan's request from his screenshot. The native MYR/English dropdowns and the picker boxes under each row are gone; Currency and Language are tappable rows with the current value and a chevron on the right, opening the centred picker. Their hidden native selects are deleted (options and apply logic live in JS), and the remaining hidden form selects (transaction category, budget category) got inline `display:none` so they can never surface.
+
 ## 1.13.3 — 2026-12-30
 
 - Pressing Enter in the converter amount now dismisses the keyboard to reveal the live result (Bryan pressed Enter and nothing happened; the input is not in a form, so Enter had no action). Same for transaction search. Converter boxes use short currency names (Ringgit, Aussie Dollar) so nothing ellipsises in the narrow side-by-side cards; the picker keeps full names.
