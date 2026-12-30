@@ -4247,7 +4247,8 @@ function renderSpendingBreakdown() {
     const breakdown = getSelectedMonthExpenseBreakdown(), entries = breakdown.entries, total = breakdown.total;
     const styles = getComputedStyle(document.documentElement);
     const visualSignature = [getLanguage(), styles.getPropertyValue("--primary").trim(), styles.getPropertyValue("--secondary").trim()].join("|");
-    const signature = [state.dashboardUid, state.selectedMonth, total, entries.map(function (entry) { return entry[0] + ":" + entry[1]; }).join(","), visualSignature].join("|");
+    const budgets = getCurrentCategoryBudgets();
+    const signature = [state.dashboardUid, state.selectedMonth, total, entries.map(function (entry) { return entry[0] + ":" + entry[1]; }).join(","), Object.entries(budgets).map(function (entry) { return entry[0] + ":" + entry[1]; }).join(","), visualSignature].join("|");
     if (state.dashboardSpendingSignature === signature) return;
     state.dashboardSpendingSignature = signature;
     if (empty) empty.classList.toggle("hidden", total > 0); if (content) content.classList.toggle("hidden", total <= 0);
@@ -4255,7 +4256,24 @@ function renderSpendingBreakdown() {
     document.getElementById("chartTotal").textContent = formatCurrency(total);
     const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend");
-    if (legend) { legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<button type="button" class="chart-legend-item" data-category="' + escapeHTML(entry[0]) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></button>'; }).join(""); legend.scrollTop = 0; }
+    if (legend) {
+        const legendEntries = entries.concat(Object.keys(budgets).filter(function (category) {
+            return !entries.some(function (entry) { return entry[0] === category; });
+        }).map(function (category) { return [category, 0]; }));
+        legend.innerHTML = legendEntries.map(function (entry) {
+            const percentage = total > 0 ? (entry[1] / total) * 100 : 0;
+            const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, "");
+            const meta = categoryMeta[entry[0]] || categoryMeta["Other"];
+            const budget = budgets[entry[0]];
+            let budgetLine = "";
+            if (budget) {
+                const used = Math.round(entry[1] / budget * 100);
+                budgetLine = '<span class="legend-budget' + (entry[1] > budget ? " over" : "") + '"><span class="legend-budget-bar"><span style="width:' + Math.min(used, 100) + '%;background:' + meta.color + '"></span></span><span>' + escapeHTML(formatCurrency(entry[1])) + " / " + escapeHTML(formatCurrency(budget)) + " · " + used + "% " + t("used") + "</span></span>";
+            }
+            return '<button type="button" class="chart-legend-item" data-category="' + escapeHTML(entry[0]) + '"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small>' + budgetLine + '</button>';
+        }).join("");
+        legend.scrollTop = 0;
+    }
     const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]).replace("Car Maintenance", "Maintenance") : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
     if (state.spendingChart) {

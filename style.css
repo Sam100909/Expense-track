@@ -2319,6 +2319,11 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2
 .delete-editing-button { margin-top: 10px; justify-content: center; }
 .budget-month-name { margin: 2px 0 0; color: var(--text-tertiary); font-size: 13px; font-weight: 600; }
 .budget-spent-hint { margin: 8px 2px 0; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+.legend-budget { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; color: var(--text-tertiary); font-size: 12px; font-weight: 600; }
+.legend-budget.over { color: var(--danger); }
+.legend-budget-bar { flex: 1; height: 5px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
+.legend-budget-bar > span { display: block; height: 100%; border-radius: 999px; }
+.legend-budget.over .legend-budget-bar > span { background: var(--danger) !important; }
 .category-list .chart-legend-item i { width: 10px; height: 10px; border-radius: 50%; }
 .category-list .chart-legend-item strong { font-size: 13px; }
 .category-list .chart-legend-item small { text-align: right; color: var(--text-tertiary); }
