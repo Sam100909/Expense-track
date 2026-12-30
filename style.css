@@ -3630,11 +3630,11 @@ body.dark .converter-card,body.dark .currency-selector-card { background:var(--s
 .splash-screen {
     position: fixed; inset: 0; z-index: 3000;
     display: grid; place-items: center;
-    background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #24222e 55%, #1a1922 100%);
+    background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #46474d 55%, #1a1922 100%);
     overflow: hidden;
     transition: opacity .45s ease, visibility .45s;
 }
-body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #24222e 55%, #1a1922 100%); }
+body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2c3a 0%, #46474d 55%, #1a1922 100%); }
 .splash-screen.splash-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
 .splash-glow-a { width: 320px; height: 320px; background: #ffffff; top: -120px; right: -80px; animation: splashGlow 2.4s ease-in-out infinite alternate; }
@@ -4099,3 +4099,6 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 /* 1.2.1 no card rise/fade after swipe settle */
 .page.no-page-enter, .page.no-page-enter * { animation: none !important; }
 .page.swipe-neighbor * { animation: none !important; }
+
+/* 1.2.2 analyze selected day readable */
+#analyzePage .analyze-day.selected.has-spend, #analyzePage .analyze-day.selected.has-spend .analyze-day-num { color: #fff; }

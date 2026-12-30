@@ -1822,6 +1822,10 @@ function displayTransactionModal(type, transaction = null) {
 
         date.value = transaction.date || "";
 
+    } else if (date && state.currentPage === "analyze" && typeof analyzeSelectedDate !== "undefined" && analyzeSelectedDate) {
+
+        date.value = analyzeSelectedDate;
+
     } else if (date) {
 
         const today =
@@ -5017,7 +5021,7 @@ function renderSpendingBreakdownLegacy() {
     if (empty) empty.classList.toggle("hidden", total > 0); if (content) content.classList.toggle("hidden", total <= 0);
     if (!total || typeof Chart === "undefined") return;
     document.getElementById("chartTotal").textContent = formatCurrency(total);
-    const colors = entries.map(function (entry) { return getCategoryColor(entry[0]); });
+    const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend"); legend.innerHTML = entries.map(function (entry, index) { const percent = Math.round(entry[1] / total * 100); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<div class="legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(entry[0]) + '</span><strong>' + formatCurrency(entry[1]) + '<small> · ' + percent + '%</small></strong></div>'; }).join("");
     if (state.spendingChart) return;
     state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: entries.map(function (entry) { return entry[0]; }), datasets: [{ data: entries.map(function (entry) { return entry[1]; }), backgroundColor: entries.map(function (_, index) { return colors[index % colors.length]; }), borderWidth: 0, borderRadius: 12, spacing: 2, hoverOffset: 6 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "74%", animation: { duration: 0 }, transitions: { active: { animation: { duration: 140 } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { return ctx.label + ": " + formatCurrency(ctx.raw); } } } } } });
@@ -5343,7 +5347,7 @@ function renderSpendingBreakdown() {
     if (!total) recordDashboardRender("empty");
     if (!total || typeof Chart === "undefined") return;
     document.getElementById("chartTotal").textContent = formatCurrency(total);
-    const colors = entries.map(function (entry) { return getCategoryColor(entry[0]); });
+    const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend");
     if (legend) legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<span class="chart-legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></span>'; }).join("");
     const labels = entries.map(function (entry) { return getCategoryDisplayName(entry[0]); });
@@ -5352,11 +5356,12 @@ function renderSpendingBreakdown() {
         state.spendingChart.data.labels = labels;
         state.spendingChart.data.datasets[0].data = values;
         state.spendingChart.data.datasets[0].backgroundColor = colors;
+        state.spendingChart.options.plugins.chartExternalLabels.labels = labels;
         state.spendingChart.update("none");
         recordDashboardRender("chartUpdate");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 10, spacing: 2, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "84%", animation: false, events: [], plugins: { legend: { display: false }, tooltip: { enabled: false } } } });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 64, right: 64, top: 14, bottom: 14 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
     recordDashboardRender("chartCreate");
 }
 
@@ -5913,16 +5918,6 @@ function renderAnalyzePage() {
         const percent = spent > 0 ? Math.round(entry[1] / spent * 100) : 0;
         return '<div class="analyze-category-row"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><div class="analyze-category-main"><div class="analyze-category-top"><strong>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</strong><span>' + formatCurrency(entry[1]) + ' · ' + percent + '%</span></div><div class="analyze-category-bar"><span style="width:' + percent + '%;background:' + meta.color + '"></span></div></div></div>';
     }).join("") : '<p class="analyze-empty">No expenses this month.</p>';
-    const biggestDay = Object.entries(byDay).sort(function (a, b) { return b[1] - a[1]; })[0];
-    const biggestExpense = expenses.slice().sort(function (a, b) { return Number(b.amount || 0) - Number(a.amount || 0); })[0];
-    const noSpendDays = elapsedDays - Object.keys(byDay).filter(function (day) { return Number(day) <= elapsedDays; }).length;
-    const highlight = function (icon, color, label, value, sub) {
-        return '<div class="analyze-highlight"><span class="recent-item-icon tx-row-icon" style="--category-color:' + color + '"><i class="fa-solid ' + icon + '"></i></span><span><small>' + label + '</small><strong>' + value + '</strong>' + (sub ? '<em>' + sub + '</em>' : '') + '</span></div>';
-    };
-    document.getElementById("analyzeHighlights").innerHTML =
-        highlight("fa-fire", "#EF4444", "Biggest day", biggestDay ? new Date(monthKey + "-" + String(biggestDay[0]).padStart(2, "0") + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short" }) : "—", biggestDay ? formatCurrency(biggestDay[1]) : "") +
-        highlight("fa-receipt", "#F59E0B", "Top expense", biggestExpense ? escapeHTML(biggestExpense.title || getCategoryDisplayName(biggestExpense.category)) : "—", biggestExpense ? formatCurrency(biggestExpense.amount) : "") +
-        highlight("fa-leaf", "#10B981", "No-spend days", String(Math.max(0, noSpendDays)), "days");
 }
 
 function setupCurrencyConverter() {
