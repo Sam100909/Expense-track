@@ -4248,7 +4248,7 @@ function renderSpendingBreakdown() {
         state.spendingChart.update("none");
         return;
     }
-    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 30 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
+    state.spendingChart = new Chart(document.getElementById("spendingChart"), { type: "doughnut", data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 0, spacing: 3, hoverOffset: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "88%", animation: false, events: [], layout: { padding: { left: 70, right: 70, top: 12, bottom: 12 } }, plugins: { legend: { display: false }, tooltip: { enabled: false }, chartExternalLabels: { labels: labels } } }, plugins: [chartExternalLabels] });
 }
 
 function renderRecentDashboard() {
@@ -4311,10 +4311,6 @@ function setupCategoryListModal() {
         rememberOverlayReturnState();
         state.dashboardSpendingSignature = null;
         renderSpendingBreakdown();
-        const subtitle = document.getElementById("categoryListSubtitle");
-        const month = document.getElementById("dashboardMonthLabel")?.textContent || "";
-        const total = document.getElementById("chartTotal")?.textContent || "";
-        if (subtitle) subtitle.textContent = [month, total].filter(Boolean).join(" · ");
         modal.classList.remove("hidden");
     });
     document.getElementById("closeCategoryList")?.addEventListener("click", close);
@@ -4925,7 +4921,7 @@ const translations = {
         "Education": "教育", "Enter a valid budget amount": "請輸入有效的預算金額", "Entertainment": "娛樂",
         "Estimate your conversion with the latest available reference rate.": "使用最新可用參考匯率估算換算結果。",
         "Exchange estimate": "匯率估算", "Expense": "支出", "Expense Analysis": "开销分析", "Expense Breakdown": "支出分類",
-        "Expense categories": "支出分類", "Tap to view categories": "點按查看分類", "View expense categories": "查看支出分類", "Expense Tracker": "記帳管理", "Expenses": "支出",
+        "Expense categories": "支出分類", "View expense categories": "查看支出分類", "Expense Tracker": "記帳管理", "Expenses": "支出",
         "Failed to delete category budget": "刪除分類預算失敗", "Failed to load currencies": "載入貨幣失敗",
         "Failed to load exchange rate": "載入匯率失敗", "Failed to restore transaction": "還原交易失敗",
         "Failed to save budget": "儲存預算失敗", "Failed to save category budget": "儲存分類預算失敗",

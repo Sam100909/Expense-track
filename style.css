@@ -2323,7 +2323,7 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #2e2
 .dashboard-spending-card .doughnut-center strong { font-size: clamp(19px, 5vw, 23px); }
 .category-list { flex-wrap: nowrap; align-items: stretch; gap: 4px; max-height: min(56dvh, 480px); overflow-y: auto; scrollbar-width: none; }
 .category-list::-webkit-scrollbar { display: none; }
-.category-list-subtitle { margin: 2px 0 0; color: var(--text-tertiary); font-size: 13px; font-weight: 600; }
+.category-list-header { justify-content: flex-end; margin-bottom: 6px; }
 .category-list .chart-legend-item { display: grid; align-items: center; gap: 9px; padding: 4px 8px; border-radius: 12px; font-size: 14px; }
 .category-list .chart-legend-item i { width: 10px; height: 10px; border-radius: 50%; }
 .category-list .chart-legend-item strong { font-size: 13px; }
@@ -2705,8 +2705,7 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 /* Dashboard doughnut: ring fills the card; tap it for the category list */
 #dashboardPage .dashboard-spending-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 #dashboardPage .dashboard-spending-card .spending-content { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-#dashboardPage .dashboard-spending-card .doughnut-wrap { flex: 1; min-height: 0; align-self: center; width: min(400px, 96vw); aspect-ratio: auto; margin: 6px auto 10px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
-.doughnut-hint { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; color: var(--text-tertiary); font-size: 12px; font-weight: 600; pointer-events: none; }
+#dashboardPage .dashboard-spending-card .doughnut-wrap { flex: 1; min-height: 0; align-self: center; width: min(400px, 100%); aspect-ratio: auto; margin: 6px auto 10px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; }
 #dashboardPage .dashboard-spending-card .doughnut-center { inset: 36% 30%; }
 @media (max-width: 760px) {
   #dashboardPage.active { height: auto; min-height: 0; }

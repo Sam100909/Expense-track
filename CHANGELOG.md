@@ -2,6 +2,12 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.3.1 — 2026-12-30
+
+- Ring centred again: its width was `96vw`, wider than the card's inner width, so it overflowed right and clipped the Shopping label. Now capped at the card's inner width.
+- Category dialog header text (title, month, total) removed — only the close button, category icons, names, amounts and percentages remain.
+- "Tap to view categories" hint under the ring removed.
+
 ## 1.3.0 — 2026-12-30
 
 - Dashboard breakdown simplified at Bryan's request: the category list under the doughnut is removed, the ring fills the card, and tapping the ring opens a centred "Expense categories" dialog (month · total subtitle, icon rows with amount and percentage, largest first). Closes via X, backdrop, Escape and the Back gesture like other overlays. A small "Tap to view categories" hint sits under the ring.
