@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.1.13 — 2026-12-30
+
+- Page swipe: incoming page background/layer/opacity set inline so no stylesheet rule or cache can make it transparent.
+
 ## 1.1.12 — 2026-12-30
 
 - Page swipe ghosting root cause: current page was layered above the incoming page with a transparent background. Incoming page now sits above during the drag.

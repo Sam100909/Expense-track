@@ -947,6 +947,7 @@ function setupSwipeNavigation() {
             el.classList.remove("swipe-neighbor", "swipe-dragging");
             el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
             el.style.paddingLeft = ""; el.style.paddingRight = ""; el.style.paddingTop = ""; el.style.boxSizing = "";
+            el.style.background = ""; el.style.zIndex = ""; el.style.opacity = "";
         });
         currentEl = neighborEl = neighborPage = null; dragging = false;
     }
@@ -973,6 +974,9 @@ function setupSwipeNavigation() {
         neighborEl.style.paddingRight = rect.left + "px";
         neighborEl.style.paddingTop = Math.max(0, naturalTop) + "px";
         neighborEl.style.boxSizing = "border-box";
+        neighborEl.style.background = document.body.classList.contains("dark") ? "#19191d" : "#f5f5f7";
+        neighborEl.style.zIndex = "10";
+        neighborEl.style.opacity = "1";
         return true;
     }
     document.addEventListener("touchstart", function (event) {
