@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.1 — 2026-12-30
+
+- Swipe settle flash: dashboard card rise/fade animation no longer replays when arriving by swipe; card animations are also frozen inside the swipe track.
+
 ## 1.2.0 — 2026-12-30
 
 - Page swipe rebuilt: both pages move into a full-screen opaque track that follows the finger, then return to place. No more ghosting/overlap from layered transparent pages.

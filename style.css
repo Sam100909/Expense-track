@@ -4095,3 +4095,7 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 /* 1.1.12 incoming page above current during swipe */
 .page.swipe-neighbor { z-index: 10; opacity: 1 !important; }
 .page.swipe-dragging { z-index: 5; opacity: 1 !important; }
+
+/* 1.2.1 no card rise/fade after swipe settle */
+.page.no-page-enter, .page.no-page-enter * { animation: none !important; }
+.page.swipe-neighbor * { animation: none !important; }
