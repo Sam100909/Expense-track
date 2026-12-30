@@ -4077,9 +4077,11 @@ function renderAllTransactions() {
     Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); }).forEach(function (date) {
         const group = document.createElement("section"); group.className = "transaction-date-group";
         const isToday = date === getDateKey(new Date());
+        const yesterdayDate = new Date(); yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        const isYesterday = date === getDateKey(yesterdayDate);
         const displayDate = new Date(date + "T00:00:00").toLocaleDateString(getLocale(), { day: "numeric", month: "short", year: "numeric" });
         const dayNet = groups[date].reduce(function (sum, item) { return sum + (item.type === "income" ? Number(item.amount || 0) : -Number(item.amount || 0)); }, 0);
-        group.innerHTML = '<h2><span>' + (isToday ? t("Today") + " · " : "") + escapeHTML(displayDate) + '</span><small class="tx-day-total ' + (dayNet >= 0 ? "income" : "expense") + '">' + (dayNet >= 0 ? "+" : "−") + escapeHTML(formatCurrency(Math.abs(dayNet))) + '</small></h2>';
+        group.innerHTML = '<h2><span>' + (isToday ? t("Today") + " · " : isYesterday ? t("Yesterday") + " · " : "") + escapeHTML(displayDate) + '</span><small class="tx-day-total ' + (dayNet >= 0 ? "income" : "expense") + '">' + (dayNet >= 0 ? "+" : "−") + escapeHTML(formatCurrency(Math.abs(dayNet))) + '</small></h2>';
         groups[date].forEach(function (item) {
             const row = document.createElement("article"), amountClass = item.type === "income" ? "income" : "expense";
             const note = String(item.note || "").trim();
