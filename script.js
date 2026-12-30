@@ -1141,7 +1141,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "currencyPicker"];
+    const ids = ["dashboardMonthModal", "colourModal", "expenseAnalysisModal", "expenseCategoryModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "currencyPicker"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1231,6 +1231,11 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("filterMonthModal")) {
         document.getElementById("filterMonthModal").classList.add("hidden");
         document.getElementById("monthFilterButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("budgetCategoryPickerModal")) {
+        document.getElementById("budgetCategoryPickerModal").classList.add("hidden");
+        document.getElementById("budgetCategoryPickerButton")?.focus();
         return true;
     }
     if (isOverlayVisible("currencyPicker")) {
@@ -5569,7 +5574,7 @@ function setupBudget() {
     if (card) card.innerHTML = '<div class="budget-heading"><div><span class="eyebrow">PLAN</span><h3 id="budgetTitle">Category Budgets</h3></div></div><div id="budgetEmpty" class="budget-empty"><strong>No category budgets set</strong><span>Add a category budget to track your spending.</span></div><div id="categoryBudgetSection" class="category-budget-section hidden"><div class="category-budget-title"><span class="eyebrow">CATEGORY BUDGETS</span><span id="categoryBudgetHint"></span></div><div id="categoryBudgetList" class="category-budget-list"></div></div><button id="addCategoryBudgetButton" class="secondary-button budget-add-category" type="button">+ Add Category Budget</button>';
     const modal = document.getElementById("budgetModal");
     if (!modal) return;
-    modal.innerHTML = '<div class="modal-card budget-modal-card"><div class="modal-header"><div><span class="eyebrow">CATEGORY BUDGET</span><h2 id="budgetModalTitle">Add Category Budget</h2><p id="budgetMonthName"></p></div><button id="closeBudgetModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="budgetForm"><div class="form-group"><label for="budgetAmountInput">Amount</label><div class="amount-input"><span id="budgetCurrencyPrefix">RM</span><input id="budgetAmountInput" type="number" min="0.01" step="0.01" required></div></div><div class="form-group"><label for="budgetCategorySelect">Category</label><select id="budgetCategorySelect" class="form-input"><option value="">Select category</option></select></div><div class="modal-actions"><button id="cancelBudgetButton" class="secondary-button" type="button">Cancel</button><button id="deleteCategoryBudgetButton" class="danger-button hidden" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span></button><button class="primary-button" type="submit">Save</button></div></form></div>';
+    modal.innerHTML = '<div class="modal-card budget-modal-card"><div class="modal-header"><div><span class="eyebrow">CATEGORY BUDGET</span><h2 id="budgetModalTitle">Add Category Budget</h2><p id="budgetMonthName"></p></div><button id="closeBudgetModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="budgetForm"><div class="form-group"><label for="budgetAmountInput">Amount</label><div class="amount-input"><span id="budgetCurrencyPrefix">RM</span><input id="budgetAmountInput" type="number" min="0.01" step="0.01" required></div></div><div class="form-group"><label>Category</label><select id="budgetCategorySelect" class="category-select-hidden" aria-hidden="true" tabindex="-1"><option value="">Select category</option></select><button id="budgetCategoryPickerButton" class="category-picker-button" type="button" aria-haspopup="dialog"><span class="category-picker-icon"><i class="fa-solid fa-shapes"></i></span><span class="category-picker-label">Select category</span><i class="fa-solid fa-chevron-down category-picker-chevron"></i></button></div><div class="modal-actions"><button id="cancelBudgetButton" class="secondary-button" type="button">Cancel</button><button id="deleteCategoryBudgetButton" class="danger-button hidden" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i><span>Delete</span></button><button class="primary-button" type="submit">Save</button></div></form></div>';
     let editingCategory = null;
     const close = function () { closeBudgetModal(); };
     const open = function (category = null) {
@@ -5584,6 +5589,7 @@ function setupBudget() {
         select.innerHTML = '<option value="">' + t("Select category") + '</option>' + getBudgetCategories().map(function (name) { return '<option value="' + escapeHTML(name) + '">' + escapeHTML(getCategoryDisplayName(name)) + '</option>'; }).join("");
         select.value = category || "";
         select.disabled = Boolean(category);
+        syncBudgetCategoryPickerButton();
         document.getElementById("budgetAmountInput").value = category ? getCurrentCategoryBudgets()[category] || "" : "";
         const deleteButton = document.getElementById("deleteCategoryBudgetButton");
         deleteButton.classList.toggle("hidden", !category);
@@ -5615,7 +5621,8 @@ function setupBudget() {
         }
     });
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
-    document.addEventListener("keydown", function (event) { if (event.key === "Escape" && state.activeModal === "budget") close(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape" && state.activeModal === "budget" && !isOverlayVisible("budgetCategoryPickerModal")) close(); });
+    setupBudgetCategoryPicker();
     document.getElementById("budgetForm").addEventListener("submit", async function (event) {
         event.preventDefault();
         const amount = Number(document.getElementById("budgetAmountInput").value);
@@ -5642,6 +5649,66 @@ function setupBudget() {
         if (!row || !target.contains(row)) return;
         event.preventDefault();
         openBudgetRow(event);
+    });
+}
+
+function syncBudgetCategoryPickerButton() {
+    const button = document.getElementById("budgetCategoryPickerButton");
+    const select = document.getElementById("budgetCategorySelect");
+    if (!button || !select) return;
+    const value = select.value;
+    const meta = categoryMeta[value];
+    const icon = button.querySelector(".category-picker-icon");
+    const label = button.querySelector(".category-picker-label");
+    if (label) label.textContent = value ? getCategoryDisplayName(value) : t("Select category");
+    button.classList.toggle("has-value", Boolean(value));
+    button.disabled = select.disabled;
+    if (icon) {
+        icon.innerHTML = '<i class="fa-solid ' + (meta ? meta.icon : "fa-shapes") + '"></i>';
+        icon.style.setProperty("--category-color", meta ? meta.color : "var(--primary)");
+    }
+}
+
+function setupBudgetCategoryPicker() {
+    let modal = document.getElementById("budgetCategoryPickerModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "budgetCategoryPickerModal";
+        modal.className = "modal category-picker-modal hidden";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.innerHTML = '<div class="modal-card category-picker-card"><div class="modal-header"><div class="category-picker-heading"><h2 id="budgetCategoryPickerTitle">Select category</h2></div><button id="closeBudgetCategoryPicker" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div id="budgetCategoryPickerGrid" class="category-picker-grid"></div></div>';
+        document.body.appendChild(modal);
+    }
+    const close = function () { modal.classList.add("hidden"); document.getElementById("budgetCategoryPickerButton")?.focus(); };
+    document.getElementById("budgetCategoryPickerButton")?.addEventListener("click", function () {
+        if (this.disabled) return;
+        rememberOverlayReturnState();
+        document.getElementById("budgetCategoryPickerTitle").textContent = t("Select category");
+        const grid = document.getElementById("budgetCategoryPickerGrid");
+        const current = document.getElementById("budgetCategorySelect")?.value || "";
+        grid.innerHTML = "";
+        getBudgetCategories().forEach(function (category) {
+            const meta = categoryMeta[category] || categoryMeta["Other"];
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "category-picker-item" + (current === category ? " selected" : "");
+            item.innerHTML = '<span class="category-picker-item-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span class="category-picker-item-label">' + escapeHTML(getCategoryDisplayName(category)) + "</span>"
+                + (current === category ? '<i class="fa-solid fa-circle-check category-picker-check"></i>' : "");
+            item.addEventListener("click", function () {
+                const select = document.getElementById("budgetCategorySelect");
+                if (select) select.value = category;
+                syncBudgetCategoryPickerButton();
+                close();
+            });
+            grid.appendChild(item);
+        });
+        modal.classList.remove("hidden");
+    });
+    document.getElementById("closeBudgetCategoryPicker")?.addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) close();
     });
 }
 
@@ -5685,7 +5752,7 @@ function updateBudgetUI() {
     renderBudgetLanguage();
     if (!entries.length) { list.innerHTML = ""; return; }
     section.querySelector("#categoryBudgetHint").textContent = monthLabel();
-    list.innerHTML = entries.map(function (item) { const status = item.over ? formatCurrency(item.spent - item.budget) + " over budget" : formatCurrency(item.budget - item.spent) + " remaining"; return '<div class="category-budget-row category-budget-row-trigger' + (item.over ? ' over' : '') + '" role="button" tabindex="0" data-budget-row-category="' + escapeHTML(item.category) + '" aria-label="' + escapeHTML(t("Edit Category Budget") + ": " + getCategoryDisplayName(item.category) + ", " + formatCurrency(item.spent) + " / " + formatCurrency(item.budget)) + '"><div class="category-budget-row-top"><strong>' + escapeHTML(item.category) + '</strong><span>' + formatCurrency(item.spent) + ' / ' + formatCurrency(item.budget) + '</span></div><div class="category-progress"><span style="width:' + Math.min(item.percent, 100) + '%"></span></div><div class="category-budget-status">' + item.percent + '% used · ' + status + '</div></div>'; }).join("");
+    list.innerHTML = entries.map(function (item) { const status = item.over ? formatCurrency(item.spent - item.budget) + " over budget" : formatCurrency(item.budget - item.spent) + " remaining"; const meta = categoryMeta[item.category] || categoryMeta["Other"]; return '<div class="category-budget-row category-budget-row-trigger' + (item.over ? ' over' : '') + '" role="button" tabindex="0" data-budget-row-category="' + escapeHTML(item.category) + '" aria-label="' + escapeHTML(t("Edit Category Budget") + ": " + getCategoryDisplayName(item.category) + ", " + formatCurrency(item.spent) + " / " + formatCurrency(item.budget)) + '"><div class="category-budget-row-top"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><strong>' + escapeHTML(item.category) + '</strong><span>' + formatCurrency(item.spent) + ' / ' + formatCurrency(item.budget) + '</span></div><div class="category-progress"><span style="width:' + Math.min(item.percent, 100) + '%"></span></div><div class="category-budget-status">' + item.percent + '% used · ' + status + '</div></div>'; }).join("");
     list.querySelectorAll(".category-budget-row-top strong").forEach(function (label, index) { label.textContent = getCategoryDisplayName(entries[index].category); });
     list.querySelectorAll(".category-budget-status").forEach(function (status) { const raw = status.dataset.i18nSource || status.textContent; status.dataset.i18nSource = raw; status.textContent = getLanguage() === "zh" ? raw.replace("used", t("used")).replace("over budget", t("over budget")).replace("remaining", t("remaining")) : raw; });
 }
@@ -5696,7 +5763,7 @@ function setupBudgetLegacy2() {
     const target = document.getElementById("budgetPageContent");
     if (source && target) target.appendChild(source);
     const card = target?.querySelector(".budget-card");
-    if (card) card.insertAdjacentHTML("beforeend", '<button id="addCategoryBudgetButton" class="secondary-button budget-add-category" type="button">+ Add Category Budget</button>');
+    if (card) card.insertAdjacentHTML("beforeend", '<button id="addCategoryBudgetButton" class="primary-button full-width budget-add-category" type="button">+ Add Category Budget</button>');
     const modal = document.getElementById("budgetModal");
     if (!modal) return;
     modal.innerHTML = '<div class="modal-card budget-modal-card"><div class="modal-header"><div><span class="eyebrow">MONTHLY PLAN</span><h2 id="budgetModalTitle">Budget</h2><p id="budgetMonthName"></p></div><button id="closeBudgetModal" class="icon-button" type="button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="budgetForm"><div class="form-group"><label for="budgetAmountInput">Amount</label><div class="amount-input"><span id="budgetCurrencyPrefix">RM</span><input id="budgetAmountInput" type="number" min="0.01" step="0.01" required></div></div><div id="budgetCategoryField" class="form-group"><label for="budgetCategorySelect">Category</label><select id="budgetCategorySelect" class="form-input"><option value="">Select category</option></select></div><div class="modal-actions"><button id="cancelBudgetButton" class="secondary-button" type="button">Cancel</button><button id="saveBudgetBtn" class="primary-button" type="submit">Save</button></div></form></div>';

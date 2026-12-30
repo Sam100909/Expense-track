@@ -3766,3 +3766,22 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 #transactionsPage .transactions-title, #transactionsPage .transaction-filter-panel { flex: 0 0 auto; }
 #allTransactions { min-height: 0; }
 @media (min-width: 761px) { #transactionsPage.active { height: calc(100dvh - 120px); } }
+
+/* v97 Budget page: same style, one fixed screen, card fills to bottom nav */
+#budgetPage.active { display: flex; flex-direction: column; height: calc(100dvh - 142px); overflow: hidden; }
+#budgetPage .page-header { flex: 0 0 auto; }
+#budgetPageContent { flex: 1; min-height: 0; display: flex; }
+#budgetPageContent .budget-card { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 22px; }
+#budgetPageContent .budget-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--text-tertiary); }
+#budgetPageContent .category-budget-section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#budgetPageContent .category-budget-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+#budgetPageContent .category-budget-row { border: 1px solid var(--border); border-radius: 18px; padding: 16px; background: var(--surface-soft); cursor: pointer; }
+#budgetPageContent .category-budget-row:active { opacity: .7; }
+#budgetPageContent .category-budget-row-top { display: flex; align-items: center; gap: 4px; }
+#budgetPageContent .category-budget-row-top strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#budgetPageContent .category-progress { height: 9px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 12px 0 8px; }
+#budgetPageContent .category-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+#budgetPageContent .category-budget-row.over .category-progress span { background: var(--danger); }
+#budgetPageContent .category-budget-status { color: var(--text-tertiary); font-size: 13px; }
+#budgetPageContent .budget-add-category { flex: 0 0 auto; margin-top: 16px; min-height: 52px; border-radius: 16px; font-weight: 700; }
+@media (min-width: 761px) { #budgetPage.active { height: calc(100dvh - 120px); } }

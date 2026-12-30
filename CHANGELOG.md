@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v97 — 2026-12-30
+
+- Budget page restyled to match: category in the budget form uses the custom centred icon picker instead of the system dropdown, budget rows show category icons, page is fixed to one screen with the card filling down to the bottom navigation and the list scrolling inside.
+
 ## v96 — 2026-12-30
 
 - Transactions page is now fixed to exactly one screen like the dashboard; the page itself no longer scrolls, only the transaction list inside the card does.

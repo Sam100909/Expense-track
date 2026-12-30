@@ -1,12 +1,12 @@
 // Bump this value whenever app-shell files change. The cache-first fetch
 // strategy otherwise continues serving an older HTML/JavaScript bundle.
-const CACHE_NAME = "expense-track-v96";
+const CACHE_NAME = "expense-track-v97";
 
 const FILES_TO_CACHE = [
 "./",
 "./index.html",
-"./style.css?v=96",
-"./script.js?v=96",
+"./style.css?v=97",
+"./script.js?v=97",
 "./firebase-config.js",
 "./manifest.json",
 "./app-icon.png",
