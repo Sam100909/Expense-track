@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.14 — 2026-12-30
+
+- Dashboard fixed one screen again; category legend scrolls inside the card (no scrollbar), ring kept large.
+
 ## 1.2.13 — 2026-12-30
 
 - Dashboard month picker is now the custom centred year + month grid (no native Set month dialog).

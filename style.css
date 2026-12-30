@@ -4147,3 +4147,13 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 
 /* 1.2.12 bigger ring */
 #dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(344px, 94vw); }
+
+/* 1.2.14 dashboard fixed one screen, legend scrolls in card */
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(344px, 94vw); height: 272px; aspect-ratio: auto; }
+#dashboardPage .dashboard-spending-card { overflow: hidden; }
+#dashboardPage .dashboard-spending-card .spending-legend { overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: none; }
+#dashboardPage .dashboard-spending-card .spending-legend::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  #dashboardPage.active { height: calc(100dvh - 148px); overflow: hidden; padding-bottom: 0; }
+  #dashboardPage .dashboard-spending-card { flex: 1; min-height: 0; margin-bottom: 0; }
+}
