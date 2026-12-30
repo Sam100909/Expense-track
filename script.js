@@ -1275,7 +1275,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "addMenuModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1371,6 +1371,11 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("filterMonthModal")) {
         document.getElementById("filterMonthModal").classList.add("hidden");
         document.getElementById("monthFilterButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("txFilterModal")) {
+        document.getElementById("txFilterModal").classList.add("hidden");
+        document.getElementById("txFilterButton")?.focus();
         return true;
     }
     if (isOverlayVisible("budgetCategoryPickerModal")) {
@@ -2675,8 +2680,10 @@ function setupFilters() {
 
 
 let filterMonthViewYear = null;
+let txLastResult = { count: null, net: 0 };
 
-function syncTransactionFilterUI(resultCount) {
+function syncTransactionFilterUI(resultCount, netTotal) {
+    if (typeof resultCount === "number") txLastResult = { count: resultCount, net: Number(netTotal || 0) };
     const type = document.getElementById("typeFilter")?.value || "all";
     const category = document.getElementById("categoryFilter")?.value || "all";
     const search = document.getElementById("searchInput");
@@ -2690,9 +2697,16 @@ function syncTransactionFilterUI(resultCount) {
     const monthLabelEl = document.querySelector("#monthFilterButton span");
     if (monthLabelEl) { const parts = String(state.transactionMonth).split("-"); monthLabelEl.textContent = new Intl.DateTimeFormat(getLocale(), { month: "short", year: "numeric" }).format(new Date(Number(parts[0]), Number(parts[1]) - 1, 1)); }
     document.getElementById("clearSearchButton")?.classList.toggle("hidden", !search?.value);
+    const filtersActive = type !== "all" || category !== "all" || state.transactionMonth !== getMonthKey(new Date());
+    document.getElementById("txFilterDot")?.classList.toggle("hidden", !filtersActive);
+    document.getElementById("txFilterButton")?.classList.toggle("has-filter", filtersActive);
     const count = document.getElementById("txResultCount");
-    if (count && typeof resultCount === "number") {
-        count.textContent = getLanguage() === "zh" ? resultCount + " 筆" : resultCount + (resultCount === 1 ? " result" : " results");
+    if (count && txLastResult.count !== null) {
+        const parts = String(state.transactionMonth).split("-");
+        const monthText = new Intl.DateTimeFormat(getLocale(), { month: "short", year: "numeric" }).format(new Date(Number(parts[0]), Number(parts[1]) - 1, 1));
+        const countText = getLanguage() === "zh" ? txLastResult.count + " 筆" : txLastResult.count + (txLastResult.count === 1 ? " result" : " results");
+        const netText = (txLastResult.net >= 0 ? "+" : "−") + formatCurrency(Math.abs(txLastResult.net));
+        count.textContent = monthText + " · " + countText + " · " + netText;
     }
     const chips = document.getElementById("txActiveFilters");
     if (chips) {
@@ -2707,6 +2721,14 @@ function syncTransactionFilterUI(resultCount) {
         if (search?.value) addChip(search.value, function () { search.value = ""; renderAllTransactions(); });
         if (type !== "all") addChip(t(type === "income" ? "Income" : "Expense"), function () { setTransactionTypeFilter("all"); });
         if (category !== "all") addChip(getCategoryDisplayName(category), function () { setTransactionCategoryFilter("all"); });
+        if (state.transactionMonth !== getMonthKey(new Date())) {
+            const parts = String(state.transactionMonth).split("-");
+            addChip(new Intl.DateTimeFormat(getLocale(), { month: "short", year: "numeric" }).format(new Date(Number(parts[0]), Number(parts[1]) - 1, 1)), function () {
+                state.transactionMonth = getMonthKey(new Date());
+                document.getElementById("selectedMonthInput").value = state.transactionMonth;
+                renderAllTransactions();
+            });
+        }
     }
 }
 
@@ -2778,6 +2800,21 @@ function setupTransactionFilterUI() {
         const search = document.getElementById("searchInput");
         if (search) { search.value = ""; renderAllTransactions(); search.focus(); }
     });
+    const filterModal = document.getElementById("txFilterModal");
+    const closeFilterModal = function () { filterModal?.classList.add("hidden"); document.getElementById("txFilterButton")?.focus(); };
+    document.getElementById("txFilterButton")?.addEventListener("click", function () {
+        rememberOverlayReturnState(); syncTransactionFilterUI(); filterModal?.classList.remove("hidden");
+    });
+    document.getElementById("closeTxFilter")?.addEventListener("click", closeFilterModal);
+    document.getElementById("txFilterDone")?.addEventListener("click", closeFilterModal);
+    filterModal?.addEventListener("click", function (event) { if (event.target === filterModal) closeFilterModal(); });
+    document.getElementById("txFilterClear")?.addEventListener("click", function () {
+        state.transactionMonth = getMonthKey(new Date());
+        document.getElementById("selectedMonthInput").value = state.transactionMonth;
+        setTransactionTypeFilter("all");
+        setTransactionCategoryFilter("all");
+        renderAllTransactions();
+    });
     const categoryModal = document.getElementById("filterCategoryModal");
     document.getElementById("categoryFilterButton")?.addEventListener("click", function () {
         rememberOverlayReturnState(); renderFilterCategoryPicker(); categoryModal?.classList.remove("hidden");
@@ -2802,8 +2839,9 @@ function setupTransactionFilterUI() {
     });
     document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
-        if (categoryModal && !categoryModal.classList.contains("hidden")) categoryModal.classList.add("hidden");
-        if (monthModal && !monthModal.classList.contains("hidden")) monthModal.classList.add("hidden");
+        if (categoryModal && !categoryModal.classList.contains("hidden")) { categoryModal.classList.add("hidden"); return; }
+        if (monthModal && !monthModal.classList.contains("hidden")) { monthModal.classList.add("hidden"); return; }
+        if (filterModal && !filterModal.classList.contains("hidden")) closeFilterModal();
     });
     syncTransactionFilterUI();
 }
@@ -4033,7 +4071,7 @@ function renderAllTransactions() {
         return matchesText && matchesType && matchesCategory && matchesDate;
     }).sort(sortTransactionsNewestFirst);
     container.innerHTML = "";
-    syncTransactionFilterUI(items.length);
+    syncTransactionFilterUI(items.length, items.reduce(function (sum, item) { return sum + (item.type === "income" ? Number(item.amount || 0) : -Number(item.amount || 0)); }, 0));
     if (!items.length) { container.innerHTML = '<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-receipt"></i></div><h4>' + t("No transactions for") + ' ' + escapeHTML(monthLabel(state.transactionMonth)) + '</h4></div>'; return; }
     const groups = items.reduce(function (all, item) { const key = String(item.date || ""); (all[key] ||= []).push(item); return all; }, {});
     Object.keys(groups).sort(function (a, b) { return b.localeCompare(a); }).forEach(function (date) {
@@ -5222,7 +5260,7 @@ const translations = {
         "Failed to save nickname": "儲存暱稱失敗", "Failed to save transaction": "儲存交易失敗",
         "Failed to update transaction": "更新交易失敗",
         "Failed to update transaction. Your changes are still in the form.": "更新交易失敗，變更仍保留在表單中。",
-        "Filter by category": "依分類篩選", "Filter by date": "依日期篩選", "Filter by selected month": "依選定月份篩選",
+        "Clear all": "清除全部", "Done": "完成", "Filter transactions": "篩選交易", "Filters": "篩選", "Month": "月份", "Filter by category": "依分類篩選", "Filter by date": "依日期篩選", "Filter by selected month": "依選定月份篩選",
         "Filter by type": "依類型篩選", "Food": "餐飲", "From": "從", "Generate colors": "產生色彩", "Gift": "禮物",
         "Good afternoon": "午安", "Good evening": "晚上好", "Good morning": "早安", "Good night": "晚安", "Guest": "訪客",
         "GUEST DATA": "訪客資料", "Guest import failed. Your local data is safe.": "匯入訪客交易失敗，本機資料仍安全保留。",

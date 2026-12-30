@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.12.0 — 2026-12-30
+
+- Transactions page simplified (Bryan chose scheme 1): the filter panel card is gone; only the search bar and a filter button remain on top. Type / Category / Month moved into a centred Filters dialog (category and month pickers layer above it; Back/Escape close the top layer first) with Clear all and Done. Active filters show a dot on the filter button plus removable chips (now including a non-current month). The meta line always shows scope: month · result count · net total. The list is flat rows with dividers inside one card instead of card-in-card, rows are shorter so more records fit, and the scrollbar is hidden. Chinese strings added for Filters/Month/Clear all/Done.
+
 ## 1.11.1 — 2026-12-30
 
 - "Analyze" renamed to "Analysis" (noun, consistent with Transactions/Settings) in the page title, bottom nav, sidebar nav and aria label. Chinese translation added (分析), which the old label lacked. Internal ids and code names unchanged.
