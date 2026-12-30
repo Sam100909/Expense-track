@@ -3118,7 +3118,7 @@ function syncTransactionFilterUI(resultCount) {
     if (categoryLabel) categoryLabel.textContent = category === "all" ? t("All categories") : getCategoryDisplayName(category);
     document.getElementById("categoryFilterButton")?.classList.toggle("has-filter", category !== "all");
     const monthLabelEl = document.querySelector("#monthFilterButton span");
-    if (monthLabelEl) monthLabelEl.textContent = monthLabel(state.transactionMonth);
+    if (monthLabelEl) { const parts = String(state.transactionMonth).split("-"); monthLabelEl.textContent = new Intl.DateTimeFormat(getLocale(), { month: "short", year: "numeric" }).format(new Date(Number(parts[0]), Number(parts[1]) - 1, 1)); }
     document.getElementById("clearSearchButton")?.classList.toggle("hidden", !search?.value);
     const count = document.getElementById("txResultCount");
     if (count && typeof resultCount === "number") {

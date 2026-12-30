@@ -3755,3 +3755,8 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 .filter-month-item.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
 .filter-this-month { width: 100%; margin-top: 14px; }
 @media (min-width: 761px) { #transactionsPage.active { min-height: calc(100dvh - 140px); } }
+
+/* v95: transactions list card reaches the bottom nav, empty state fills it */
+#transactionsPage.active { min-height: calc(100dvh - 92px); }
+#allTransactions .empty-state { height: 100%; min-height: 100%; border: 0; box-shadow: none; background: transparent; margin: 0; }
+@media (min-width: 761px) { #transactionsPage.active { min-height: calc(100dvh - 120px); } }

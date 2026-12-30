@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v95 — 2026-12-30
+
+- Transactions list card now extends down to the bottom navigation with no gap, and the empty state fills the card instead of sitting in its own inner box. Month filter label shortened to fit.
+
 ## v94 — 2026-12-30
 
 - Transactions page redesigned: always-visible search with clear button, All/Expense/Income segment, custom category and month pickers (no native dropdowns), active-filter chips with result count, date groups with day totals and category icons, list card fills down to the bottom navigation.
