@@ -5350,7 +5350,7 @@ function renderSpendingBreakdown() {
     const colors = entries.map(function (entry) { return (categoryMeta[entry[0]] || categoryMeta["Other"]).color; });
     const legend = document.getElementById("spendingLegend");
     if (legend) legend.innerHTML = entries.map(function (entry, index) { const percentage = total > 0 ? (entry[1] / total) * 100 : 0; const label = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, ""); const meta = categoryMeta[entry[0]] || categoryMeta["Other"]; return '<span class="chart-legend-item"><span class="legend-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><span>' + escapeHTML(getCategoryDisplayName(entry[0])) + '</span><strong>' + escapeHTML(formatCurrency(entry[1])) + '</strong><small>' + label + '%</small></span>'; }).join("");
-    const labels = entries.map(function (entry) { return getCategoryDisplayName(entry[0]); });
+    const labels = entries.map(function (entry) { return entry[1] / total >= 0.04 ? getCategoryDisplayName(entry[0]) : ""; });
     const values = entries.map(function (entry) { return entry[1]; });
     if (state.spendingChart) {
         state.spendingChart.data.labels = labels;

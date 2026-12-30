@@ -4106,3 +4106,9 @@ body.dark .page.swipe-neighbor { background: #19191d; }
 /* 1.2.3 doughnut with outside labels needs room */
 #dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(350px, 92vw); margin: 6px auto 10px; }
 #dashboardPage .dashboard-spending-card .doughnut-center { inset: 36% 30%; }
+
+/* 1.2.4 breakdown card fits above nav */
+#dashboardPage .dashboard-spending-card { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#dashboardPage .dashboard-spending-card .spending-content { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+#dashboardPage .dashboard-spending-card .doughnut-wrap { width: min(300px, 86vw); flex: 0 0 auto; }
+#dashboardPage .dashboard-spending-card .spending-legend { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 6px; }
