@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v88 — 2026-12-30
+
+- Entrance splash now uses the current app icon on a matching charcoal gradient instead of the old wallet glyph on purple.
+
 ## v87 — 2026-12-30
 
 - Added an entrance splash animation: logo pops in and floats over a gradient with a loading bar, then fades out. Tap to skip; respects reduced-motion settings.

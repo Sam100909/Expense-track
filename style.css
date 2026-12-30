@@ -3628,11 +3628,11 @@ body.dark .converter-card,body.dark .currency-selector-card { background:var(--s
 .splash-screen {
     position: fixed; inset: 0; z-index: 3000;
     display: grid; place-items: center;
-    background: linear-gradient(150deg, var(--primary), var(--secondary));
+    background: radial-gradient(120% 90% at 50% 30%, #4a4c53 0%, #35373d 55%, #2b2c31 100%);
     overflow: hidden;
     transition: opacity .45s ease, visibility .45s;
 }
-body.dark .splash-screen { background: linear-gradient(150deg, #23242a, #17181a); }
+body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3b41 0%, #26272c 55%, #1b1c20 100%); }
 .splash-screen.splash-done { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
 .splash-glow-a { width: 320px; height: 320px; background: #ffffff; top: -120px; right: -80px; animation: splashGlow 2.4s ease-in-out infinite alternate; }
@@ -3643,10 +3643,7 @@ body.dark .splash-screen { background: linear-gradient(150deg, #23242a, #17181a)
     width: 96px; height: 96px;
     display: grid; place-items: center;
     border-radius: 30px;
-    background: rgba(255,255,255,.18);
-    border: 1px solid rgba(255,255,255,.35);
-    backdrop-filter: blur(8px);
-    font-size: 42px;
+    overflow: hidden;
     box-shadow: 0 24px 50px rgba(0,0,0,.22);
     animation: splashLogo .7s cubic-bezier(.22,1.4,.36,1) both, splashFloat 2.2s ease-in-out .7s infinite;
 }
@@ -3661,3 +3658,5 @@ body.dark .splash-screen { background: linear-gradient(150deg, #23242a, #17181a)
 @media (prefers-reduced-motion: reduce) {
     .splash-logo, .splash-title, .splash-tagline, .splash-bar, .splash-bar span, .splash-glow { animation: none; }
 }
+
+.splash-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
