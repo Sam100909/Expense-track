@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.6.0 — 2026-12-30
+
+- Budget redesigned at Bryan's request: the old Budget page is deleted. Tapping Budget in the + menu now opens a form like Add Expense/Income — cents-style Amount, Category picker, full-width Save Budget, Delete underneath when that category already has a budget. Picking a category loads its existing budget amount (unless an amount was already typed) and shows spent / budget / % used for the selected month. Budget data and storage are unchanged.
+
 ## 1.5.0 — 2026-12-30
 
 - Transaction amount entry is now cents-style at Bryan's request: the decimal point is always shown and digits shift left as you type, so RM 53.00 is entered as 5300 (5 → 0.05, 53 → 0.53, 530 → 5.30, 5300 → 53.00). No need to type the decimal point. Stored amounts are unchanged.

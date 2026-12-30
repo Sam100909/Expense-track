@@ -1397,7 +1397,7 @@ function showPage(pageName, historyMode = "push") {
     }
 
 
-    const pageOrder = ["dashboard", "transactions", "analyze", "budget", "converter", "settings"];
+    const pageOrder = ["dashboard", "transactions", "analyze", "converter", "settings"];
     const previousIndex = pageOrder.indexOf(state.currentPage), nextIndex = pageOrder.indexOf(pageName);
     state.currentPage = pageName;
     document.body.classList.toggle("dashboard-active", pageName === "dashboard");
@@ -3900,13 +3900,11 @@ function scheduleSelectedDateMidnightCheck() {
 function loadBudget() {
     if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; }
     state.currentBudget = null;
-    updateBudgetUI();
     if (!state.currentUser || state.guestMode) return;
     const budgetRef = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
     state.unsubscribeBudget = onSnapshot(budgetRef, function (snapshot) {
         state.currentBudget = snapshot.exists() ? { id: snapshot.id, ...snapshot.data() } : null;
-        updateBudgetUI();
-    }, function (error) { console.error("Budget load failed:", error); showToast("Could not load budget", true); });
+        }, function (error) { console.error("Budget load failed:", error); showToast("Could not load budget", true); });
 }
 
 
@@ -3980,7 +3978,7 @@ function updateDashboard() {
         if (status) status.textContent = t(balanceStatus);
         state.dashboardSignature = signature;
     }
-    updateBudgetUI(); renderSpendingBreakdown();
+    renderSpendingBreakdown();
 }
 
 function isDashboardReady() {
@@ -4627,7 +4625,6 @@ function setupAddMenu() {
     });
     document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("expense"); });
     document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
-    document.getElementById("addMenuBudget")?.addEventListener("click", function () { closeAddMenu(); navigateToPage("budget"); });
     let analyzeSwipeX = null;
     const calendarCard = document.querySelector(".analyze-calendar-card");
     calendarCard?.addEventListener("touchstart", function (event) { analyzeSwipeX = event.touches[0].clientX; }, { passive: true });
@@ -4747,52 +4744,84 @@ function setupCurrencyConverter() {
 
 document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupAddMenu(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
-    if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; updateBudgetUI(); return; }
+    if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();
     if (guestItems.length) { document.getElementById("guestImportMessage").textContent = "You have " + guestItems.length + " transaction" + (guestItems.length === 1 ? "" : "s") + " saved on this device. Would you like to add them to your account?"; prepareModalSwitch(); rememberOverlayReturnState(); document.getElementById("guestImportModal")?.classList.remove("hidden"); state.activeModal = "guest-import"; document.body.classList.add("modal-open"); }
 });
 
 /* Category budgets only. Existing document.amount is untouched. */
 function setupBudget() {
-    const target = document.getElementById("budgetPageContent");
     const modal = document.getElementById("budgetModal");
     if (!modal) return;
-    let editingCategory = null;
+    let amountDirty = false;
     const close = function () { closeBudgetModal(); };
-    const open = function (category = null) {
+    const syncForCategory = function () {
+        const category = document.getElementById("budgetCategorySelect").value;
+        const existing = category ? getCurrentCategoryBudgets()[category] : null;
+        if (!amountDirty) {
+            document.getElementById("budgetAmountInput").value = existing ? Number(existing).toFixed(2) : "0.00";
+        }
+        const deleteButton = document.getElementById("deleteCategoryBudgetButton");
+        deleteButton.classList.toggle("hidden", !existing);
+        deleteButton.setAttribute("aria-label", t("Delete Category Budget"));
+        deleteButton.title = t("Delete");
+        const hint = document.getElementById("budgetSpentHint");
+        if (existing) {
+            const spent = Number(getCategorySpending()[category] || 0);
+            hint.textContent = formatCurrency(spent) + " / " + formatCurrency(existing) + " · " + Math.round(spent / existing * 100) + "% " + t("used");
+            hint.classList.remove("hidden");
+        } else {
+            hint.classList.add("hidden");
+        }
+    };
+    const open = function () {
         if (state.activeModal === "budget" && !modal.classList.contains("hidden")) return;
         prepareModalSwitch();
         history.pushState(createHistoryState(state.currentPage, "budget"), "", window.location.href);
-        editingCategory = category;
+        amountDirty = false;
         const select = document.getElementById("budgetCategorySelect");
-        document.getElementById("budgetModalTitle").textContent = t(category ? "Edit Category Budget" : "Add Category Budget");
+        document.getElementById("budgetModalTitle").textContent = t("Budget");
         document.getElementById("budgetMonthName").textContent = monthLabel();
         document.getElementById("budgetCurrencyPrefix").textContent = (formatCurrency(0).match(/^\S+/) || [state.currency])[0];
         select.innerHTML = '<option value="">' + t("Select category") + '</option>' + getBudgetCategories().map(function (name) { return '<option value="' + escapeHTML(name) + '">' + escapeHTML(getCategoryDisplayName(name)) + '</option>'; }).join("");
-        select.value = category || "";
-        select.disabled = Boolean(category);
+        select.value = "";
+        select.disabled = false;
         syncBudgetCategoryPickerButton();
-        document.getElementById("budgetAmountInput").value = category ? getCurrentCategoryBudgets()[category] || "" : "";
-        const deleteButton = document.getElementById("deleteCategoryBudgetButton");
-        deleteButton.classList.toggle("hidden", !category);
-        deleteButton.setAttribute("aria-label", t("Delete Category Budget"));
-        deleteButton.title = t("Delete");
+        document.getElementById("budgetAmountInput").value = "0.00";
+        syncForCategory();
         modal.classList.remove("hidden");
         state.activeModal = "budget";
         document.body.classList.add("modal-open");
         applyLanguage(getLanguage());
-        document.getElementById("budgetAmountInput").focus();
     };
-    document.getElementById("addCategoryBudgetButton")?.addEventListener("click", function () { if (!state.currentUser || state.guestMode) return showToast("Sign in to manage budgets", true); open(); });
+    document.getElementById("addMenuBudget")?.addEventListener("click", function () {
+        closeAddMenu();
+        if (!state.currentUser || state.guestMode) return showToast(t("Sign in to manage budgets"), true);
+        open();
+    });
     document.getElementById("closeBudgetModal").addEventListener("click", close);
-    document.getElementById("cancelBudgetButton").addEventListener("click", close);
+    const amountField = document.getElementById("budgetAmountInput");
+    amountField.addEventListener("input", function () {
+        amountDirty = true;
+        const digits = amountField.value.replace(/\D/g, "").slice(0, 9);
+        amountField.value = (Number(digits || 0) / 100).toFixed(2);
+        amountField.setSelectionRange(amountField.value.length, amountField.value.length);
+    });
+    ["focus", "click"].forEach(function (eventName) {
+        amountField.addEventListener(eventName, function () {
+            requestAnimationFrame(function () {
+                amountField.setSelectionRange(amountField.value.length, amountField.value.length);
+            });
+        });
+    });
     document.getElementById("deleteCategoryBudgetButton").addEventListener("click", async function () {
-        if (!editingCategory || !state.currentUser || state.guestMode) return;
+        const category = document.getElementById("budgetCategorySelect").value;
+        if (!category || !state.currentUser || state.guestMode) return;
         const button = this;
         button.disabled = true;
         const ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
         try {
-            await updateDoc(ref, { ["categories." + editingCategory]: deleteField(), updatedAt: serverTimestamp() });
+            await updateDoc(ref, { ["categories." + category]: deleteField(), updatedAt: serverTimestamp() });
             close();
             showToast(t("Category budget deleted"));
         } catch (error) {
@@ -4804,33 +4833,19 @@ function setupBudget() {
     });
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
     document.addEventListener("keydown", function (event) { if (event.key === "Escape" && state.activeModal === "budget" && !isOverlayVisible("budgetCategoryPickerModal")) close(); });
-    setupBudgetCategoryPicker();
+    setupBudgetCategoryPicker(syncForCategory);
     document.getElementById("budgetForm").addEventListener("submit", async function (event) {
         event.preventDefault();
         const amount = Number(document.getElementById("budgetAmountInput").value);
-        const category = editingCategory || document.getElementById("budgetCategorySelect").value;
-        if (!isPositiveAmount(amount)) return showToast("Please enter a valid budget amount.", true);
+        const category = document.getElementById("budgetCategorySelect").value;
         if (!category || !getBudgetCategories().includes(category)) return showToast("Please select a category.", true);
+        if (!isPositiveAmount(amount)) return showToast("Please enter a valid budget amount.", true);
         if (!state.currentUser || state.guestMode) return showToast("Sign in to manage budgets", true);
         const [year, month] = state.selectedMonth.split("-").map(Number);
         const ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
         const payload = { ["categories." + category]: amount, year, month, updatedAt: serverTimestamp() };
         try { if (state.currentBudget) await updateDoc(ref, payload); else await setDoc(ref, { categories: { [category]: amount }, year, month, updatedAt: serverTimestamp() }); close(); showToast("Category budget saved"); }
         catch (error) { console.error("Failed to save category budget:", error); showToast("Failed to save category budget", true); }
-    });
-    const openBudgetRow = function (event) {
-        const row = event.target.closest("[data-budget-row-category]");
-        if (!row || !target?.contains(row)) return;
-        if (!state.currentUser || state.guestMode) return showToast(t("Sign in to manage budgets"), true);
-        open(row.dataset.budgetRowCategory);
-    };
-    target?.addEventListener("click", openBudgetRow);
-    target?.addEventListener("keydown", function (event) {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        const row = event.target.closest("[data-budget-row-category]");
-        if (!row || !target.contains(row)) return;
-        event.preventDefault();
-        openBudgetRow(event);
     });
 }
 
@@ -4851,7 +4866,7 @@ function syncBudgetCategoryPickerButton() {
     }
 }
 
-function setupBudgetCategoryPicker() {
+function setupBudgetCategoryPicker(onPick) {
     let modal = document.getElementById("budgetCategoryPickerModal");
     if (!modal) {
         modal = document.createElement("div");
@@ -4881,6 +4896,7 @@ function setupBudgetCategoryPicker() {
                 const select = document.getElementById("budgetCategorySelect");
                 if (select) select.value = category;
                 syncBudgetCategoryPickerButton();
+                if (onPick) onPick();
                 close();
             });
             grid.appendChild(item);
@@ -4895,49 +4911,19 @@ function setupBudgetCategoryPicker() {
 }
 
 function renderBudgetLanguage() {
-    const card = document.querySelector("#budgetPageContent .budget-card");
-    const setText = function (root, selector, key) {
-        const element = root?.querySelector(selector);
-        if (element) element.textContent = t(key);
-    };
-    if (card) {
-        setText(card, ".budget-heading .eyebrow", "PLAN");
-        setText(card, "#budgetTitle", "Category Budgets");
-        setText(card, ".category-budget-title .eyebrow", "CATEGORY BUDGETS");
-        setText(card, "#addCategoryBudgetButton", "+ Add Category Budget");
-        if (state.currentUser && !state.guestMode) {
-            setText(card, "#budgetEmpty strong", "No category budgets set");
-            setText(card, "#budgetEmpty span", "Add a category budget to track your spending.");
-        }
-    }
     const modal = document.getElementById("budgetModal");
     if (!modal) return;
-    setText(modal, ".modal-header .eyebrow", "CATEGORY BUDGET");
-    setText(modal, 'label[for="budgetAmountInput"]', "Amount");
-    setText(modal, 'label[for="budgetCategorySelect"]', "Category");
-    setText(modal, "#cancelBudgetButton", "Cancel");
-    setText(modal, "#deleteCategoryBudgetButton span", "Delete");
-    setText(modal, 'button[type="submit"]', "Save");
+    const setText = function (selector, key) {
+        const element = modal.querySelector(selector);
+        if (element) element.textContent = t(key);
+    };
+    setText('label[for="budgetAmountInput"]', "Amount");
+    setText('label[for="budgetCategorySelect"]', "Category");
+    setText("#deleteCategoryBudgetButton span", "Delete");
+    setText('button[type="submit"] span', "Save Budget");
     const closeButton = modal.querySelector("#closeBudgetModal");
     if (closeButton) closeButton.setAttribute("aria-label", t("Close"));
 }
-
-function updateBudgetUI() {
-    const card = document.querySelector("#budgetPageContent .budget-card");
-    if (!card) return;
-    const empty = card.querySelector("#budgetEmpty"), section = card.querySelector("#categoryBudgetSection"), list = card.querySelector("#categoryBudgetList");
-    if (state.guestMode || !state.currentUser) { empty.classList.remove("hidden"); empty.innerHTML = '<strong>' + t("Sign in to manage category budgets") + '</strong><span>' + t("Budgets sync securely across your devices.") + '</span>'; section.classList.add("hidden"); return; }
-    const spending = getCategorySpending();
-    const entries = Object.entries(getCurrentCategoryBudgets()).map(function ([category, budget]) { const spent = Number(spending[category] || 0); return { category, budget, spent, percent: Math.round(spent / budget * 100), over: spent > budget }; }).sort(function (a, b) { return Number(b.over) - Number(a.over) || b.percent - a.percent || a.category.localeCompare(b.category); });
-    empty.classList.toggle("hidden", entries.length > 0); section.classList.toggle("hidden", entries.length === 0);
-    renderBudgetLanguage();
-    if (!entries.length) { list.innerHTML = ""; return; }
-    section.querySelector("#categoryBudgetHint").textContent = monthLabel();
-    list.innerHTML = entries.map(function (item) { const status = item.over ? formatCurrency(item.spent - item.budget) + " over budget" : formatCurrency(item.budget - item.spent) + " remaining"; const meta = categoryMeta[item.category] || categoryMeta["Other"]; return '<div class="category-budget-row category-budget-row-trigger' + (item.over ? ' over' : '') + '" role="button" tabindex="0" data-budget-row-category="' + escapeHTML(item.category) + '" aria-label="' + escapeHTML(t("Edit Category Budget") + ": " + getCategoryDisplayName(item.category) + ", " + formatCurrency(item.spent) + " / " + formatCurrency(item.budget)) + '"><div class="category-budget-row-top"><span class="recent-item-icon tx-row-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span><strong>' + escapeHTML(item.category) + '</strong><span>' + formatCurrency(item.spent) + ' / ' + formatCurrency(item.budget) + '</span></div><div class="category-progress"><span style="width:' + Math.min(item.percent, 100) + '%"></span></div><div class="category-budget-status">' + item.percent + '% used · ' + status + '</div></div>'; }).join("");
-    list.querySelectorAll(".category-budget-row-top strong").forEach(function (label, index) { label.textContent = getCategoryDisplayName(entries[index].category); });
-    list.querySelectorAll(".category-budget-status").forEach(function (status) { const raw = status.dataset.i18nSource || status.textContent; status.dataset.i18nSource = raw; status.textContent = getLanguage() === "zh" ? raw.replace("used", t("used")).replace("over budget", t("over budget")).replace("remaining", t("remaining")) : raw; });
-}
-
 
 /* Chinese UI strings. Keys are the English source text shown in the app. */
 const translations = {
@@ -5043,7 +5029,7 @@ function getCategoryDisplayName(category, language = getLanguage()) {
 function applyLanguage(language) {
     localStorage.setItem("expense_language", language === "zh" ? "zh" : "en");
     const select = document.getElementById("languageSelect"); if (select) select.value = getLanguage();
-    updateAll(); updateMonthUI(); refreshTransactionFilterLanguage(); refreshNicknameLanguage(); updateBudgetUI(); updateTodayDateLabel();
+    updateAll(); updateMonthUI(); refreshTransactionFilterLanguage(); refreshNicknameLanguage(); updateTodayDateLabel();
     const modalTitle = document.querySelector("#transactionModal:not(.hidden) h2"); if (modalTitle) modalTitle.textContent = getTransactionModalTitle();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
