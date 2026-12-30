@@ -4121,12 +4121,17 @@ function setupAppearancePersistence() {
     // doughnut ring and every category icon, so recognition survives
     // a theme change; the pairs below are chosen to sit well with
     // that palette instead of fighting it.
+    // Pairs adapted from widely loved published gradients
+    // (uiGradients' Purple Love / Sexy Blue / Roseanna, Pacific,
+    // Crimson Tide, Deep Space, Amber Glow, 50 Shades of Grey),
+    // deepened at the primary end so white text on buttons and the
+    // selected Analysis day stays readable.
     const themePresets = [
-        ["Violet", "#7C5CFC", "#5CC8FF"], ["Scarlet", "#B42318", "#F9703E"],
-        ["Sapphire", "#4338CA", "#38BDF8"], ["Ocean", "#0B7285", "#3BC9DB"],
-        ["Emerald", "#0B7A55", "#5FB878"], ["Sunset", "#DE5D2E", "#F2A541"],
-        ["Rose", "#C2255C", "#F2789F"], ["Amber", "#B45309", "#E8A33D"],
-        ["Plum", "#7E2A5C", "#B565A7"], ["Graphite", "#3E4756", "#7C8DA6"]
+        ["Violet", "#7C5CFC", "#5CC8FF"], ["Love", "#B51E4E", "#753A88"],
+        ["Ocean", "#177E96", "#6DD5ED"], ["Pacific", "#0E7C66", "#34E89E"],
+        ["Crimson", "#642B73", "#C6426E"], ["Roseanna", "#D95D6A", "#F6BD8A"],
+        ["Ember", "#D90429", "#FF6B35"], ["Midnight", "#0B5FA5", "#2B3A9E"],
+        ["Amber", "#B96A00", "#F2C94C"], ["Graphite", "#334155", "#94A3B8"]
     ];
     const values = { primary: "#7C5CFC", secondary: "#5CC8FF" }, baseColours = { ...values }, tones = { primary: .5, secondary: .5 }, pickerStorageKey = "expense_colour_picker_state";
     let pointerFrame = 0, pendingPointer = null, resizeFrame = 0;
@@ -4268,7 +4273,7 @@ function setupAppearancePersistence() {
         item.dataset.primary = preset[1];
         item.dataset.secondary = preset[2];
         item.setAttribute("aria-pressed", "false");
-        item.innerHTML = '<span class="theme-preset-swatch" style="background:linear-gradient(135deg,' + preset[1] + ' 0 52%,' + preset[2] + ' 52% 100%)"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="theme-preset-name">' + preset[0] + "</span>";
+        item.innerHTML = '<span class="theme-preset-swatch" style="background:linear-gradient(135deg,' + preset[1] + ',' + preset[2] + ')"><i class="fa-solid fa-check" aria-hidden="true"></i></span><span class="theme-preset-name">' + preset[0] + "</span>";
         item.addEventListener("click", function () { baseColours.primary = preset[1]; tones.primary = .5; applyPair(preset[1], preset[2]); });
         presetGrid.appendChild(item);
     });
