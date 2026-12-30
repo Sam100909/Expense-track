@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.2.13 — 2026-12-30
+
+- Dashboard month picker is now the custom centred year + month grid (no native Set month dialog).
+
 ## 1.2.12 — 2026-12-30
 
 - Doughnut ring enlarged (wider wrap, tighter label padding).

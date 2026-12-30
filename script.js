@@ -4752,7 +4752,7 @@ function setupDashboardMonthControls() {
         state.activeModal = "dashboard-month";
         modal.classList.remove("hidden");
         document.body.classList.add("modal-open");
-        document.getElementById("dashboardMonthInput").focus();
+        renderDashboardMonthGrid();
     });
     document.getElementById("closeDashboardMonth").addEventListener("click", close);
     modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
@@ -4760,14 +4760,30 @@ function setupDashboardMonthControls() {
         if (modal.classList.contains("hidden")) return;
         if (event.key === "Escape") { event.preventDefault(); close(); }
         if (event.key === "Tab") {
-            const first = document.getElementById("closeDashboardMonth"), last = document.getElementById("dashboardMonthInput");
+            const first = document.getElementById("closeDashboardMonth"), last = document.getElementById("dashboardMonthThisMonth");
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
     });
-    document.getElementById("dashboardMonthInput").addEventListener("change", function (event) {
-        if (isValidMonth(event.target.value)) { setSelectedMonth(event.target.value); close(); }
-    });
+    let pickerYear = null;
+    window.renderDashboardMonthGrid = function () {
+        const parts = String(state.selectedMonth || "").split("-");
+        if (pickerYear === null) pickerYear = Number(parts[0]) || new Date().getFullYear();
+        document.getElementById("dashboardMonthYearLabel").textContent = pickerYear;
+        const grid = document.getElementById("dashboardMonthGrid");
+        grid.innerHTML = "";
+        for (let m = 1; m <= 12; m++) {
+            const key = pickerYear + "-" + String(m).padStart(2, "0");
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "filter-month-item" + (key === state.selectedMonth ? " selected" : "");
+            btn.textContent = new Intl.DateTimeFormat(getLocale(), { month: "short" }).format(new Date(pickerYear, m - 1, 1));
+            btn.addEventListener("click", function () { setSelectedMonth(key); pickerYear = null; close(); });
+            grid.appendChild(btn);
+        }
+    };
+    document.getElementById("dashboardMonthPrevYear").addEventListener("click", function () { pickerYear--; renderDashboardMonthGrid(); });
+    document.getElementById("dashboardMonthNextYear").addEventListener("click", function () { pickerYear++; renderDashboardMonthGrid(); });
+    document.getElementById("dashboardMonthThisMonth").addEventListener("click", function () { const now = new Date(); setSelectedMonth(now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")); pickerYear = null; close(); });
     setupBreakdownMonthSwipe();
 }
 
