@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.8.1 — 2026-12-30
+
+- Category list dialog icons centred. A legacy rule sized icon elements in the list to a 10×10 dot box, so each glyph drew from that small box's corner and sat off-centre by an amount that varied with glyph width (Bryan spotted it). Icons now sit in a fixed 1.25em centre-aligned box inside the tile, so wide and narrow glyphs are all centred. The close button was already centred and is unchanged.
+
 ## 1.8.0 — 2026-12-30
 
 - Category list dialog (tap the doughnut) redesigned at Bryan's request; nothing else changed. Rows are now soft category-tinted cards with a larger icon tile, darker semibold name and amount, and the percentage in a tinted pill. Each row's stronger tint fills up to that category's share of the month, so the biggest category reads at a glance like the ring. The budget progress line stays under its row with a visible track. The transaction sub-list inside the same dialog uses the same row design (date in the pill). Light and dark themes both covered; narrow screens shrink the icon and text so long names still fit.
