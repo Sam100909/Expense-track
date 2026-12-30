@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v78 — 2026-12-30
+
+- Clarified export labels: CSV is for Excel / Google Sheets, JSON is a backup file for restoring later.
+
 ## v77 — 2026-12-30
 
 - Fixed the Export CSV/JSON rows in Settings showing a grey button background; they now match the Currency Converter row.

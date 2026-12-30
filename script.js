@@ -3727,7 +3727,7 @@ function exportTransactions(format) {
     if (!rows.length) { showToast(t("No transactions to export"), true); return; }
     const filename = "expense-track-" + getDateKey(new Date()) + "." + format;
     if (format === "json") {
-        const payload = { app: "Expense Track", version: "v77", exportedAt: new Date().toISOString(), currency: state.currency, transactions: rows };
+        const payload = { app: "Expense Track", version: "v78", exportedAt: new Date().toISOString(), currency: state.currency, transactions: rows };
         downloadTextFile(filename, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
     } else {
         const escapeCsv = function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; };
@@ -5266,7 +5266,9 @@ Object.assign(translations.zh, {
     "Export CSV": "匯出 CSV", "Export JSON": "匯出 JSON",
     "Download a backup of your transactions": "下載你的交易備份",
     "No transactions to export": "沒有可匯出的交易",
-    "Backup downloaded": "備份已下載"
+    "Backup downloaded": "備份已下載",
+    "For Excel / Google Sheets": "用 Excel / Google Sheets 打開",
+    "Backup file, for restoring later": "備份檔，之後還原用"
 });
 
 function getLanguage() { return localStorage.getItem("expense_language") === "zh" ? "zh" : "en"; }
