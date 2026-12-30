@@ -3717,3 +3717,10 @@ body.dark .splash-screen { background: radial-gradient(120% 90% at 50% 30%, #3a3
 #dashboardPage .compact-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .dashboard-spending-card .doughnut-wrap { width: min(300px, 74vw); }
 @media (min-width: 761px) { #dashboardPage.active { min-height: calc(100dvh - 150px); } }
+
+/* v93: Recent under the month arrows; breakdown card reaches down to the bottom nav */
+.dashboard-month-header .month-arrows { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; max-width: 170px; }
+.dashboard-month-header .recent-button { order: 3; margin-left: auto; }
+#dashboardPage.active { min-height: calc(100dvh - 158px); }
+#dashboardPage .dashboard-spending-card { margin-bottom: 0; }
+@media (min-width: 761px) { #dashboardPage.active { min-height: calc(100dvh - 140px); } }

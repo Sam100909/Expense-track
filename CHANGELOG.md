@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## v93 — 2026-12-30
+
+- Recent button moved under the month arrows on the right of Expense Breakdown so it no longer covers the greeting name. Breakdown card now extends down to the bottom navigation, filling the remaining space.
+
 ## v92 — 2026-12-30
 
 - Recent transactions moved off the dashboard into a Recent button in the top bar that opens a centred modal (latest 10), keeping the dashboard to one screen. Expense Breakdown now fills the remaining dashboard space.
