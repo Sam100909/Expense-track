@@ -4853,12 +4853,12 @@ function mascotReact(kind) {
     if (!button) return;
     const zh = getLanguage() === "zh";
     const reactions = {
-        income: { anim: "react-jump", face: "happy", fx: ["⭐", "🪙", "⭐"], say: zh ? "收入到賬，好耶！" : "Income in, yay!" },
-        expense: { anim: "react-nod", face: "normal", fx: ["🪙"], say: zh ? "記好了，存起來。" : "Noted, saved away." },
-        tapHappy: { anim: "react-jump", face: "happy", fx: ["❤️"], say: zh ? "嘿嘿，被你發現了" : "Hehe, you found me" },
+        income: { anim: "react-jump", face: "happy", fx: ["⭐", "🪙", "⭐"], say: zh ? "喵！收入到賬，招財！" : "Meow! Income in!" },
+        expense: { anim: "react-nod", face: "normal", fx: ["🪙"], say: zh ? "喵，記好了，存起來。" : "Meow, noted and saved." },
+        tapHappy: { anim: "react-jump", face: "happy", fx: ["❤️"], say: zh ? "喵～摸摸頭" : "Meow~ head pats" },
         tapSpin: { anim: "react-spin", face: "wow", fx: ["✨", "✨"], say: zh ? "轉圈圈！" : "Spinning!" },
-        tapWave: { anim: "react-wave", face: "happy", fx: [], say: zh ? "今天也要好好記帳哦" : "Let's track well today" },
-        tapSleepy: { anim: "react-nod", face: "sleepy", fx: ["💤"], say: zh ? "別戳了啦，我困了" : "Stop poking, I'm sleepy" }
+        tapWave: { anim: "react-wave", face: "happy", fx: [], say: zh ? "招財招財，今天也要記帳哦" : "Lucky lucky, track today too" },
+        tapSleepy: { anim: "react-nod", face: "sleepy", fx: ["💤"], say: zh ? "喵……別戳了，我困了" : "Meow... stop poking, sleepy" }
     };
     const reaction = reactions[kind] || reactions.tapHappy;
     button.classList.remove("react-jump", "react-spin", "react-wave", "react-nod");
@@ -4873,17 +4873,16 @@ function mascotReact(kind) {
     }, 1500);
 }
 
-let mascotGender = localStorage.getItem("expense_mascot_gender") === "girl" ? "girl" : "boy";
 const mascotRecolorCache = {};
 
 // The artwork is fixed, so outfit colours follow the theme by
-// recolouring only the teal outfit pixels on a canvas; face,
+// recolouring only the red collar pixels on a canvas; face,
 // hair and shoes stay exactly as drawn.
 function recolorMascotOutfit() {
     const img = document.querySelector(".mascot-img");
     if (!img) return;
     const primary = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
-    const key = mascotGender + ":" + primary;
+    const key = "cat:" + primary;
     if (mascotRecolorCache[key]) { img.src = mascotRecolorCache[key]; return; }
     const base = new Image();
     base.onload = function () {
@@ -4898,9 +4897,10 @@ function recolorMascotOutfit() {
             for (let i = 0; i < px.length; i += 4) {
                 if (px[i + 3] < 24) continue;
                 const hsl = rgbToHsl(px[i], px[i + 1], px[i + 2]);
-                if (hsl.h >= 138 && hsl.h <= 208 && hsl.s > .26) {
+                const yRatio = Math.floor(i / 4 / canvas.width) / canvas.height;
+                if ((hsl.h <= 14 || hsl.h >= 346) && hsl.s > .45 && yRatio > .47 && yRatio < .63) {
                     const shifted = hslToRgb(
-                        target.s < .14 ? hsl.h : target.h + (hsl.h - 174) * .35,
+                        target.s < .14 ? hsl.h : target.h + ((hsl.h + 360) % 360) * .2,
                         target.s < .14 ? hsl.s * .22 : Math.min(.92, hsl.s * (0.55 + target.s * .75)),
                         hsl.l
                     );
@@ -4912,7 +4912,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-" + mascotGender + ".png";
+    base.src = "./mascot-cat.png";
 }
 
 function hexToHsl(hex) {
@@ -4948,26 +4948,7 @@ function setupMascot() {
     recolorMascotOutfit();
     new MutationObserver(function () { recolorMascotOutfit(); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-    // Long-press switches boy/girl (Bryan's shortcut idea); a
-    // normal tap keeps the reactions.
-    let pressTimer = null, longPressed = false;
-    button.addEventListener("pointerdown", function () {
-        longPressed = false;
-        pressTimer = setTimeout(function () {
-            longPressed = true;
-            mascotGender = mascotGender === "boy" ? "girl" : "boy";
-            localStorage.setItem("expense_mascot_gender", mascotGender);
-            recolorMascotOutfit();
-            mascotReact("tapHappy");
-            mascotSay(getLanguage() === "zh" ? (mascotGender === "girl" ? "換女生版啦" : "換男生版啦") : (mascotGender === "girl" ? "Girl version!" : "Boy version!"));
-        }, 550);
-    });
-    ["pointerup", "pointerleave", "pointercancel"].forEach(function (eventName) {
-        button.addEventListener(eventName, function () { clearTimeout(pressTimer); });
-    });
-    button.addEventListener("contextmenu", function (event) { event.preventDefault(); });
     button.addEventListener("click", function () {
-        if (longPressed) { longPressed = false; return; }
         mascotTapCount += 1;
         const cycle = ["tapHappy", "tapSpin", "tapWave", "tapHappy"];
         mascotReact(mascotTapCount % 7 === 0 ? "tapSleepy" : cycle[mascotTapCount % cycle.length]);

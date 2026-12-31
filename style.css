@@ -3020,3 +3020,14 @@ body.dark .page.swipe-neighbor {
         linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, #1d2027), #14161b);
     background-attachment: fixed;
 }
+
+/* Lucky cat actions (2026-12-31): idle paw-wave rock, tap wave
+   and nod move the whole artwork (the old SVG part animations
+   had no parts to move on an image). */
+.mascot-svg { animation:mascotWaveIdle 2.6s ease-in-out infinite; }
+@keyframes mascotWaveIdle { 0%,100% { transform:rotate(0) translateY(0); } 25% { transform:rotate(-3.5deg) translateY(-1.5px); } 55% { transform:rotate(2.5deg) translateY(0); } 75% { transform:rotate(-2deg) translateY(-1px); } }
+.mascot-button.react-wave .mascot-svg { animation:mascotWaveRock .65s ease; }
+@keyframes mascotWaveRock { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-9deg); } 55% { transform:rotate(7deg); } 80% { transform:rotate(-4deg); } }
+.mascot-button.react-nod .mascot-svg { animation:mascotNodImg .55s ease; }
+@keyframes mascotNodImg { 0%,100% { transform:rotate(0) translateY(0); } 40% { transform:rotate(4deg) translateY(2.5px) scale(1.02,.97); } 70% { transform:rotate(-2.5deg) translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .mascot-svg { animation:none; } }
