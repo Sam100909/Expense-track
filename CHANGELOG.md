@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.17.4 — 2026-12-31
+
+- Theme preview sample buttons removed entirely (Bryan: they only confuse users). Preview is now the balance card plus trend bars; the only buttons in the modal are Reset and Save Theme.
+
 ## 1.17.3 — 2026-12-31
 
 - Theme preview sample button renamed Save → + Add: it is only a colour preview, but sitting above the real Save Theme it read as a second save button (Bryan's screenshot question).

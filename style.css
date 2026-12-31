@@ -2962,3 +2962,4 @@ body.dark #categoryListModal .chart-legend-item {
 .colour-modal-card .theme-preview { margin-top:10px; gap:8px; }
 .colour-modal-card .theme-preview-card { padding:10px 14px; }
 .colour-modal-card .theme-preview-card strong { font-size:20px; }
+.colour-modal-card .theme-preview-row { justify-content:flex-end; }
