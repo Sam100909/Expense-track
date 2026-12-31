@@ -2963,3 +2963,25 @@ body.dark #categoryListModal .chart-legend-item {
 .colour-modal-card .theme-preview-card { padding:10px 14px; }
 .colour-modal-card .theme-preview-card strong { font-size:20px; }
 .colour-modal-card .theme-preview-row { justify-content:flex-end; }
+
+/* Light theme wash (Bryan, 2026-12-31): the whole page carries
+   a pale tint of the theme instead of sitting on plain white.
+   Dark mode already had its glows; this is the light twin.
+   Category identity colours are untouched. */
+body:not(.dark) {
+    --surface: color-mix(in srgb, var(--primary) 3.5%, #ffffff);
+    --surface-solid: color-mix(in srgb, var(--primary) 3.5%, #ffffff);
+    --surface-soft: color-mix(in srgb, var(--primary) 7%, #fbfbfc);
+    --border: color-mix(in srgb, var(--primary) 16%, rgba(29,29,31,.075));
+    background:
+        radial-gradient(120% 55% at 88% -8%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 62%),
+        radial-gradient(105% 50% at -12% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, #f7f7fa), color-mix(in srgb, var(--secondary) 4%, #f5f5f7));
+    background-attachment: fixed;
+}
+body:not(.dark) .main-content { background-color: transparent; }
+body:not(.dark) .mobile-nav-item.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--secondary)));
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 34%, transparent);
+}

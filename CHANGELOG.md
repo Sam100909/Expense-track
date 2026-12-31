@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.18.0 — 2026-12-31
+
+- Light mode now carries a pale wash of the theme across the whole page (background glows, tinted cards/borders), matching what dark mode already had; bottom-nav active item is a theme-gradient pill. Bryan: theme colour only showed in spots and pages looked blank white. Category identity colours unchanged.
+
 ## 1.17.4 — 2026-12-31
 
 - Theme preview sample buttons removed entirely (Bryan: they only confuse users). Preview is now the balance card plus trend bars; the only buttons in the modal are Reset and Save Theme.
