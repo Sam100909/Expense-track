@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.3 — 2026-12-31
+
+- Scan model fixed from Bryan's error screenshot: gemini-2.0-flash (and 2.5 for his new key) are retired. Now uses the gemini-flash-latest rolling alias first, with gemini-3.8-flash and gemini-3.5-flash-lite as fallbacks, so the next retirement does not break scanning.
+
 ## 1.21.2 — 2026-12-31
 
 - Scan Receipt now opens with two clear choices (Bryan): Take Photo (opens the camera directly) or Choose from Gallery. First-time key entry lands on the same choice after saving.

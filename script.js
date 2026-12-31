@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.2";
+    base.src = "./mascot-cat.png?v=1.21.3";
 }
 
 function hexToHsl(hex) {
@@ -5587,8 +5587,10 @@ async function readReceiptWithGemini(base64) {
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
         generationConfig: { temperature: 0, responseMimeType: "application/json" }
     });
-    // Newest flash model first; fall back if this key's project cannot see it.
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    // Rolling alias first so Google retiring a dated model (2.0/2.5 Flash
+    // were gone by Dec 2026) cannot break scanning again; dated fallbacks
+    // behind it if the alias is unavailable to this key.
+    const models = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
     let lastError = null;
     let lastErrorDetail = "";
     for (const model of models) {
