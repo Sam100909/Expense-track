@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.9 — 2026-12-31
+
+- Guest mode no longer inherits scan access from a key saved on the same device (Bryan caught it testing as guest): scan requires a signed-in account plus the key, and availability re-syncs on navigation and whenever the + menu opens, so auth resolving late cannot leave the badge wrong.
+
 ## 1.21.8 — 2026-12-31
 
 - AI scan is owner-only for now (Bryan): users without a saved key see Scan Receipt greyed with an "In development" badge and a toast if tapped, and the Settings AI Scan entry is hidden from them, so nobody opens a feature they cannot use. A saved key unlocks it; ?scan=dev unlocks key entry on a new device.

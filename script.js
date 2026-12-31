@@ -1548,6 +1548,7 @@ function showPage(pageName, historyMode = "push") {
     }
 
 
+    window.__syncScanAvailability?.();
     if (historyMode !== "none") dismissActiveModalForNavigation();
 
     if (pageName === state.currentPage) {
@@ -4933,7 +4934,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.8";
+    base.src = "./mascot-cat.png?v=1.21.9";
 }
 
 function hexToHsl(hex) {
@@ -5174,6 +5175,7 @@ function scheduleCurrencyConversion() {
 let analyzeSelectedDate = "";
 
 function openAddMenu() {
+    window.__syncScanAvailability?.();
     rememberOverlayReturnState();
     document.getElementById("addMenuModal")?.classList.remove("hidden");
 }
@@ -5660,6 +5662,9 @@ function setupAiScan() {
         }
     } catch (_) { /* ignore */ }
     const scanEnabled = function () {
+        // Signed-in only: guest mode on Bryan's own phone must not inherit
+        // the saved key (he caught this testing as guest).
+        if (!state.currentUser || state.guestMode) return false;
         try { return Boolean(getGeminiKey() || localStorage.getItem("expense_scan_dev") === "1"); }
         catch (_) { return Boolean(getGeminiKey()); }
     };
@@ -5670,6 +5675,7 @@ function setupAiScan() {
         document.querySelector('[data-settings-entry="AI Scan"]')?.classList.toggle("hidden", !enabled);
     };
     syncScanAvailability();
+    window.__syncScanAvailability = syncScanAvailability;
 
     document.getElementById("geminiKeyForm")?.addEventListener("submit", function (event) {
         event.preventDefault();
