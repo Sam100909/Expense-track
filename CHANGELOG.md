@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.19.3 — 2026-12-31
+
+- Mascot base rebuilt as a complete body underneath the paw layer (cream body, transparent outside), so the up-down paw wave reveals finished body instead of a cut edge; verified at wave extremes before pushing (Bryan: seam still visible, fix properly).
+
 ## 1.19.2 — 2026-12-31
 
 - Paw waves up-down like a real maneki-neko, not left-right (Bryan's video). Paw layer recut with feathered edges and body-cream fill under it so the seam no longer cracks open while waving.
