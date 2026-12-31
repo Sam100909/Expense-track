@@ -4548,9 +4548,11 @@ function setupCategoryListModal() {
         if (!items.length) return;
         const legend = document.getElementById("spendingLegend");
         const meta = categoryMeta[category] || categoryMeta["Other"];
+        const categoryTotal = items.reduce(function (sum, item) { return sum + Math.abs(Number(item.amount || 0)); }, 0);
         legend.innerHTML = items.map(function (item) {
             const label = item.note || getCategoryDisplayName(category) + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
-            return '<button type="button" class="chart-legend-item" data-transaction-id="' + escapeHTML(item.id) + '" style="--category-color:' + meta.color + ';--share:0%"><span class="legend-icon"><i class="fa-solid ' + meta.icon + '"></i></span><span class="legend-name">' + escapeHTML(label) + '</span><strong class="legend-amount">' + escapeHTML(formatCurrency(item.amount)) + '</strong><small class="legend-percent">' + escapeHTML(String(item.date || "").slice(5)) + '</small></button>';
+            const share = categoryTotal > 0 ? Math.abs(Number(item.amount || 0)) / categoryTotal * 100 : 0;
+            return '<button type="button" class="chart-legend-item" data-transaction-id="' + escapeHTML(item.id) + '" style="--category-color:' + meta.color + ';--share:' + share.toFixed(1) + '%"><span class="legend-icon"><i class="fa-solid ' + meta.icon + '"></i></span><span class="legend-name">' + escapeHTML(label) + '</span><strong class="legend-amount">' + escapeHTML(formatCurrency(item.amount)) + '</strong><small class="legend-percent">' + escapeHTML(String(item.date || "").slice(5)) + '</small></button>';
         }).join("");
         legend.scrollTop = 0;
     });
@@ -4925,7 +4927,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.20.1";
+    base.src = "./mascot-cat.png?v=1.20.2";
 }
 
 function hexToHsl(hex) {
@@ -5488,15 +5490,26 @@ function setupAnalyzeDayModal() {
         document.getElementById("analyzeDayModalTitle").textContent = dayLabel;
         const list = document.getElementById("analyzeDayList");
         list.innerHTML = "";
+        // Rows wear the category dialog's coloured-card design (Bryan):
+        // tint fill up to the record's share of that day's expenses (or
+        // income), with the share repeated in a pill.
+        const dayTotals = { expense: 0, income: 0 };
+        dayItems.forEach(function (item) { dayTotals[item.type === "income" ? "income" : "expense"] += Math.abs(Number(item.amount || 0)); });
         dayItems.forEach(function (item) {
             const meta = categoryMeta[item.category] || categoryMeta["Other"];
             const label = getCategoryDisplayName(item.category || "Other") + (item.subcategory ? " · " + getCategoryDisplayName(item.subcategory) : "");
+            const dayTotal = dayTotals[item.type === "income" ? "income" : "expense"];
+            const percentage = dayTotal > 0 ? Math.abs(Number(item.amount || 0)) / dayTotal * 100 : 0;
+            const percentLabel = Number.isInteger(percentage) ? String(percentage) : percentage.toFixed(1).replace(/\.0$/, "");
             const row = document.createElement("button");
             row.type = "button";
-            row.className = "recent-item";
-            row.innerHTML = '<span class="recent-item-icon" style="--category-color:' + meta.color + '"><i class="fa-solid ' + meta.icon + '"></i></span>'
+            row.className = "recent-item analyze-day-item";
+            row.style.setProperty("--category-color", meta.color);
+            row.style.setProperty("--share", percentage.toFixed(1) + "%");
+            row.innerHTML = '<span class="recent-item-icon"><i class="fa-solid ' + meta.icon + '"></i></span>'
                 + '<span class="recent-item-copy"><strong>' + escapeHTML(item.note || item.title || label) + '</strong><small>' + escapeHTML(label) + '</small></span>'
-                + '<span class="recent-item-amount ' + (item.type === "income" ? "income" : "expense") + '">' + (item.type === "income" ? "+" : "−") + escapeHTML(formatCurrency(item.amount)) + '</span>';
+                + '<span class="recent-item-amount ' + (item.type === "income" ? "income" : "expense") + '">' + (item.type === "income" ? "+" : "−") + escapeHTML(formatCurrency(item.amount)) + '</span>'
+                + '<small class="analyze-day-percent">' + percentLabel + '%</small>';
             row.addEventListener("click", function () {
                 modal.classList.add("hidden");
                 openTransactionModal(item.type, item);

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.20.2 — 2026-12-31
+
+- Analysis day dialog rows now wear the category dialog's coloured-card design (Bryan: it looks better): each record is a category-tinted card whose stronger tint fills up to its share of that day's expenses (income shares counted against the day's income), with the share in a pill on the right — keyboard RM 53 reads 42.4% with the pink fill to match. Note + category two-line copy kept. Same-kind sweep: the category dialog's per-category transaction list now fills by share of the category total too (its pill stays the date). Recent stays plain chronological rows. Dark theme and narrow screens covered with the same values as the category dialog.
+
 ## 1.20.1 — 2026-12-31
 
 - Analysis day dialog now lists that day's records largest amount first (expenses and income alike), so the biggest item is seen at a glance instead of in entry order (Bryan's screenshot: RM 53 keyboard sat at the bottom under RM 10 rows). Equal amounts stay newest first. Same-kind sweep: the category dialog's per-category transaction list also sorts largest first. Recent and Transactions stay chronological — their job is recency/history, not analysis.
