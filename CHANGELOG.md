@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.4 — 2026-12-31
+
+- Scan hardening after Bryan's second failure (model answered but no total was extracted): newest model gemini-3.8-flash first, prompt states the receipt may be in any language and rotated, photo kept larger/sharper (1600px, EXIF orientation honoured so sideways receipts read upright), amount accepted as a string, JSON recovered from surrounding text, and a partial read (merchant without total) still opens the form prefilled instead of failing. Remaining failures show the AI's actual reply in the toast for diagnosis.
+
 ## 1.21.3 — 2026-12-31
 
 - Scan model fixed from Bryan's error screenshot: gemini-2.0-flash (and 2.5 for his new key) are retired. Now uses the gemini-flash-latest rolling alias first, with gemini-3.8-flash and gemini-3.5-flash-lite as fallbacks, so the next retirement does not break scanning.

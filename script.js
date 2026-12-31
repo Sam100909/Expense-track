@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.3";
+    base.src = "./mascot-cat.png?v=1.21.4";
 }
 
 function hexToHsl(hex) {
@@ -5564,20 +5564,20 @@ function syncGeminiKeyStatus() {
 }
 
 async function scanImageToJpegBase64(file) {
-    const bitmap = await createImageBitmap(file);
-    const maxSide = 1280;
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(file); });
+    const maxSide = 1600;
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     if (bitmap.close) bitmap.close();
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
     return { base64: dataUrl.split(",")[1], previewUrl: dataUrl };
 }
 
 async function readReceiptWithGemini(base64) {
-    const prompt = "Read this receipt photo and reply with JSON only, no markdown: "
+    const prompt = "Read this receipt photo. It may be in any language (English, Chinese, Malay, or others) and may be rotated. Reply with JSON only, no markdown: "
         + '{"amount": <final total paid as a number>, "currency": "<ISO currency code, e.g. MYR>", '
         + '"date": "<YYYY-MM-DD or null>", "merchant": "<shop name, short>", '
         + '"category": "<one of: ' + scanExpenseCategories.join(", ") + '>"}. '
@@ -5590,7 +5590,7 @@ async function readReceiptWithGemini(base64) {
     // Rolling alias first so Google retiring a dated model (2.0/2.5 Flash
     // were gone by Dec 2026) cannot break scanning again; dated fallbacks
     // behind it if the alias is unavailable to this key.
-    const models = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    const models = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"];
     let lastError = null;
     let lastErrorDetail = "";
     for (const model of models) {
@@ -5603,7 +5603,16 @@ async function readReceiptWithGemini(base64) {
         if (response.ok) {
             const data = await response.json();
             const text = data?.candidates?.[0]?.content?.parts?.map(function (part) { return part.text || ""; }).join("") || "";
-            return JSON.parse(text.replace(/```json|```/g, "").trim());
+            const jsonText = text.replace(/```json|```/g, "").trim();
+            try {
+                return JSON.parse(jsonText);
+            } catch (_) {
+                const match = jsonText.match(/\{[\s\S]*\}/);
+                if (match) return JSON.parse(match[0]);
+                const parseError = new Error("unparseable");
+                parseError.detail = "AI reply: " + jsonText.slice(0, 80);
+                throw parseError;
+            }
         }
         lastError = response.status;
         try {
@@ -5691,11 +5700,16 @@ function setupAiScan() {
             const image = await scanImageToJpegBase64(file);
             document.getElementById("scanPreview").src = image.previewUrl;
             const result = await readReceiptWithGemini(image.base64);
-            const amount = Number(result?.amount);
-            if (!Number.isFinite(amount) || amount <= 0) throw new Error("unreadable");
+            const amount = Number(String(result?.amount ?? "").replace(/[^0-9.]/g, ""));
+            const hasAmount = Number.isFinite(amount) && amount > 0;
+            if (!hasAmount && !result?.merchant) {
+                const unreadable = new Error("unreadable");
+                unreadable.detail = "AI could not find a total in this photo";
+                throw unreadable;
+            }
             modal.classList.add("hidden");
             openTransactionModal("expense");
-            document.getElementById("amountInput").value = amount.toFixed(2);
+            if (hasAmount) document.getElementById("amountInput").value = amount.toFixed(2);
             const merchant = String(result.merchant || "").trim().slice(0, 60);
             if (merchant) document.getElementById("noteInput").value = merchant;
             if (/^\d{4}-\d{2}-\d{2}$/.test(String(result.date || ""))) {
