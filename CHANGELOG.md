@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.18.2 — 2026-12-31
+
+- Active bottom-nav icon stays its original black; theme colour is only the pale pill behind it (Bryan).
+
 ## 1.18.1 — 2026-12-31
 
 - Bottom-nav active pill lightened to a pale theme tint with theme-coloured icon; the full-gradient pill swallowed the icon (Bryan's screenshot).

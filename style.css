@@ -2995,3 +2995,9 @@ body:not(.dark) .mobile-nav-item.active {
     box-shadow: none;
 }
 body:not(.dark) .mobile-nav-item.active i { color: var(--primary); }
+
+/* Active nav icon stays its original black (Bryan, 2026-12-31):
+   theme colour lives in the pale pill behind it, never over
+   the icon itself. */
+body:not(.dark) .mobile-nav-item.active,
+body:not(.dark) .mobile-nav-item.active i { color: var(--text); }
