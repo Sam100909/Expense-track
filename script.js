@@ -4975,7 +4975,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.22.0";
+    base.src = "./mascot-cat.png?v=1.22.1";
 }
 
 function hexToHsl(hex) {

@@ -3097,3 +3097,6 @@ body.dark .page.swipe-neighbor {
 #settingsPage .settings-switch-button:hover { background: rgba(255,255,255,.32); }
 #settingsPage .settings-account-actions .settings-logout-button { padding: 11px 12px; }
 #settingsPage .settings-account-actions .settings-logout-button:hover { background: rgba(0,0,0,.3); }
+/* Equal account buttons: legacy logout margin/width must not leak in */
+.settings-account-actions { align-items: stretch; }
+.settings-account-actions .settings-account-button { margin: 0; width: auto; min-height: 46px; }

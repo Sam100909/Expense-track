@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.22.1 — 2026-12-31
+
+- Switch account and Log out are now exactly the same size (Bryan's screenshot): the legacy logout margin-top/width leaked into the new row and stretched its neighbour. Both buttons share margin 0, auto width and a 46px min-height.
+
 ## 1.22.0 — 2026-12-31
 
 - Settings account card gains a Switch account button beside Log out (Bryan's request), arranged as two equal pills under the user row on the gradient card. Web opens the Google account picker and replaces the signed-in user in place (cancelling keeps the current account); native signs the plugin out first so its picker shows. In guest mode the same button reads Sign in with Google. Chinese strings added.
