@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.20.1 — 2026-12-31
+
+- Analysis day dialog now lists that day's records largest amount first (expenses and income alike), so the biggest item is seen at a glance instead of in entry order (Bryan's screenshot: RM 53 keyboard sat at the bottom under RM 10 rows). Equal amounts stay newest first. Same-kind sweep: the category dialog's per-category transaction list also sorts largest first. Recent and Transactions stay chronological — their job is recency/history, not analysis.
+
 ## 1.20.0 — 2026-12-31
 
 - Mascot code audited and cleaned end to end (Bryan, third seam report): paw layer removed entirely — the cat is one single artwork again, so no seam can crack. Paw wave is a tiny rotation around the shoulder pivot; the raised paw travels most, body barely moves. Deleted dead code: SVG expression system, spin/blink/arm/head animations, boy/girl and paw-layer remnants across HTML/CSS/JS (grep-verified zero references).

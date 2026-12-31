@@ -3827,6 +3827,14 @@ function sortTransactionsNewestFirst(a, b) {
     return bTime - aTime || String(b.id).localeCompare(String(a.id));
 }
 
+// Analysis-style lists (a day's records, a category's records) read
+// biggest first so the largest expense/income is seen at a glance;
+// equal amounts fall back to newest first.
+function sortTransactionsLargestFirst(a, b) {
+    const diff = Math.abs(Number(b.amount || 0)) - Math.abs(Number(a.amount || 0));
+    return diff || sortTransactionsNewestFirst(a, b);
+}
+
 
 
 function getAllTimeBalance() {
@@ -4531,7 +4539,7 @@ function setupCategoryListModal() {
         const category = row.dataset.category;
         const items = state.transactions.filter(function (item) {
             return item.type === "expense" && (item.category || "Other") === category && String(item.date || "").slice(0, 7) === state.selectedMonth;
-        }).sort(sortTransactionsNewestFirst);
+        }).sort(sortTransactionsLargestFirst);
         if (items.length === 1) {
             modal.classList.add("hidden");
             openTransactionModal(items[0].type, items[0]);
@@ -4917,7 +4925,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.20.0";
+    base.src = "./mascot-cat.png?v=1.20.1";
 }
 
 function hexToHsl(hex) {
@@ -5474,7 +5482,7 @@ function setupAnalyzeDayModal() {
         renderAnalyzePage();
     });
     summary.addEventListener("click", function () {
-        const dayItems = state.transactions.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsNewestFirst);
+        const dayItems = state.transactions.filter(function (item) { return String(item.date) === analyzeSelectedDate; }).sort(sortTransactionsLargestFirst);
         if (!dayItems.length) return;
         const dayLabel = new Date(analyzeSelectedDate + "T00:00:00").toLocaleDateString(getLocale(), { weekday: "short", day: "numeric", month: "short" });
         document.getElementById("analyzeDayModalTitle").textContent = dayLabel;
