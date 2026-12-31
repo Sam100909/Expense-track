@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.5 — 2026-12-31
+
+- Scan speed fixed (Bryan: scanning took so long typing was faster, then nothing happened). Cause: the flagship flash model thinking over a large photo on a roaming connection, and the 45s timeout aborting silently. Now the fast flash-lite model goes first, the photo is smaller (1280px), timeout is 25s and says so in a toast; only a user cancel stays silent.
+
 ## 1.21.4 — 2026-12-31
 
 - Scan hardening after Bryan's second failure (model answered but no total was extracted): newest model gemini-3.8-flash first, prompt states the receipt may be in any language and rotated, photo kept larger/sharper (1600px, EXIF orientation honoured so sideways receipts read upright), amount accepted as a string, JSON recovered from surrounding text, and a partial read (merchant without total) still opens the form prefilled instead of failing. Remaining failures show the AI's actual reply in the toast for diagnosis.

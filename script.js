@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.4";
+    base.src = "./mascot-cat.png?v=1.21.5";
 }
 
 function hexToHsl(hex) {
@@ -5545,6 +5545,7 @@ function setupAnalyzeDayModal() {
 const GEMINI_KEY_STORAGE = "expense_gemini_key";
 const scanExpenseCategories = ["Food", "Transport", "Car Maintenance", "Shopping", "Household", "Rent", "Bills", "Entertainment", "Education", "Health", "Other"];
 let scanAbortController = null;
+let scanUserCancelled = false;
 
 function getGeminiKey() {
     try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
@@ -5565,14 +5566,14 @@ function syncGeminiKeyStatus() {
 
 async function scanImageToJpegBase64(file) {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(file); });
-    const maxSide = 1600;
+    const maxSide = 1280;
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     if (bitmap.close) bitmap.close();
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
     return { base64: dataUrl.split(",")[1], previewUrl: dataUrl };
 }
 
@@ -5587,10 +5588,10 @@ async function readReceiptWithGemini(base64) {
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
         generationConfig: { temperature: 0, responseMimeType: "application/json" }
     });
-    // Rolling alias first so Google retiring a dated model (2.0/2.5 Flash
-    // were gone by Dec 2026) cannot break scanning again; dated fallbacks
-    // behind it if the alias is unavailable to this key.
-    const models = ["gemini-3.8-flash", "gemini-flash-latest", "gemini-3.5-flash-lite"];
+    // Fastest lite model first — reading a receipt is easy work and Bryan
+    // rightly said a slow scan loses to typing it himself. Rolling alias
+    // behind it so Google retiring a dated model cannot break scanning.
+    const models = ["gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash"];
     let lastError = null;
     let lastErrorDetail = "";
     for (const model of models) {
@@ -5641,6 +5642,7 @@ function setupAiScan() {
         readingState.classList.toggle("hidden", state !== "reading");
     };
     const close = function () {
+        scanUserCancelled = true;
         if (scanAbortController) scanAbortController.abort();
         modal.classList.add("hidden");
     };
@@ -5695,7 +5697,8 @@ function setupAiScan() {
         rememberOverlayReturnState();
         modal.classList.remove("hidden");
         scanAbortController = new AbortController();
-        const timeout = setTimeout(function () { scanAbortController?.abort(); }, 45000);
+        scanUserCancelled = false;
+        const timeout = setTimeout(function () { scanAbortController?.abort(); }, 25000);
         try {
             const image = await scanImageToJpegBase64(file);
             document.getElementById("scanPreview").src = image.previewUrl;
@@ -5731,7 +5734,10 @@ function setupAiScan() {
             showToast(t("Receipt read — check the details, then save."));
         } catch (error) {
             modal.classList.add("hidden");
-            if (error?.name === "AbortError") return;
+            if (error?.name === "AbortError") {
+                if (!scanUserCancelled) showToast(t("Scan timed out. Check your connection and try again."), true);
+                return;
+            }
             const base = t(error?.status === 400 || error?.status === 403
                 ? "API key rejected. Check the key and try again."
                 : "Could not read this receipt. Try a clearer photo.");
@@ -6072,7 +6078,8 @@ const translations = {
         "Could not read this receipt. Try a clearer photo.": "讀不到這張收據，試試更清楚的照片。",
         "API key rejected. Check the key and try again.": "API key 被拒絕，檢查 key 後再試。",
         "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。",
-        "Take Photo": "直接拍照", "Choose from Gallery": "從圖庫選擇"
+        "Take Photo": "直接拍照", "Choose from Gallery": "從圖庫選擇",
+        "Scan timed out. Check your connection and try again.": "掃描逾時，檢查網絡後再試。"
     }
 };
 
