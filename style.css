@@ -3001,3 +3001,22 @@ body:not(.dark) .mobile-nav-item.active i { color: var(--primary); }
    the icon itself. */
 body:not(.dark) .mobile-nav-item.active,
 body:not(.dark) .mobile-nav-item.active i { color: var(--text); }
+
+/* Swipe neighbour carries the same theme wash as the body
+   (Bryan's video, 2026-12-31): flat --background made the top
+   of the incoming page flash plain before the wash appeared
+   on settle. Fixed attachment keeps it aligned with the body. */
+body:not(.dark) .page.swipe-neighbor {
+    background:
+        radial-gradient(120% 55% at 88% -8%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 62%),
+        radial-gradient(105% 50% at -12% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, #f7f7fa), color-mix(in srgb, var(--secondary) 4%, #f5f5f7));
+    background-attachment: fixed;
+}
+body.dark .page.swipe-neighbor {
+    background:
+        radial-gradient(120% 60% at 85% -10%, color-mix(in srgb, var(--secondary) 30%, transparent), transparent 62%),
+        radial-gradient(100% 55% at -10% 0%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--primary) 6%, #1d2027), #14161b);
+    background-attachment: fixed;
+}

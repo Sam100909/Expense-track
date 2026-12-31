@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.18.3 — 2026-12-31
+
+- Page-swipe neighbour now carries the same theme wash as the body (light and dark); its flat background made the incoming page top flash plain before the wash appeared on settle (Bryan's video).
+
 ## 1.18.2 — 2026-12-31
 
 - Active bottom-nav icon stays its original black; theme colour is only the pale pill behind it (Bryan).
