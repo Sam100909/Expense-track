@@ -3084,3 +3084,16 @@ body.dark .page.swipe-neighbor {
 #addMenuScan.scan-dev-disabled strong { color: var(--text-tertiary); }
 #addMenuScan.scan-dev-disabled .recent-item-icon { opacity: .55; }
 #addMenuScan.scan-dev-disabled > .fa-chevron-right { display: none; }
+
+/* Settings account card: user row on top, two equal pill actions below */
+#settingsPage .settings-account-card { flex-direction: column; align-items: stretch; gap: 14px; }
+.settings-account-actions { display: flex; gap: 10px; }
+.settings-account-button { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 12px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: transform .12s ease, background .12s ease; }
+.settings-account-button span { overflow: hidden; text-overflow: ellipsis; }
+.settings-account-button:active { transform: scale(.98); }
+.settings-account-button:disabled { opacity: .6; cursor: wait; }
+.settings-account-button:focus-visible { outline: 2px solid rgba(255,255,255,.85); outline-offset: 2px; }
+#settingsPage .settings-switch-button { background: rgba(255,255,255,.24); border: 1px solid rgba(255,255,255,.4); color: #fff; }
+#settingsPage .settings-switch-button:hover { background: rgba(255,255,255,.32); }
+#settingsPage .settings-account-actions .settings-logout-button { padding: 11px 12px; }
+#settingsPage .settings-account-actions .settings-logout-button:hover { background: rgba(0,0,0,.3); }

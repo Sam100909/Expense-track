@@ -360,6 +360,7 @@ function setupGuestLogin() {
             state.dashboardSpendingSignature = null;
 
             completeStartup("app");
+            updateUserProfile(null);
 
             updateAll();
             document.body.classList.remove("dashboard-pending");
@@ -3246,8 +3247,45 @@ function setupSettings() {
 
     }
 
+    document.getElementById("switchAccountButton")?.addEventListener("click", switchAccountUser);
+
 }
 
+
+/* Switch Google account without a trip through the login screen
+   (Bryan's request). Web: popup with account picker replaces the
+   signed-in user, cancelling keeps the current account. Native:
+   sign out of the plugin first so its picker shows. Guest mode
+   uses the same button to sign in. */
+async function switchAccountUser() {
+    const button = document.getElementById("switchAccountButton");
+    if (button) button.disabled = true;
+    try {
+        let result = null;
+        if (getNativePlugin("FirebaseAuthentication")) {
+            await getNativePlugin("FirebaseAuthentication").signOut().catch(function () { });
+            result = await signInWithNativeGoogle();
+        } else {
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            result = await signInWithPopup(auth, provider);
+        }
+        if (!result?.user) return;
+        state.currentUser = result.user;
+        state.guestMode = false;
+        updateUserProfile(result.user);
+        completeStartup("app");
+        window.__syncScanAvailability?.();
+        showToast("Welcome, " + (result.user.displayName || "User") + "!");
+    } catch (error) {
+        if (error?.code !== "auth/popup-closed-by-user" && error?.code !== "auth/cancelled-popup-request") {
+            console.error("SWITCH ACCOUNT ERROR:", error);
+            showToast(t("Could not switch account. Try again."), true);
+        }
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
 
 /* =========================================================
    BALANCE TOGGLE
@@ -3353,6 +3391,9 @@ function updateUserProfile(user) {
         settingsUserEmail.textContent =
             email;
     }
+
+    const switchLabel = document.getElementById("switchAccountLabel");
+    if (switchLabel) switchLabel.textContent = t(user ? "Switch account" : "Sign in with Google");
 
     updateGreeting();
 
@@ -4934,7 +4975,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.10";
+    base.src = "./mascot-cat.png?v=1.22.0";
 }
 
 function hexToHsl(hex) {
@@ -6114,7 +6155,9 @@ const translations = {
         "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。",
         "Take Photo": "直接拍照", "Choose from Gallery": "從圖庫選擇",
         "Scan timed out. Check your connection and try again.": "掃描逾時，檢查網絡後再試。",
-        "In development": "開發中", "AI scanning is in development.": "AI 掃描開發中，敬請期待。"
+        "In development": "開發中", "AI scanning is in development.": "AI 掃描開發中，敬請期待。",
+        "Switch account": "切換帳號", "Sign in with Google": "用 Google 登入",
+        "Could not switch account. Try again.": "切換帳號失敗，再試一次。"
     }
 };
 

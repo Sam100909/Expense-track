@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.22.0 — 2026-12-31
+
+- Settings account card gains a Switch account button beside Log out (Bryan's request), arranged as two equal pills under the user row on the gradient card. Web opens the Google account picker and replaces the signed-in user in place (cancelling keeps the current account); native signs the plugin out first so its picker shows. In guest mode the same button reads Sign in with Google. Chinese strings added.
+
 ## 1.21.10 — 2026-12-31
 
 - In-development scan row made presentable (Bryan's screenshot: badge pushed the chevron onto its own line): four-column grid when the badge shows, chevron removed while disabled, badge is a tinted pill, label muted instead of the whole row washed out.
