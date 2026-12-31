@@ -4808,21 +4808,11 @@ function updateBudgetAlert() {
 }
 
 /* =========================================================
-   MASCOT: tap reactions + expressions (trial, removable)
+   MASCOT: lucky cat tap reactions
 ========================================================= */
 
 let mascotTapCount = 0;
 let mascotBubbleTimer = null;
-
-function setMascotExpression(name) {
-    document.querySelectorAll(".mascot-eyes").forEach(function (el) {
-        el.classList.toggle("hidden", !el.classList.contains("mascot-eyes-" + name));
-    });
-    const mouth = name === "happy" ? "open" : name === "wow" ? "o" : "smile";
-    document.querySelectorAll(".mascot-mouth").forEach(function (el) {
-        el.classList.toggle("hidden", !el.classList.contains("mascot-mouth-" + mouth));
-    });
-}
 
 function mascotSay(text) {
     const bubble = document.getElementById("mascotBubble");
@@ -4869,24 +4859,22 @@ function mascotReact(kind) {
     if (!button) return;
     const zh = getLanguage() === "zh";
     const reactions = {
-        income: { anim: "react-jump", face: "happy", fx: ["⭐", "🪙", "⭐"], say: zh ? "喵！收入到賬，招財！" : "Meow! Income in!" },
-        expense: { anim: "react-nod", face: "normal", fx: ["🪙"], say: zh ? "喵，記好了，存起來。" : "Meow, noted and saved." },
-        tapHappy: { anim: "react-jump", face: "happy", fx: ["❤️"], say: zh ? "喵～摸摸頭" : "Meow~ head pats" },
-        tapCoins: { anim: "react-wave", face: "happy", fx: ["🪙", "✨", "🪙"], say: zh ? "金幣來啦！" : "Coins incoming!" },
-        tapWave: { anim: "react-wave", face: "happy", fx: [], say: zh ? "招財招財，今天也要記帳哦" : "Lucky lucky, track today too" },
-        tapSleepy: { anim: "react-nod", face: "sleepy", fx: ["💤"], say: zh ? "喵……別戳了，我困了" : "Meow... stop poking, sleepy" }
+        income: { anim: "react-jump", fx: ["⭐", "🪙", "⭐"], say: zh ? "喵！收入到賬，招財！" : "Meow! Income in!" },
+        expense: { anim: "react-nod", fx: ["🪙"], say: zh ? "喵，記好了，存起來。" : "Meow, noted and saved." },
+        tapHappy: { anim: "react-jump", fx: ["❤️"], say: zh ? "喵～摸摸頭" : "Meow~ head pats" },
+        tapCoins: { anim: "react-wave", fx: ["🪙", "✨", "🪙"], say: zh ? "金幣來啦！" : "Coins incoming!" },
+        tapWave: { anim: "react-wave", fx: [], say: zh ? "招財招財，今天也要記帳哦" : "Lucky lucky, track today too" },
+        tapSleepy: { anim: "react-nod", fx: ["💤"], say: zh ? "喵……別戳了，我困了" : "Meow... stop poking, sleepy" }
     };
     const reaction = reactions[kind] || reactions.tapHappy;
     if (kind === "tapWave" || kind === "tapCoins" || kind === "income") playBellDing();
-    button.classList.remove("react-jump", "react-spin", "react-wave", "react-nod");
+    button.classList.remove("react-jump", "react-wave", "react-nod");
     void button.offsetWidth;
     button.classList.add(reaction.anim);
-    setMascotExpression(reaction.face);
     mascotFx(reaction.fx);
     mascotSay(reaction.say);
     setTimeout(function () {
         button.classList.remove(reaction.anim);
-        setMascotExpression("normal");
     }, 1500);
 }
 
@@ -4929,7 +4917,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat-base.png?v=1.19.3";
+    base.src = "./mascot-cat.png?v=1.20.0";
 }
 
 function hexToHsl(hex) {

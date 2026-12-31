@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.20.0 — 2026-12-31
+
+- Mascot code audited and cleaned end to end (Bryan, third seam report): paw layer removed entirely — the cat is one single artwork again, so no seam can crack. Paw wave is a tiny rotation around the shoulder pivot; the raised paw travels most, body barely moves. Deleted dead code: SVG expression system, spin/blink/arm/head animations, boy/girl and paw-layer remnants across HTML/CSS/JS (grep-verified zero references).
+
 ## 1.19.3 — 2026-12-31
 
 - Mascot base rebuilt as a complete body underneath the paw layer (cream body, transparent outside), so the up-down paw wave reveals finished body instead of a cut edge; verified at wave extremes before pushing (Bryan: seam still visible, fix properly).

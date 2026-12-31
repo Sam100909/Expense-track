@@ -2931,28 +2931,7 @@ body.dark #categoryListModal .chart-legend-item {
 
 /* Mascot: simple line-art chibi on the balance card. Tap reactions,
    four expressions, idle bob + blink. Subtle, removable. */
-.mascot-wrap { position:relative; margin-left:auto; margin-right:6px; }
-.mascot-button { position:relative; width:58px; height:58px; padding:3px; border:0; border-radius:50%; background:rgba(255,255,255,.92); box-shadow:0 6px 16px rgba(0,0,0,.18); cursor:pointer; -webkit-tap-highlight-color:transparent; }
-.mascot-svg { width:100%; height:100%; display:block; animation:mascotBob 3.2s ease-in-out infinite; transform-origin:50% 90%; }
-@keyframes mascotBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2.5px); } }
-.mascot-eyes-normal { animation:mascotBlink 4.6s infinite; transform-origin:50px 42px; }
-@keyframes mascotBlink { 0%,92%,100% { transform:scaleY(1); } 95% { transform:scaleY(.12); } }
-.mascot-button.react-jump .mascot-svg { animation:mascotJump .55s ease; }
-@keyframes mascotJump { 0% { transform:translateY(0) scale(1,1); } 35% { transform:translateY(-13px) scale(.96,1.05); } 65% { transform:translateY(0) scale(1.06,.92); } 100% { transform:translateY(0) scale(1,1); } }
-.mascot-button.react-spin .mascot-svg { animation:mascotSpin .6s ease; }
-@keyframes mascotSpin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
-.mascot-button.react-wave .mascot-arm-right { animation:mascotWave .6s ease; transform-origin:72px 62px; }
-@keyframes mascotWave { 0%,100% { transform:rotate(0); } 30% { transform:rotate(-38deg); } 60% { transform:rotate(-14deg); } }
-.mascot-button.react-nod .mascot-head { animation:mascotNod .55s ease; transform-origin:50px 58px; }
-@keyframes mascotNod { 0%,100% { transform:rotate(0); } 40% { transform:rotate(7deg) translateY(2px); } 70% { transform:rotate(-4deg); } }
-.mascot-bubble { position:absolute; right:2px; top:calc(100% + 7px); z-index:5; max-width:190px; padding:6px 11px; border-radius:13px 4px 13px 13px; background:#fff; color:#4a2f18; font-size:12.5px; font-weight:700; line-height:1.35; white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.2); animation:mascotBubbleIn .22s ease; }
-@keyframes mascotBubbleIn { from { opacity:0; transform:translateY(5px) scale(.92); } to { opacity:1; transform:none; } }
-.mascot-fx { position:absolute; inset:0; pointer-events:none; }
-.mascot-fx i { position:absolute; left:50%; top:8px; font-style:normal; font-size:15px; animation:mascotFxFloat .9s ease-out forwards; }
-@keyframes mascotFxFloat { from { opacity:1; transform:translate(-50%,0) scale(.7); } to { opacity:0; transform:translate(calc(-50% + var(--fx-x,0px)),-34px) scale(1.25) rotate(var(--fx-r,0deg)); } }
-@media (prefers-reduced-motion:reduce) { .mascot-svg, .mascot-eyes-normal { animation:none; } }
 
-.mascot-img { object-fit:contain; user-select:none; }
 
 /* Theme modal: Save/Reset sticky footer, always visible while
    scrolling to the custom wheel (Bryan, 2026-12-31). Preview
@@ -3021,34 +3000,30 @@ body.dark .page.swipe-neighbor {
     background-attachment: fixed;
 }
 
-/* Lucky cat actions (2026-12-31): idle paw-wave rock, tap wave
-   and nod move the whole artwork (the old SVG part animations
-   had no parts to move on an image). */
-.mascot-svg { animation:mascotWaveIdle 2.6s ease-in-out infinite; }
-@keyframes mascotWaveIdle { 0%,100% { transform:rotate(0) translateY(0); } 25% { transform:rotate(-3.5deg) translateY(-1.5px); } 55% { transform:rotate(2.5deg) translateY(0); } 75% { transform:rotate(-2deg) translateY(-1px); } }
-.mascot-button.react-wave .mascot-svg { animation:mascotWaveRock .65s ease; }
-@keyframes mascotWaveRock { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-9deg); } 55% { transform:rotate(7deg); } 80% { transform:rotate(-4deg); } }
-.mascot-button.react-nod .mascot-svg { animation:mascotNodImg .55s ease; }
-@keyframes mascotNodImg { 0%,100% { transform:rotate(0) translateY(0); } 40% { transform:rotate(4deg) translateY(2.5px) scale(1.02,.97); } 70% { transform:rotate(-2.5deg) translateY(0); } }
-@media (prefers-reduced-motion:reduce) { .mascot-svg { animation:none; } }
 
-/* Lucky cat paw wave (Bryan, 2026-12-31): body stays still,
-   only the raised paw waves like a real maneki-neko. Paw is a
-   separate layer rotating at the shoulder. */
-.mascot-svg { animation:mascotBob 3.2s ease-in-out infinite; }
-.mascot-paw { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); pointer-events:none; transform-origin:76% 60%; animation:pawWave 1.5s ease-in-out infinite; }
 @keyframes pawWave { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(11deg); } }
-.mascot-button.react-wave .mascot-svg { animation:mascotBob 3.2s ease-in-out infinite; }
-.mascot-button.react-wave .mascot-paw { animation:pawWaveFast .32s ease-in-out 3; }
 @keyframes pawWaveFast { 0%,100% { transform:rotate(-9deg); } 50% { transform:rotate(16deg); } }
-.mascot-button.react-jump .mascot-paw { animation:pawWaveFast .3s ease-in-out 2; }
-@media (prefers-reduced-motion:reduce) { .mascot-paw { animation:none; } }
 
-/* Paw waves up-down like a real maneki-neko (Bryan's video,
-   2026-12-31), not left-right. Small travel also keeps the
-   layer seam hidden. */
-.mascot-paw { animation:pawWaveUD 1.15s ease-in-out infinite; }
 @keyframes pawWaveUD { 0%,100% { transform:translateY(1.5px) rotate(1.5deg); } 50% { transform:translateY(-3.5px) rotate(-2.5deg); } }
-.mascot-button.react-wave .mascot-paw { animation:pawWaveUDFast .26s ease-in-out 4; }
 @keyframes pawWaveUDFast { 0%,100% { transform:translateY(2.5px) rotate(2.5deg); } 50% { transform:translateY(-5px) rotate(-4deg); } }
-.mascot-button.react-jump .mascot-paw { animation:pawWaveUDFast .26s ease-in-out 3; }
+
+* Lucky cat mascot — single artwork, no layers (2026-12-31).
+   The paw-wave is a tiny rotation around the shoulder pivot:
+   the raised paw travels most, the body barely moves, and
+   with one image there is no seam that can crack open. */
+.mascot-wrap { position:relative; margin-left:auto; margin-right:6px; }
+.mascot-button { position:relative; width:58px; height:58px; padding:3px; border:0; border-radius:50%; background:rgba(255,255,255,.92); box-shadow:0 6px 16px rgba(0,0,0,.18); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.mascot-img { width:100%; height:100%; display:block; object-fit:contain; user-select:none; transform-origin:76% 62%; animation:pawWave 1.15s ease-in-out infinite; }
+@keyframes pawWave { 0%,100% { transform:rotate(2.2deg) translateY(.6px); } 50% { transform:rotate(-2.6deg) translateY(-.8px); } }
+.mascot-button.react-wave .mascot-img { animation:pawWaveFast .26s ease-in-out 4; }
+@keyframes pawWaveFast { 0%,100% { transform:rotate(4deg) translateY(1px); } 50% { transform:rotate(-5deg) translateY(-1.4px); } }
+.mascot-button.react-jump .mascot-img { animation:mascotJump .55s ease; }
+@keyframes mascotJump { 0% { transform:translateY(0) scale(1,1); } 35% { transform:translateY(-13px) scale(.96,1.05); } 65% { transform:translateY(0) scale(1.06,.92); } 100% { transform:translateY(0) scale(1,1); } }
+.mascot-button.react-nod .mascot-img { animation:mascotNod .55s ease; }
+@keyframes mascotNod { 0%,100% { transform:rotate(0) translateY(0); } 40% { transform:rotate(4deg) translateY(2.5px) scale(1.02,.97); } 70% { transform:rotate(-2.5deg) translateY(0); } }
+.mascot-bubble { position:absolute; right:2px; top:calc(100% + 7px); z-index:5; max-width:190px; padding:6px 11px; border-radius:13px 4px 13px 13px; background:#fff; color:#4a2f18; font-size:12.5px; font-weight:700; line-height:1.35; white-space:nowrap; box-shadow:0 8px 20px rgba(0,0,0,.2); animation:mascotBubbleIn .22s ease; }
+@keyframes mascotBubbleIn { from { opacity:0; transform:translateY(5px) scale(.92); } to { opacity:1; transform:none; } }
+.mascot-fx { position:absolute; inset:0; pointer-events:none; }
+.mascot-fx i { position:absolute; left:50%; top:8px; font-style:normal; font-size:15px; animation:mascotFxFloat .9s ease-out forwards; }
+@keyframes mascotFxFloat { from { opacity:1; transform:translate(-50%,0) scale(.7); } to { opacity:0; transform:translate(calc(-50% + var(--fx-x,0px)),-34px) scale(1.25) rotate(var(--fx-r,0deg)); } }
+@media (prefers-reduced-motion:reduce) { .mascot-img { animation:none; } }
