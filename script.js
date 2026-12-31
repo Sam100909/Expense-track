@@ -1463,14 +1463,8 @@ function closeTopOverlayForBack() {
         document.getElementById("converterOpenButton")?.focus();
         return true;
     }
-    if (isOverlayVisible("scanModal")) {
-        document.getElementById("scanModal").classList.add("hidden");
-        return true;
-    }
-    if (isOverlayVisible("addMenuModal")) {
-        document.getElementById("addMenuModal").classList.add("hidden");
-        return true;
-    }
+    // add-menu and scan have their own history entries: Back pops to
+    // the previous screen and restoreModalFromHistory reopens it.
     if (isOverlayVisible("guestImportModal")) {
         document.getElementById("guestImportModal").classList.add("hidden");
         if (state.activeModal === "guest-import") state.activeModal = null;
@@ -1748,6 +1742,7 @@ function setupTransactionModal() {
     document.getElementById("deleteEditingTransactionButton")?.addEventListener("click", function () {
         const id = state.editingTransactionId;
         if (!id) return;
+        state.skipReturnModal = true;
         closeTransactionModal();
         deleteTransaction(id);
     });
@@ -1880,7 +1875,7 @@ function openTransactionModal(type, transaction = null) {
     const modal = document.getElementById("transactionModal");
     if (state.activeModal === "transaction" && modal && !modal.classList.contains("hidden") && state.currentType === type && state.editingTransactionId === (transaction?.id || null)) return;
 
-    prepareModalSwitch({ nested: state.activeModal === "view" });
+    prepareModalSwitch({ nested: ["view", "add-menu", "scan"].includes(state.activeModal) });
     history.pushState(
         createHistoryState(
             state.currentPage,
@@ -2081,6 +2076,24 @@ function restoreModalFromHistory(entry) {
         document.getElementById("dashboardMonthModal").classList.remove("hidden");
         document.body.classList.add("modal-open");
         state.activeModal = "dashboard-month";
+        return;
+    }
+
+    if (entry.modal === "add-menu" || entry.modal === "scan") {
+        if (state.skipReturnModal) {
+            state.skipReturnModal = false;
+            history.replaceState(createHistoryState(entry.page || "dashboard"), "", window.location.href);
+            return;
+        }
+        if (entry.modal === "add-menu") {
+            window.__syncScanAvailability?.();
+            document.getElementById("addMenuModal")?.classList.remove("hidden");
+            state.activeModal = "add-menu";
+        } else {
+            window.__showScanChoose?.();
+            state.activeModal = "scan";
+        }
+        document.body.classList.add("modal-open");
         return;
     }
 
@@ -2653,6 +2666,9 @@ function setTransactionSubmitting(isSubmitting) {
 }
 
 function resetTransactionForm() {
+    // Only called on a completed save: closing now goes to the page,
+    // not back to the add menu the form was opened from.
+    state.skipReturnModal = true;
     const form = document.getElementById("transactionForm");
     if (form) form.reset();
     setTransactionType("expense");
@@ -4975,7 +4991,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.22.1";
+    base.src = "./mascot-cat.png?v=1.22.2";
 }
 
 function hexToHsl(hex) {
@@ -5217,11 +5233,23 @@ let analyzeSelectedDate = "";
 
 function openAddMenu() {
     window.__syncScanAvailability?.();
+    state.skipReturnModal = false;
     rememberOverlayReturnState();
+    // The menu is a real step in the stack (Bryan: Back always returns
+    // to the previous screen), so forms opened from it come back here.
+    modalSession += 1;
+    history.pushState(createHistoryState(state.currentPage, "add-menu"), "", window.location.href);
     document.getElementById("addMenuModal")?.classList.remove("hidden");
+    document.body.classList.add("modal-open");
+    state.activeModal = "add-menu";
 }
-function closeAddMenu() {
+function closeAddMenu(options = {}) {
     document.getElementById("addMenuModal")?.classList.add("hidden");
+    if (state.activeModal === "add-menu") state.activeModal = null;
+    document.body.classList.remove("modal-open");
+    if (!options.keepHistory && history.state?.expenseTracker && history.state.modal === "add-menu") {
+        history.back();
+    }
 }
 function setupAddMenu() {
     const modal = document.getElementById("addMenuModal");
@@ -5231,8 +5259,8 @@ function setupAddMenu() {
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !modal.classList.contains("hidden")) closeAddMenu();
     });
-    document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("expense"); });
-    document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu(); openTransactionModal("income"); });
+    document.getElementById("addMenuExpense")?.addEventListener("click", function () { closeAddMenu({ keepHistory: true }); openTransactionModal("expense"); });
+    document.getElementById("addMenuIncome")?.addEventListener("click", function () { closeAddMenu({ keepHistory: true }); openTransactionModal("income"); });
     let analyzeSwipe = null, analyzeSwipeSuppressClickUntil = 0;
     const calendarSection = document.querySelector(".analyze-calendar-card");
     // Month swipe: only the calendar card moves. It slides out under the
@@ -5690,6 +5718,8 @@ function setupAiScan() {
         scanUserCancelled = true;
         if (scanAbortController) scanAbortController.abort();
         modal.classList.add("hidden");
+        if (state.activeModal === "scan") state.activeModal = null;
+        if (history.state?.expenseTracker && history.state.modal === "scan") history.back();
     };
     syncGeminiKeyStatus();
 
@@ -5717,6 +5747,10 @@ function setupAiScan() {
     };
     syncScanAvailability();
     window.__syncScanAvailability = syncScanAvailability;
+    window.__showScanChoose = function () {
+        showScanState(getGeminiKey() ? "choose" : "key");
+        modal.classList.remove("hidden");
+    };
 
     document.getElementById("geminiKeyForm")?.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -5732,10 +5766,12 @@ function setupAiScan() {
             showToast(t("AI scanning is in development."));
             return;
         }
-        closeAddMenu();
+        closeAddMenu({ keepHistory: true });
         // Two clear choices (Bryan): shoot now, or pick an existing photo.
         showScanState(getGeminiKey() ? "choose" : "key");
         rememberOverlayReturnState();
+        history.pushState(createHistoryState(state.currentPage, "scan"), "", window.location.href);
+        state.activeModal = "scan";
         modal.classList.remove("hidden");
         if (!getGeminiKey()) document.getElementById("scanKeyInput")?.focus();
     });
@@ -5908,7 +5944,7 @@ function setupBudget() {
     };
     const open = function () {
         if (state.activeModal === "budget" && !modal.classList.contains("hidden")) return;
-        prepareModalSwitch();
+        prepareModalSwitch({ nested: state.activeModal === "add-menu" });
         history.pushState(createHistoryState(state.currentPage, "budget"), "", window.location.href);
         amountDirty = false;
         const select = document.getElementById("budgetCategorySelect");
@@ -5927,7 +5963,7 @@ function setupBudget() {
         applyLanguage(getLanguage());
     };
     document.getElementById("addMenuBudget")?.addEventListener("click", function () {
-        closeAddMenu();
+        closeAddMenu({ keepHistory: true });
         if (!state.currentUser || state.guestMode) return showToast(t("Sign in to manage budgets"), true);
         open();
     });
@@ -5954,6 +5990,7 @@ function setupBudget() {
         const ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
         try {
             await updateDoc(ref, { ["categories." + category]: deleteField(), updatedAt: serverTimestamp() });
+            state.skipReturnModal = true;
             close();
             showToast(t("Category budget deleted"));
         } catch (error) {
@@ -5976,7 +6013,7 @@ function setupBudget() {
         const [year, month] = state.selectedMonth.split("-").map(Number);
         const ref = doc(db, "users", state.currentUser.uid, "budgets", state.selectedMonth);
         const payload = { ["categories." + category]: amount, year, month, updatedAt: serverTimestamp() };
-        try { if (state.currentBudget) await updateDoc(ref, payload); else await setDoc(ref, { categories: { [category]: amount }, year, month, updatedAt: serverTimestamp() }); close(); showToast("Category budget saved"); }
+        try { if (state.currentBudget) await updateDoc(ref, payload); else await setDoc(ref, { categories: { [category]: amount }, year, month, updatedAt: serverTimestamp() }); state.skipReturnModal = true; close(); showToast("Category budget saved"); }
         catch (error) { console.error("Failed to save category budget:", error); showToast("Failed to save category budget", true); }
     });
 }

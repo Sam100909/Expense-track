@@ -36,7 +36,7 @@ const context = vm.createContext({ state, history, console, Set,
     displayTransactionView(transaction) { state.activeModal = 'view'; element('transactionViewModal').classList.remove('hidden'); element('body').classList.add('modal-open'); element('transactionViewModal').dataset.id = transaction.id; },
 });
 vm.runInContext('let modalSession = 0; const retiredModalSessions = new Set();', context);
-for (const name of ['clearModalDisplay', 'dismissActiveModalForNavigation', 'prepareModalSwitch', 'createHistoryState', 'rememberOverlayReturnState', 'isOverlayVisible', 'closeTopOverlayForBack', 'navigateToPage', 'setupHistoryNavigation', 'restoreModalFromHistory', 'openTransactionView', 'openTransactionModal', 'closeTransactionView', 'hideTransactionView', 'closeTransactionModal', 'hideTransactionModal', 'closeBudgetModal', 'hideBudgetModal', 'hideAppearanceModal', 'setupNativeShell']) {
+for (const name of ['clearModalDisplay', 'dismissActiveModalForNavigation', 'prepareModalSwitch', 'createHistoryState', 'rememberOverlayReturnState', 'isOverlayVisible', 'closeTopOverlayForBack', 'navigateToPage', 'setupHistoryNavigation', 'restoreModalFromHistory', 'openTransactionView', 'openTransactionModal', 'closeTransactionView', 'hideTransactionView', 'closeTransactionModal', 'hideTransactionModal', 'closeBudgetModal', 'hideBudgetModal', 'hideAppearanceModal', 'setupNativeShell', 'openAddMenu', 'closeAddMenu']) {
     const start = source.indexOf('function ' + name + '(');
     assert(start >= 0, name);
     vm.runInContext(source.slice(start, source.indexOf('\n}', start) + 2), context);
@@ -77,6 +77,19 @@ state.currentPage = 'dashboard';
 context.openTransactionView(state.transactions[0]); visible('transactionViewModal');
 context.navigateToPage('settings'); visible();
 history.back(); visible();
+// Add menu is a stack step: form opened from it returns to the menu on
+// Back, then to the page; a completed save skips the menu.
+state.currentPage = 'dashboard';
+context.openAddMenu(); visible('addMenuModal');
+context.closeAddMenu({ keepHistory: true });
+context.openTransactionModal('income'); visible('transactionModal');
+nativeBack(); visible('addMenuModal');
+nativeBack(); visible();
+context.openAddMenu(); visible('addMenuModal');
+context.closeAddMenu({ keepHistory: true });
+context.openTransactionModal('expense'); visible('transactionModal');
+state.skipReturnModal = true;
+context.closeTransactionModal(); visible();
 // Android Back on the dashboard with nothing open exits the app.
 state.currentPage = 'dashboard'; nativeBack(); assert.equal(exits, 1);
 assert.equal(JSON.stringify(state.transactions), originalData);

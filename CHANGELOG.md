@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.22.2 — 2026-12-31
+
+- Back always returns to the previous screen (Bryan's rule): the add menu and scan chooser are real history steps, so Back from Add Expense/Income/Budget returns to the chooser menu, Back from a scanned form returns to the scan choices, and Back again reaches the page. A completed save/delete still goes straight to the page. Regression case added to verify-modal-navigation.
+
 ## 1.22.1 — 2026-12-31
 
 - Switch account and Log out are now exactly the same size (Bryan's screenshot): the legacy logout margin-top/width leaked into the new row and stretched its neighbour. Both buttons share margin 0, auto width and a 46px min-height.
