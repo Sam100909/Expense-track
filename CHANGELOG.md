@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.19.1 — 2026-12-31
+
+- Lucky cat now waves only its raised paw like a real maneki-neko (paw cut as its own layer rotating at the shoulder, body still; Bryan rejected whole-body rocking). Tap spin removed as odd-looking; taps cycle fast paw wave + bell ding, jump + heart, coin shower + bell, sleepy. Bell sound via Web Audio on wave/coins/income.
+
 ## 1.19.0 — 2026-12-31
 
 - Mascot redone as a QQ hand-drawn lucky cat (maneki-neko, mascot-cat.png, exact artwork Bryan approved), fully replacing the boy/girl characters; long-press gender switch removed. Actions: idle paw-wave rock, tap jump/spin/big wave/sleepy with cat lines, income jump + stars/coin, expense nod + coin. Collar colour follows the theme (red collar pixels recoloured on canvas, cat untouched). Fixed wave/nod animations which targeted old SVG parts and never moved on the image mascot.

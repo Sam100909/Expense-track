@@ -3031,3 +3031,15 @@ body.dark .page.swipe-neighbor {
 .mascot-button.react-nod .mascot-svg { animation:mascotNodImg .55s ease; }
 @keyframes mascotNodImg { 0%,100% { transform:rotate(0) translateY(0); } 40% { transform:rotate(4deg) translateY(2.5px) scale(1.02,.97); } 70% { transform:rotate(-2.5deg) translateY(0); } }
 @media (prefers-reduced-motion:reduce) { .mascot-svg { animation:none; } }
+
+/* Lucky cat paw wave (Bryan, 2026-12-31): body stays still,
+   only the raised paw waves like a real maneki-neko. Paw is a
+   separate layer rotating at the shoulder. */
+.mascot-svg { animation:mascotBob 3.2s ease-in-out infinite; }
+.mascot-paw { position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); pointer-events:none; transform-origin:76% 60%; animation:pawWave 1.5s ease-in-out infinite; }
+@keyframes pawWave { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(11deg); } }
+.mascot-button.react-wave .mascot-svg { animation:mascotBob 3.2s ease-in-out infinite; }
+.mascot-button.react-wave .mascot-paw { animation:pawWaveFast .32s ease-in-out 3; }
+@keyframes pawWaveFast { 0%,100% { transform:rotate(-9deg); } 50% { transform:rotate(16deg); } }
+.mascot-button.react-jump .mascot-paw { animation:pawWaveFast .3s ease-in-out 2; }
+@media (prefers-reduced-motion:reduce) { .mascot-paw { animation:none; } }

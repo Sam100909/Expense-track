@@ -4848,6 +4848,22 @@ function mascotFx(symbols) {
     setTimeout(function () { fx.innerHTML = ""; }, 1300);
 }
 
+function playBellDing() {
+    try {
+        const ctx = playBellDing.ctx || (playBellDing.ctx = new (window.AudioContext || window.webkitAudioContext)());
+        if (ctx.state === "suspended") ctx.resume();
+        [2093, 2637].forEach(function (freq, index) {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = "sine"; osc.frequency.value = freq;
+            const start = ctx.currentTime + index * .09;
+            gain.gain.setValueAtTime(.12, start);
+            gain.gain.exponentialRampToValueAtTime(.0001, start + .55);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(start); osc.stop(start + .6);
+        });
+    } catch (error) { /* sound is decoration only */ }
+}
+
 function mascotReact(kind) {
     const button = document.getElementById("mascotButton");
     if (!button) return;
@@ -4856,11 +4872,12 @@ function mascotReact(kind) {
         income: { anim: "react-jump", face: "happy", fx: ["⭐", "🪙", "⭐"], say: zh ? "喵！收入到賬，招財！" : "Meow! Income in!" },
         expense: { anim: "react-nod", face: "normal", fx: ["🪙"], say: zh ? "喵，記好了，存起來。" : "Meow, noted and saved." },
         tapHappy: { anim: "react-jump", face: "happy", fx: ["❤️"], say: zh ? "喵～摸摸頭" : "Meow~ head pats" },
-        tapSpin: { anim: "react-spin", face: "wow", fx: ["✨", "✨"], say: zh ? "轉圈圈！" : "Spinning!" },
+        tapCoins: { anim: "react-wave", face: "happy", fx: ["🪙", "✨", "🪙"], say: zh ? "金幣來啦！" : "Coins incoming!" },
         tapWave: { anim: "react-wave", face: "happy", fx: [], say: zh ? "招財招財，今天也要記帳哦" : "Lucky lucky, track today too" },
         tapSleepy: { anim: "react-nod", face: "sleepy", fx: ["💤"], say: zh ? "喵……別戳了，我困了" : "Meow... stop poking, sleepy" }
     };
     const reaction = reactions[kind] || reactions.tapHappy;
+    if (kind === "tapWave" || kind === "tapCoins" || kind === "income") playBellDing();
     button.classList.remove("react-jump", "react-spin", "react-wave", "react-nod");
     void button.offsetWidth;
     button.classList.add(reaction.anim);
@@ -4912,7 +4929,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png";
+    base.src = "./mascot-cat-base.png";
 }
 
 function hexToHsl(hex) {
@@ -4950,7 +4967,7 @@ function setupMascot() {
         .observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
     button.addEventListener("click", function () {
         mascotTapCount += 1;
-        const cycle = ["tapHappy", "tapSpin", "tapWave", "tapHappy"];
+        const cycle = ["tapWave", "tapHappy", "tapCoins", "tapWave"];
         mascotReact(mascotTapCount % 7 === 0 ? "tapSleepy" : cycle[mascotTapCount % cycle.length]);
     });
 }
