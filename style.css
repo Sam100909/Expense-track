@@ -2985,3 +2985,13 @@ body:not(.dark) .mobile-nav-item.active {
     background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--secondary)));
     box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 34%, transparent);
 }
+
+/* Nav active pill lightened (Bryan's screenshot, 2026-12-31):
+   full gradient swallowed the icon. Pale theme tint with the
+   icon in theme colour instead. */
+body:not(.dark) .mobile-nav-item.active {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 15%, transparent);
+    box-shadow: none;
+}
+body:not(.dark) .mobile-nav-item.active i { color: var(--primary); }

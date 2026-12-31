@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.18.1 — 2026-12-31
+
+- Bottom-nav active pill lightened to a pale theme tint with theme-coloured icon; the full-gradient pill swallowed the icon (Bryan's screenshot).
+
 ## 1.18.0 — 2026-12-31
 
 - Light mode now carries a pale wash of the theme across the whole page (background glows, tinted cards/borders), matching what dark mode already had; bottom-nav active item is a theme-gradient pill. Bryan: theme colour only showed in spots and pages looked blank white. Category identity colours unchanged.
