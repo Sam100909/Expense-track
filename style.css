@@ -3079,5 +3079,8 @@ body.dark .page.swipe-neighbor {
 .scan-spinner { width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--primary) 25%, transparent); border-top-color: var(--primary); animation: scan-spin .8s linear infinite; }
 @keyframes scan-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .scan-spinner { animation-duration: 2.4s; } }
-.scan-dev-badge { padding: 3px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-tertiary); font-size: 11px; font-weight: 700; white-space: nowrap; }
-#addMenuScan.scan-dev-disabled { opacity: .55; }
+#addMenuScan:has(.scan-dev-badge:not(.hidden)) { grid-template-columns: 42px minmax(0, 1fr) auto auto; }
+.scan-dev-badge { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 10%, var(--surface-solid)); color: color-mix(in srgb, var(--primary) 65%, var(--text-secondary)); font-size: 11px; font-weight: 750; white-space: nowrap; }
+#addMenuScan.scan-dev-disabled strong { color: var(--text-tertiary); }
+#addMenuScan.scan-dev-disabled .recent-item-icon { opacity: .55; }
+#addMenuScan.scan-dev-disabled > .fa-chevron-right { display: none; }

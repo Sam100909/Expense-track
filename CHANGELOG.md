@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.10 — 2026-12-31
+
+- In-development scan row made presentable (Bryan's screenshot: badge pushed the chevron onto its own line): four-column grid when the badge shows, chevron removed while disabled, badge is a tinted pill, label muted instead of the whole row washed out.
+
 ## 1.21.9 — 2026-12-31
 
 - Guest mode no longer inherits scan access from a key saved on the same device (Bryan caught it testing as guest): scan requires a signed-in account plus the key, and availability re-syncs on navigation and whenever the + menu opens, so auth resolving late cannot leave the badge wrong.
