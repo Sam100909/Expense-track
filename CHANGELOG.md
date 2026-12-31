@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.17.1 — 2026-12-31
+
+- Page swipe is circular: Settings swipes on to Home and Home swipes back to Settings (Bryan's request), so switching between the ends takes one swipe.
+
 ## 1.17.0 — 2026-12-31
 
 - Girl mascot installed (mascot-girl.png, exact artwork). Long-press the mascot to switch boy/girl (Bryan's shortcut idea); choice is remembered. Outfit colours now follow the theme: only the teal outfit pixels are recoloured on a canvas toward the theme primary, face/hair/shoes untouched, so the character stays identical in every theme including custom colours.

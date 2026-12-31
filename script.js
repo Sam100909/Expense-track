@@ -1080,8 +1080,10 @@ function setupSwipeNavigation() {
     function beginDrag(dx) {
         const index = pageOrder.indexOf(startPage);
         direction = dx < 0 ? 1 : -1;
-        neighborPage = pageOrder[index + direction];
-        if (!neighborPage) return false;
+        // Circular paging (Bryan, 2026-12-31): Settings swipes on
+        // to Home, Home swipes back to Settings, so switching
+        // ends takes one swipe instead of three.
+        neighborPage = pageOrder[(index + direction + pageOrder.length) % pageOrder.length];
         neighborEl = document.getElementById(neighborPage + "Page");
         if (!neighborEl || !currentEl) return false;
         const rect = currentEl.getBoundingClientRect();
