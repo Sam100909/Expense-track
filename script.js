@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.6";
+    base.src = "./mascot-cat.png?v=1.21.7";
 }
 
 function hexToHsl(hex) {
@@ -5584,7 +5584,6 @@ async function readReceiptWithGemini(base64) {
         + '"category": "<one of: ' + scanExpenseCategories.join(", ") + '>"}. '
         + "Use the grand total actually paid (after tax and discounts), not subtotals or cash tendered. "
         + "Ignore watermarks overlaid on the photo when naming the merchant. "
-        + "If the amount due is negative (a credit balance, nothing to pay), set amount to null but still give merchant, date and category. "
         + "If it is not a receipt or the total is unreadable, reply {\"amount\": null}.";
     const body = JSON.stringify({
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],

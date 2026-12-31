@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.7 — 2026-12-31
+
+- Reverted 1.21.6's negative-amount rule at Bryan's correction: on his TNB bill the negative total is the deduction amount to record, not a reason to blank it. Watermark ignoring stays.
+
 ## 1.21.6 — 2026-12-31
 
 - Scan prompt: ignore photo watermarks when naming the merchant, and a negative amount due (credit balance on a utility bill, nothing to pay) returns amount null with merchant/date/category still filled, instead of recording it as an expense.
