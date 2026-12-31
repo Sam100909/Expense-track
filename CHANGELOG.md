@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.17.0 — 2026-12-31
+
+- Girl mascot installed (mascot-girl.png, exact artwork). Long-press the mascot to switch boy/girl (Bryan's shortcut idea); choice is remembered. Outfit colours now follow the theme: only the teal outfit pixels are recoloured on a canvas toward the theme primary, face/hair/shoes untouched, so the character stays identical in every theme including custom colours.
+
 ## 1.16.4 — 2026-12-31
 
 - Analysis page fixed to one screen (Bryan's request): its height was calc(100dvh - 118px), taller than the viewport, so the page scrolled. Now calc(100dvh - 142px), the same as Transactions; the trend card absorbs the difference.
