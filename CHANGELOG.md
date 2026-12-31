@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.19.2 — 2026-12-31
+
+- Paw waves up-down like a real maneki-neko, not left-right (Bryan's video). Paw layer recut with feathered edges and body-cream fill under it so the seam no longer cracks open while waving.
+
 ## 1.19.1 — 2026-12-31
 
 - Lucky cat now waves only its raised paw like a real maneki-neko (paw cut as its own layer rotating at the shoulder, body still; Bryan rejected whole-body rocking). Tap spin removed as odd-looking; taps cycle fast paw wave + bell ding, jump + heart, coin shower + bell, sleepy. Bell sound via Web Audio on wave/coins/income.

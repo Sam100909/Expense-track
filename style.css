@@ -3043,3 +3043,12 @@ body.dark .page.swipe-neighbor {
 @keyframes pawWaveFast { 0%,100% { transform:rotate(-9deg); } 50% { transform:rotate(16deg); } }
 .mascot-button.react-jump .mascot-paw { animation:pawWaveFast .3s ease-in-out 2; }
 @media (prefers-reduced-motion:reduce) { .mascot-paw { animation:none; } }
+
+/* Paw waves up-down like a real maneki-neko (Bryan's video,
+   2026-12-31), not left-right. Small travel also keeps the
+   layer seam hidden. */
+.mascot-paw { animation:pawWaveUD 1.15s ease-in-out infinite; }
+@keyframes pawWaveUD { 0%,100% { transform:translateY(1.5px) rotate(1.5deg); } 50% { transform:translateY(-3.5px) rotate(-2.5deg); } }
+.mascot-button.react-wave .mascot-paw { animation:pawWaveUDFast .26s ease-in-out 4; }
+@keyframes pawWaveUDFast { 0%,100% { transform:translateY(2.5px) rotate(2.5deg); } 50% { transform:translateY(-5px) rotate(-4deg); } }
+.mascot-button.react-jump .mascot-paw { animation:pawWaveUDFast .26s ease-in-out 3; }
