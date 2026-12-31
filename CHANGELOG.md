@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.1 — 2026-12-31
+
+- Scan failure toast now appends Google's own error reason (truncated) or the HTTP status, so Bryan's first real-receipt test failure can be diagnosed from his screenshot instead of guessed at.
+
 ## 1.21.0 — 2026-12-31
 
 - AI receipt scan trial (Bryan asked to try it): new Scan Receipt item in the + menu. It uses Google Gemini with the user's own free API key — the key is pasted once (in the scan dialog or Settings → AI Scan), stored only in that device's localStorage, and the photo goes straight from the phone to Google; no key is embedded in the public app. The photo is resized on-device, Gemini returns total/currency/date/merchant/category as JSON, and the expense form opens prefilled (foreign currency rides the existing converter chip) for the user to check and save — nothing is recorded automatically. Errors are plain: unreadable photo vs rejected key. Chinese strings added; scan dialog closes via X, backdrop, Escape and Back, and cancelling aborts the request.

@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.0";
+    base.src = "./mascot-cat.png?v=1.21.1";
 }
 
 function hexToHsl(hex) {
@@ -5590,6 +5590,7 @@ async function readReceiptWithGemini(base64) {
     // Newest flash model first; fall back if this key's project cannot see it.
     const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
     let lastError = null;
+    let lastErrorDetail = "";
     for (const model of models) {
         const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
             method: "POST",
@@ -5603,10 +5604,15 @@ async function readReceiptWithGemini(base64) {
             return JSON.parse(text.replace(/```json|```/g, "").trim());
         }
         lastError = response.status;
+        try {
+            const detail = await response.json();
+            lastErrorDetail = detail?.error?.message || "";
+        } catch (_) { lastErrorDetail = ""; }
         if (response.status !== 404) break;
     }
     const error = new Error("gemini-" + lastError);
     error.status = lastError;
+    error.detail = lastErrorDetail;
     throw error;
 }
 
@@ -5702,9 +5708,14 @@ function setupAiScan() {
         } catch (error) {
             modal.classList.add("hidden");
             if (error?.name === "AbortError") return;
-            showToast(t(error?.status === 400 || error?.status === 403
+            const base = t(error?.status === 400 || error?.status === 403
                 ? "API key rejected. Check the key and try again."
-                : "Could not read this receipt. Try a clearer photo."), true);
+                : "Could not read this receipt. Try a clearer photo.");
+            // Show Google's own reason (truncated) so a failure can be
+            // diagnosed from a screenshot instead of guessed at.
+            const detail = error?.detail ? " (" + String(error.detail).slice(0, 90) + ")"
+                : error?.status ? " (error " + error.status + ")" : "";
+            showToast(base + detail, true);
         } finally {
             clearTimeout(timeout);
             scanAbortController = null;
