@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.17.3 — 2026-12-31
+
+- Theme preview sample button renamed Save → + Add: it is only a colour preview, but sitting above the real Save Theme it read as a second save button (Bryan's screenshot question).
+
 ## 1.17.2 — 2026-12-31
 
 - Theme modal Save/Reset is now a sticky footer, always visible while scrolling to the custom colour wheel; new users no longer have to discover the Save button below the fold (Bryan's report, sticky-footer option chosen). Theme preview compacted so the wheel peeks into the first screen.
