@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.8 — 2026-12-31
+
+- AI scan is owner-only for now (Bryan): users without a saved key see Scan Receipt greyed with an "In development" badge and a toast if tapped, and the Settings AI Scan entry is hidden from them, so nobody opens a feature they cannot use. A saved key unlocks it; ?scan=dev unlocks key entry on a new device.
+
 ## 1.21.7 — 2026-12-31
 
 - Reverted 1.21.6's negative-amount rule at Bryan's correction: on his TNB bill the negative total is the deduction amount to record, not a reason to blank it. Watermark ignoring stays.

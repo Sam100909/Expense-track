@@ -3036,6 +3036,7 @@ function setupSettingsSections() {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "settings-menu-item";
+        button.dataset.settingsEntry = entry.title;
         button.innerHTML = '<span class="recent-item-icon tx-row-icon" style="--category-color:' + entry.color + '"><i class="fa-solid ' + entry.icon + '"></i></span><strong>' + escapeHTML(t(entry.title)) + '</strong><i class="fa-solid fa-chevron-right settings-menu-chevron"></i>';
         button.addEventListener("click", function () {
             rememberOverlayReturnState();
@@ -4932,7 +4933,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.7";
+    base.src = "./mascot-cat.png?v=1.21.8";
 }
 
 function hexToHsl(hex) {
@@ -5649,15 +5650,41 @@ function setupAiScan() {
     };
     syncGeminiKeyStatus();
 
+    // Scan is Bryan-only for now: other users see it marked in
+    // development and cannot open it, so nobody taps into a feature
+    // that needs a key they do not have. Having a saved key unlocks
+    // it; ?scan=dev unlocks key entry on a new device.
+    try {
+        if (new URLSearchParams(window.location.search).get("scan") === "dev") {
+            localStorage.setItem("expense_scan_dev", "1");
+        }
+    } catch (_) { /* ignore */ }
+    const scanEnabled = function () {
+        try { return Boolean(getGeminiKey() || localStorage.getItem("expense_scan_dev") === "1"); }
+        catch (_) { return Boolean(getGeminiKey()); }
+    };
+    const syncScanAvailability = function () {
+        const enabled = scanEnabled();
+        document.getElementById("addMenuScanBadge")?.classList.toggle("hidden", enabled);
+        document.getElementById("addMenuScan")?.classList.toggle("scan-dev-disabled", !enabled);
+        document.querySelector('[data-settings-entry="AI Scan"]')?.classList.toggle("hidden", !enabled);
+    };
+    syncScanAvailability();
+
     document.getElementById("geminiKeyForm")?.addEventListener("submit", function (event) {
         event.preventDefault();
         const input = document.getElementById("geminiKeyInput");
         setGeminiKey(input.value.trim());
         input.value = "";
+        syncScanAvailability();
         showToast(t(getGeminiKey() ? "Key saved on this device." : "No key saved yet."));
     });
 
     document.getElementById("addMenuScan")?.addEventListener("click", function () {
+        if (!scanEnabled()) {
+            showToast(t("AI scanning is in development."));
+            return;
+        }
         closeAddMenu();
         // Two clear choices (Bryan): shoot now, or pick an existing photo.
         showScanState(getGeminiKey() ? "choose" : "key");
@@ -6080,7 +6107,8 @@ const translations = {
         "API key rejected. Check the key and try again.": "API key 被拒絕，檢查 key 後再試。",
         "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。",
         "Take Photo": "直接拍照", "Choose from Gallery": "從圖庫選擇",
-        "Scan timed out. Check your connection and try again.": "掃描逾時，檢查網絡後再試。"
+        "Scan timed out. Check your connection and try again.": "掃描逾時，檢查網絡後再試。",
+        "In development": "開發中", "AI scanning is in development.": "AI 掃描開發中，敬請期待。"
     }
 };
 
