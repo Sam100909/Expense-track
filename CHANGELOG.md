@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.17.2 — 2026-12-31
+
+- Theme modal Save/Reset is now a sticky footer, always visible while scrolling to the custom colour wheel; new users no longer have to discover the Save button below the fold (Bryan's report, sticky-footer option chosen). Theme preview compacted so the wheel peeks into the first screen.
+
 ## 1.17.1 — 2026-12-31
 
 - Page swipe is circular: Settings swipes on to Home and Home swipes back to Settings (Bryan's request), so switching between the ends takes one swipe.
