@@ -3067,3 +3067,15 @@ body.dark .page.swipe-neighbor {
 .mascot-fx i { position:absolute; left:50%; top:8px; font-style:normal; font-size:15px; animation:mascotFxFloat .9s ease-out forwards; }
 @keyframes mascotFxFloat { from { opacity:1; transform:translate(-50%,0) scale(.7); } to { opacity:0; transform:translate(calc(-50% + var(--fx-x,0px)),-34px) scale(1.25) rotate(var(--fx-r,0deg)); } }
 @media (prefers-reduced-motion:reduce) { .mascot-img { animation:none; } }
+
+/* AI receipt scan */
+.ai-scan-note { margin: 10px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
+.ai-scan-note a { color: var(--primary); font-weight: 650; }
+.scan-card .nickname-form { display: flex; gap: 8px; margin-top: 12px; }
+.scan-card .nickname-form .form-input { flex: 1; min-width: 0; height: 42px; }
+.scan-card .nickname-form .primary-button { min-height: 42px; padding: 0 14px; white-space: nowrap; }
+.scan-preview { display: block; width: 100%; max-height: 46dvh; object-fit: contain; border-radius: 16px; background: var(--surface-soft); }
+.scan-status { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 4px; color: var(--text-secondary); font-size: 14px; font-weight: 650; }
+.scan-spinner { width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--primary) 25%, transparent); border-top-color: var(--primary); animation: scan-spin .8s linear infinite; }
+@keyframes scan-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .scan-spinner { animation-duration: 2.4s; } }

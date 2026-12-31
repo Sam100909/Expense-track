@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.0 — 2026-12-31
+
+- AI receipt scan trial (Bryan asked to try it): new Scan Receipt item in the + menu. It uses Google Gemini with the user's own free API key — the key is pasted once (in the scan dialog or Settings → AI Scan), stored only in that device's localStorage, and the photo goes straight from the phone to Google; no key is embedded in the public app. The photo is resized on-device, Gemini returns total/currency/date/merchant/category as JSON, and the expense form opens prefilled (foreign currency rides the existing converter chip) for the user to check and save — nothing is recorded automatically. Errors are plain: unreadable photo vs rejected key. Chinese strings added; scan dialog closes via X, backdrop, Escape and Back, and cancelling aborts the request.
+
 ## 1.20.2 — 2026-12-31
 
 - Analysis day dialog rows now wear the category dialog's coloured-card design (Bryan: it looks better): each record is a category-tinted card whose stronger tint fills up to its share of that day's expenses (income shares counted against the day's income), with the share in a pill on the right — keyboard RM 53 reads 42.4% with the pink fill to match. Note + category two-line copy kept. Same-kind sweep: the category dialog's per-category transaction list now fills by share of the category total too (its pill stays the date). Recent stays plain chronological rows. Dark theme and narrow screens covered with the same values as the category dialog.

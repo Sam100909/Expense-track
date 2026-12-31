@@ -1335,7 +1335,7 @@ const retiredModalSessions = new Set();
 
 function clearModalDisplay() {
     closeSidebarMenu();
-    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "converterModal", "addMenuModal", "recurringModal", "txCurrencyModal"];
+    const ids = ["dashboardMonthModal", "colourModal", "transactionModal", "transactionViewModal", "budgetModal", "guestImportModal", "categoryPickerModal", "datePickerModal", "recentModal", "categoryListModal", "analyzeDayModal", "txFilterModal", "filterCategoryModal", "filterMonthModal", "budgetCategoryPickerModal", "settingsPickerModal", "settingsSectionModal", "currencyPicker", "converterModal", "addMenuModal", "recurringModal", "txCurrencyModal", "scanModal"];
     const visible = id => {
         const element = document.getElementById(id);
         return element && !element.classList.contains("hidden");
@@ -1460,6 +1460,10 @@ function closeTopOverlayForBack() {
     if (isOverlayVisible("converterModal")) {
         document.getElementById("converterModal").classList.add("hidden");
         document.getElementById("converterOpenButton")?.focus();
+        return true;
+    }
+    if (isOverlayVisible("scanModal")) {
+        document.getElementById("scanModal").classList.add("hidden");
         return true;
     }
     if (isOverlayVisible("addMenuModal")) {
@@ -3014,6 +3018,7 @@ function setupSettingsSections() {
         { title: "Preferences", icon: "fa-sliders", color: "#3B82F6", section: sections[0] },
         { title: "Appearance", icon: "fa-palette", color: "#EC4899", section: sections[1] }
     ];
+    if (sections[2]) entries.push({ title: "AI Scan", icon: "fa-camera", color: "#06B6D4", section: sections[2] });
     const modal = document.createElement("div");
     modal.id = "settingsSectionModal";
     modal.className = "modal category-picker-modal hidden";
@@ -4927,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.20.2";
+    base.src = "./mascot-cat.png?v=1.21.0";
 }
 
 function hexToHsl(hex) {
@@ -5527,6 +5532,186 @@ function setupAnalyzeDayModal() {
     });
 }
 
+/* =========================================================
+   AI RECEIPT SCAN (Bryan asked to try it, 2026-12-31)
+   Google Gemini with the user's own free API key. The key
+   lives only in this device's localStorage and the photo
+   goes straight from the phone to Google — never embed a
+   key in the app, it is public and anyone could spend it.
+   The result only prefills the expense form; the user
+   checks and saves, nothing is recorded automatically.
+========================================================= */
+
+const GEMINI_KEY_STORAGE = "expense_gemini_key";
+const scanExpenseCategories = ["Food", "Transport", "Car Maintenance", "Shopping", "Household", "Rent", "Bills", "Entertainment", "Education", "Health", "Other"];
+let scanAbortController = null;
+
+function getGeminiKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
+}
+
+function setGeminiKey(key) {
+    try {
+        if (key) localStorage.setItem(GEMINI_KEY_STORAGE, key);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    } catch (_) { /* storage unavailable; key simply will not persist */ }
+    syncGeminiKeyStatus();
+}
+
+function syncGeminiKeyStatus() {
+    const status = document.getElementById("geminiKeyStatus");
+    if (status) status.textContent = t(getGeminiKey() ? "Key saved on this device." : "No key saved yet.");
+}
+
+async function scanImageToJpegBase64(file) {
+    const bitmap = await createImageBitmap(file);
+    const maxSide = 1280;
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (bitmap.close) bitmap.close();
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    return { base64: dataUrl.split(",")[1], previewUrl: dataUrl };
+}
+
+async function readReceiptWithGemini(base64) {
+    const prompt = "Read this receipt photo and reply with JSON only, no markdown: "
+        + '{"amount": <final total paid as a number>, "currency": "<ISO currency code, e.g. MYR>", '
+        + '"date": "<YYYY-MM-DD or null>", "merchant": "<shop name, short>", '
+        + '"category": "<one of: ' + scanExpenseCategories.join(", ") + '>"}. '
+        + "Use the grand total actually paid (after tax and discounts), not subtotals or cash tendered. "
+        + "If it is not a receipt or the total is unreadable, reply {\"amount\": null}.";
+    const body = JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64 } }] }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json" }
+    });
+    // Newest flash model first; fall back if this key's project cannot see it.
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    let lastError = null;
+    for (const model of models) {
+        const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": getGeminiKey() },
+            body: body,
+            signal: scanAbortController ? scanAbortController.signal : undefined
+        });
+        if (response.ok) {
+            const data = await response.json();
+            const text = data?.candidates?.[0]?.content?.parts?.map(function (part) { return part.text || ""; }).join("") || "";
+            return JSON.parse(text.replace(/```json|```/g, "").trim());
+        }
+        lastError = response.status;
+        if (response.status !== 404) break;
+    }
+    const error = new Error("gemini-" + lastError);
+    error.status = lastError;
+    throw error;
+}
+
+function setupAiScan() {
+    const modal = document.getElementById("scanModal");
+    const fileInput = document.getElementById("scanFileInput");
+    if (!modal || !fileInput) return;
+    const keyState = document.getElementById("scanKeyState");
+    const readingState = document.getElementById("scanReadingState");
+    const close = function () {
+        if (scanAbortController) scanAbortController.abort();
+        modal.classList.add("hidden");
+    };
+    syncGeminiKeyStatus();
+
+    document.getElementById("geminiKeyForm")?.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = document.getElementById("geminiKeyInput");
+        setGeminiKey(input.value.trim());
+        input.value = "";
+        showToast(t(getGeminiKey() ? "Key saved on this device." : "No key saved yet."));
+    });
+
+    document.getElementById("addMenuScan")?.addEventListener("click", function () {
+        closeAddMenu();
+        if (getGeminiKey()) {
+            fileInput.value = "";
+            fileInput.click();
+        } else {
+            keyState.classList.remove("hidden");
+            readingState.classList.add("hidden");
+            rememberOverlayReturnState();
+            modal.classList.remove("hidden");
+            document.getElementById("scanKeyInput")?.focus();
+        }
+    });
+
+    document.getElementById("scanKeyForm")?.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = document.getElementById("scanKeyInput");
+        if (!input.value.trim()) return;
+        setGeminiKey(input.value.trim());
+        input.value = "";
+        modal.classList.add("hidden");
+        fileInput.value = "";
+        fileInput.click();
+    });
+
+    document.getElementById("closeScanModal")?.addEventListener("click", close);
+    modal.addEventListener("click", function (event) { if (event.target === modal) close(); });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.classList.contains("hidden")) close();
+    });
+
+    fileInput.addEventListener("change", async function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        keyState.classList.add("hidden");
+        readingState.classList.remove("hidden");
+        document.getElementById("scanStatusText").textContent = t("Reading receipt…");
+        rememberOverlayReturnState();
+        modal.classList.remove("hidden");
+        scanAbortController = new AbortController();
+        const timeout = setTimeout(function () { scanAbortController?.abort(); }, 45000);
+        try {
+            const image = await scanImageToJpegBase64(file);
+            document.getElementById("scanPreview").src = image.previewUrl;
+            const result = await readReceiptWithGemini(image.base64);
+            const amount = Number(result?.amount);
+            if (!Number.isFinite(amount) || amount <= 0) throw new Error("unreadable");
+            modal.classList.add("hidden");
+            openTransactionModal("expense");
+            document.getElementById("amountInput").value = amount.toFixed(2);
+            const merchant = String(result.merchant || "").trim().slice(0, 60);
+            if (merchant) document.getElementById("noteInput").value = merchant;
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(result.date || ""))) {
+                document.getElementById("dateInput").value = result.date;
+                syncDatePickerButton();
+            }
+            if (scanExpenseCategories.includes(result.category)) {
+                document.getElementById("categoryInput").value = result.category;
+                state.selectedSubcategory = "";
+                syncCategoryPickerButton();
+            }
+            const currency = String(result.currency || "").toUpperCase();
+            if (currency && currency !== (state.currency || "MYR")
+                && converterDefaults.some(function (entry) { return entry[0] === currency; })) {
+                txFormCurrency = currency;
+                syncTxFormSmallButtons();
+                updateTxConvertedPreview();
+            }
+            showToast(t("Receipt read — check the details, then save."));
+        } catch (error) {
+            modal.classList.add("hidden");
+            if (error?.name === "AbortError") return;
+            showToast(t(error?.status === 400 || error?.status === 403
+                ? "API key rejected. Check the key and try again."
+                : "Could not read this receipt. Try a clearer photo."), true);
+        } finally {
+            clearTimeout(timeout);
+            scanAbortController = null;
+        }
+    });
+}
+
 function setupCurrencyConverter() {
     const amount = document.getElementById("converterAmount");
     const from = document.getElementById("converterFrom");
@@ -5571,7 +5756,7 @@ function setupCurrencyConverter() {
     updateConverterCurrencyCards();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupMascot(); setupAddMenu(); setupAnalyzeDayModal(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupMascot(); setupAddMenu(); setupAnalyzeDayModal(); setupAiScan(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();
@@ -5839,7 +6024,17 @@ const translations = {
         "Updated": "更新於", "Updated —": "更新於 —", "Use a nickname of 1–40 characters": "暱稱長度須為 1 至 40 個字元",
         "used": "已使用", "Used for all transaction totals": "用於所有交易總計", "View all": "查看全部", "View transaction": "查看交易",
         "Welcome": "歡迎", "Yesterday": "昨天", "You have transactions saved on this device.": "此裝置上有已儲存的交易。",
-        "Your nickname": "你的暱稱"
+        "Your nickname": "你的暱稱",
+        "Scan Receipt": "掃描收據", "AI Scan": "AI 掃描", "Gemini API key": "Gemini API key",
+        "For scanning receipts with AI. Stored only on this device.": "用 AI 掃描收據。只儲存在這台裝置。",
+        "Paste your API key": "貼上你的 API key", "Get a free key": "取得免費 key",
+        "Get a free key from Google AI Studio": "去 Google AI Studio 取得免費 key",
+        "Save & Scan": "儲存並掃描", "Reading receipt…": "正在讀取收據…",
+        "AI scanning uses Google Gemini with your own free API key. The key is stored only on this device, and the photo goes straight from your phone to Google.": "AI 掃描使用 Google Gemini 和你自己的免費 API key。Key 只儲存在這台裝置，照片從你的手機直接傳給 Google。",
+        "Key saved on this device.": "Key 已儲存在這台裝置。", "No key saved yet.": "尚未儲存 key。",
+        "Could not read this receipt. Try a clearer photo.": "讀不到這張收據，試試更清楚的照片。",
+        "API key rejected. Check the key and try again.": "API key 被拒絕，檢查 key 後再試。",
+        "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。"
     }
 };
 
