@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.6 — 2026-12-31
+
+- Scan prompt: ignore photo watermarks when naming the merchant, and a negative amount due (credit balance on a utility bill, nothing to pay) returns amount null with merchant/date/category still filled, instead of recording it as an expense.
+
 ## 1.21.5 — 2026-12-31
 
 - Scan speed fixed (Bryan: scanning took so long typing was faster, then nothing happened). Cause: the flagship flash model thinking over a large photo on a roaming connection, and the 45s timeout aborting silently. Now the fast flash-lite model goes first, the photo is smaller (1280px), timeout is 25s and says so in a toast; only a user cancel stays silent.
