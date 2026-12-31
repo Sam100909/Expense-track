@@ -4932,7 +4932,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.21.1";
+    base.src = "./mascot-cat.png?v=1.21.2";
 }
 
 function hexToHsl(hex) {
@@ -5621,7 +5621,14 @@ function setupAiScan() {
     const fileInput = document.getElementById("scanFileInput");
     if (!modal || !fileInput) return;
     const keyState = document.getElementById("scanKeyState");
+    const chooseState = document.getElementById("scanChooseState");
     const readingState = document.getElementById("scanReadingState");
+    const cameraInput = document.getElementById("scanCameraInput");
+    const showScanState = function (state) {
+        keyState.classList.toggle("hidden", state !== "key");
+        chooseState.classList.toggle("hidden", state !== "choose");
+        readingState.classList.toggle("hidden", state !== "reading");
+    };
     const close = function () {
         if (scanAbortController) scanAbortController.abort();
         modal.classList.add("hidden");
@@ -5638,16 +5645,20 @@ function setupAiScan() {
 
     document.getElementById("addMenuScan")?.addEventListener("click", function () {
         closeAddMenu();
-        if (getGeminiKey()) {
-            fileInput.value = "";
-            fileInput.click();
-        } else {
-            keyState.classList.remove("hidden");
-            readingState.classList.add("hidden");
-            rememberOverlayReturnState();
-            modal.classList.remove("hidden");
-            document.getElementById("scanKeyInput")?.focus();
-        }
+        // Two clear choices (Bryan): shoot now, or pick an existing photo.
+        showScanState(getGeminiKey() ? "choose" : "key");
+        rememberOverlayReturnState();
+        modal.classList.remove("hidden");
+        if (!getGeminiKey()) document.getElementById("scanKeyInput")?.focus();
+    });
+
+    document.getElementById("scanTakePhoto")?.addEventListener("click", function () {
+        cameraInput.value = "";
+        cameraInput.click();
+    });
+    document.getElementById("scanPickGallery")?.addEventListener("click", function () {
+        fileInput.value = "";
+        fileInput.click();
     });
 
     document.getElementById("scanKeyForm")?.addEventListener("submit", function (event) {
@@ -5656,9 +5667,7 @@ function setupAiScan() {
         if (!input.value.trim()) return;
         setGeminiKey(input.value.trim());
         input.value = "";
-        modal.classList.add("hidden");
-        fileInput.value = "";
-        fileInput.click();
+        showScanState("choose");
     });
 
     document.getElementById("closeScanModal")?.addEventListener("click", close);
@@ -5667,11 +5676,10 @@ function setupAiScan() {
         if (event.key === "Escape" && !modal.classList.contains("hidden")) close();
     });
 
-    fileInput.addEventListener("change", async function () {
-        const file = fileInput.files && fileInput.files[0];
+    const onScanFileChosen = async function (input) {
+        const file = input.files && input.files[0];
         if (!file) return;
-        keyState.classList.add("hidden");
-        readingState.classList.remove("hidden");
+        showScanState("reading");
         document.getElementById("scanStatusText").textContent = t("Reading receipt…");
         rememberOverlayReturnState();
         modal.classList.remove("hidden");
@@ -5720,7 +5728,9 @@ function setupAiScan() {
             clearTimeout(timeout);
             scanAbortController = null;
         }
-    });
+    };
+    fileInput.addEventListener("change", function () { onScanFileChosen(fileInput); });
+    cameraInput?.addEventListener("change", function () { onScanFileChosen(cameraInput); });
 }
 
 function setupCurrencyConverter() {
@@ -6045,7 +6055,8 @@ const translations = {
         "Key saved on this device.": "Key 已儲存在這台裝置。", "No key saved yet.": "尚未儲存 key。",
         "Could not read this receipt. Try a clearer photo.": "讀不到這張收據，試試更清楚的照片。",
         "API key rejected. Check the key and try again.": "API key 被拒絕，檢查 key 後再試。",
-        "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。"
+        "Receipt read — check the details, then save.": "收據讀好了，檢查內容後保存。",
+        "Take Photo": "直接拍照", "Choose from Gallery": "從圖庫選擇"
     }
 };
 

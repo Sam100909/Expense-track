@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.21.2 — 2026-12-31
+
+- Scan Receipt now opens with two clear choices (Bryan): Take Photo (opens the camera directly) or Choose from Gallery. First-time key entry lands on the same choice after saving.
+
 ## 1.21.1 — 2026-12-31
 
 - Scan failure toast now appends Google's own error reason (truncated) or the HTTP status, so Bryan's first real-receipt test failure can be diagnosed from his screenshot instead of guessed at.
