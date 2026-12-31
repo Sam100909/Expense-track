@@ -2715,8 +2715,10 @@ body.dark .legend-icon, body.dark .tx-row-icon, body.dark .recent-item-icon, bod
 
 #analyzePage .analyze-empty { padding: 4px 0; }
 
-/* Analyze compact, swipe calendar */
-#analyzePage { height: calc(100dvh - 118px); }
+/* Analyze compact, swipe calendar. Height matches Transactions
+   (100dvh - 142px): at 118px the page was taller than the
+   viewport and the whole page scrolled (Bryan, 2026-12-31). */
+#analyzePage { height: calc(100dvh - 142px); }
 
 
 /* Analyze layout redo */

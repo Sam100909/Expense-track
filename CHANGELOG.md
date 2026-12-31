@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.16.4 — 2026-12-31
+
+- Analysis page fixed to one screen (Bryan's request): its height was calc(100dvh - 118px), taller than the viewport, so the page scrolled. Now calc(100dvh - 142px), the same as Transactions; the trend card absorbs the difference.
+
 ## 1.16.3 — 2026-12-31
 
 - Mascot is now the exact generated artwork (mascot-boy.png, background removed) instead of an SVG imitation — Bryan wants it identical to the picture. Reactions, speech bubble and idle bob kept; expression swapping dropped since it is a single image.
