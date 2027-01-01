@@ -1833,6 +1833,24 @@ function setupTransactionModal() {
 
 }
 
+/* Global keyboard state: with interactive-widget=resizes-visual the
+   layout viewport no longer shrinks, so the page behind never gets
+   pushed up; surfaces that must fit above the keyboard read the
+   visual viewport size from these variables instead. */
+function setupKeyboardViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const sync = function () {
+        const keyboardOpen = viewport.height < window.innerHeight - 120;
+        document.body.classList.toggle("keyboard-open", keyboardOpen);
+        document.documentElement.style.setProperty("--visual-viewport-height", Math.round(viewport.height) + "px");
+        document.documentElement.style.setProperty("--visual-viewport-top", Math.round(viewport.offsetTop) + "px");
+    };
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    sync();
+}
+
 function setupTransactionModalViewport(modal) {
     const syncViewport = function () {
         if (modal.classList.contains("hidden")) return;
@@ -1841,7 +1859,9 @@ function setupTransactionModalViewport(modal) {
         const viewportTop = Math.round(viewport ? viewport.offsetTop : 0);
         modal.style.setProperty("--transaction-modal-viewport-height", viewportHeight + "px");
         modal.style.setProperty("--transaction-modal-viewport-top", viewportTop + "px");
-        modal.classList.toggle("keyboard-open", Boolean(viewport && viewport.height < window.innerHeight - 120));
+        const keyboardOpen = Boolean(viewport && viewport.height < window.innerHeight - 120);
+        modal.classList.toggle("keyboard-open", keyboardOpen);
+        document.body.classList.toggle("keyboard-open", keyboardOpen);
     };
     modal.addEventListener("focusin", syncViewport);
     modal.addEventListener("transitionend", syncViewport);
@@ -1865,6 +1885,7 @@ function stopTransactionModalViewport() {
     const modal = document.getElementById("transactionModal");
     if (!modal) return;
     modal.classList.remove("keyboard-open");
+    document.body.classList.remove("keyboard-open");
     modal.style.removeProperty("--transaction-modal-viewport-height");
     modal.style.removeProperty("--transaction-modal-viewport-top");
 }
@@ -4994,7 +5015,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.23.0";
+    base.src = "./mascot-cat.png?v=1.23.1";
 }
 
 function hexToHsl(hex) {
@@ -5913,7 +5934,7 @@ function setupCurrencyConverter() {
     updateConverterCurrencyCards();
 }
 
-document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupMascot(); setupAddMenu(); setupAnalyzeDayModal(); setupAiScan(); updateDashboardControlsVisibility(); updateAll(); });
+document.addEventListener("DOMContentLoaded", function () { setupDashboardMonthControls(); setupSwipeClickSuppression(); setupSyncStatus(); setupMonthSelector(); updateTodayDateLabel(); scheduleSelectedDateMidnightCheck(); setupBudget(); renderBudgetLanguage(); setupGuestImport(); setupAppearancePersistence(); setupCurrencyConverter(); setupTxSmallButtons(); setupMascot(); setupKeyboardViewport(); setupAddMenu(); setupAnalyzeDayModal(); setupAiScan(); updateDashboardControlsVisibility(); updateAll(); });
 onAuthStateChanged(auth, function (user) {
     if (!user) { if (state.unsubscribeBudget) { state.unsubscribeBudget(); state.unsubscribeBudget = null; } state.currentBudget = null; return; }
     loadBudget(); const guestItems = loadGuestTransactions();

@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.23.1 — 2027-01-01
+
+- Keyboard no longer pushes the page up (Bryan's screenshot: writing a note shoved the whole form up and covered the Add button). The viewport now uses interactive-widget=resizes-visual so the layout stays fixed; the transaction card fits the visible area above the keyboard, fields scroll inside it, the submit button sticks to the card bottom, and the bottom nav hides while typing. Same fit applied to the budget form.
+
 ## 1.23.0 — 2027-01-01
 
 - Food gains a fourth subcategory, Takeaway （打包， Bryan's request), with a shopping-bag icon in sky blue. The subcategory picker switches to a 2x2 grid so cards stay wide instead of squeezing four into one narrow row; the main category and filter grids keep three columns. Subcategory stays optional and existing Food data, totals and budgets are untouched.

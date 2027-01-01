@@ -3103,3 +3103,38 @@ body.dark .page.swipe-neighbor {
 
 /* Food subcategories: 2x2 so four cards stay wide, never a narrow row of four */
 .category-picker-grid.subcategory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Keyboard open (Bryan's screenshot): the page behind stays fixed
+   (interactive-widget=resizes-visual), the form card fits the visible
+   area above the keyboard, fields scroll inside it, and the submit
+   button sticks to the card bottom so it is never covered. */
+body.keyboard-open .mobile-floating-nav { display: none; }
+#transactionModal.keyboard-open {
+    top: var(--transaction-modal-viewport-top, 0px);
+    bottom: auto;
+    height: var(--transaction-modal-viewport-height, 100dvh);
+    padding: 10px 16px;
+    align-items: stretch;
+}
+#transactionModal.keyboard-open .transaction-modal-card {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow: hidden;
+}
+#transactionModal.keyboard-open #transactionForm {
+    overflow-y: auto;
+    min-height: 0;
+    scroll-padding-bottom: 80px;
+    overscroll-behavior: contain;
+}
+#transactionModal.keyboard-open .transaction-submit-area {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 10px 0 2px;
+    background: var(--surface-solid);
+}
+/* Same keyboard fit for the budget form, the other modal with typing */
+body.keyboard-open #budgetModal { top: var(--visual-viewport-top, 0px); bottom: auto; height: var(--visual-viewport-height, 100dvh); align-items: stretch; padding: 10px 16px; }
+body.keyboard-open #budgetModal .modal-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
