@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.23.3 — 2027-01-01
+
+- No visible scrollbars anywhere in the app (Bryan's standing rule); every list and page still scrolls normally.
+
 ## 1.23.2 — 2027-01-01
 
 - The visible scrollbar on the right edge of the keyboard-fit form is hidden (Bryan's screenshot); scrolling still works. Same for the budget card.
