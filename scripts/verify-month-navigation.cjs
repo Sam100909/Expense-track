@@ -52,7 +52,7 @@ assert.equal(balance, 810);
 context.shiftDashboardMonth(1); assert.equal(state.selectedMonth, '2027-01');
 assert.equal(context.getSelectedMonthExpenseBreakdown('income').total, 500);
 context.shiftDashboardMonth(-1); assert.equal(state.selectedMonth, '2026-12');
-context.setSelectedMonth('2027-02'); assert.equal(state.selectedDate, '2027-02-28');
+state.selectedDate = '2027-01-31'; context.setSelectedMonth('2027-02'); assert.equal(state.selectedDate, '2027-02-28');
 assert.equal(context.getAllTimeBalance(), balance);
 assert.equal(state.transactionMonth, '2026-09'); // dashboard month does not move the transactions filter
 context.setSelectedMonth('2026-13'); assert.equal(state.selectedMonth, '2027-02'); // invalid month ignored

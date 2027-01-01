@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.23.0 — 2027-01-01
+
+- Food gains a fourth subcategory, Takeaway （打包， Bryan's request), with a shopping-bag icon in sky blue. The subcategory picker switches to a 2x2 grid so cards stay wide instead of squeezing four into one narrow row; the main category and filter grids keep three columns. Subcategory stays optional and existing Food data, totals and budgets are untouched.
+
 ## 1.22.2 — 2026-12-31
 
 - Back always returns to the previous screen (Bryan's rule): the add menu and scan chooser are real history steps, so Back from Add Expense/Income/Budget returns to the chooser menu, Back from a scanned form returns to the scan choices, and Back again reaches the page. A completed save/delete still goes straight to the page. Regression case added to verify-modal-navigation.

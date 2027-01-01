@@ -2348,6 +2348,7 @@ const categoryMeta = {
 const foodSubcategories = [
     { value: "Delivery", icon: "fa-motorcycle", color: "#F97316" },
     { value: "Dine-in", icon: "fa-utensils", color: "#F59E0B" },
+    { value: "Takeaway", icon: "fa-bag-shopping", color: "#0EA5E9" },
     { value: "Home Cooking", icon: "fa-kitchen-set", color: "#22C55E" }
 ];
 
@@ -2384,6 +2385,7 @@ function renderCategoryPicker() {
     if (!grid || !select) return;
     if (title) title.textContent = t("Select category");
     document.getElementById("categoryPickerBack")?.classList.add("hidden");
+    grid.classList.remove("subcategory-grid");
     grid.innerHTML = "";
     categories[state.currentType].forEach(function (category) {
         const meta = categoryMeta[category] || categoryMeta["Other"];
@@ -2414,6 +2416,7 @@ function renderFoodSubcategoryPicker() {
     if (!grid || !select) return;
     if (title) title.textContent = getCategoryDisplayName("Food");
     document.getElementById("categoryPickerBack")?.classList.remove("hidden");
+    grid.classList.add("subcategory-grid");
     grid.innerHTML = "";
     foodSubcategories.forEach(function (sub) {
         const selected = select.value === "Food" && state.selectedSubcategory === sub.value;
@@ -4991,7 +4994,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.22.2";
+    base.src = "./mascot-cat.png?v=1.23.0";
 }
 
 function hexToHsl(hex) {
@@ -6118,7 +6121,7 @@ const translations = {
         "Currencies": "貨幣", "Currency": "貨幣", "Currency Converter": "匯率換算",
         "Current primary and secondary colours": "目前的主要與次要色彩", "Customise Colours": "自訂色彩", "Dark": "深色",
         "Dashboard": "儀表板", "Date": "日期", "Delete": "刪除", "Delete Category Budget": "刪除分類預算",
-        "Delete transaction": "刪除交易", "Delivery": "外賣", "Dine-in": "堂食", "Edit": "編輯",
+        "Delete transaction": "刪除交易", "Delivery": "外賣", "Dine-in": "堂食", "Takeaway": "打包", "Edit": "編輯",
         "Edit Category Budget": "編輯分類預算", "Edit Total Budget": "編輯總預算", "Edit transaction": "編輯交易",
         "Education": "教育", "Enter a valid budget amount": "請輸入有效的預算金額", "Entertainment": "娛樂",
         "Estimate your conversion with the latest available reference rate.": "使用最新可用參考匯率估算換算結果。",

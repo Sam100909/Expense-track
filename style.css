@@ -3100,3 +3100,6 @@ body.dark .page.swipe-neighbor {
 /* Equal account buttons: legacy logout margin/width must not leak in */
 .settings-account-actions { align-items: stretch; }
 .settings-account-actions .settings-account-button { margin: 0; width: auto; min-height: 46px; }
+
+/* Food subcategories: 2x2 so four cards stay wide, never a narrow row of four */
+.category-picker-grid.subcategory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
