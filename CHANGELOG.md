@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.23.2 — 2027-01-01
+
+- The visible scrollbar on the right edge of the keyboard-fit form is hidden (Bryan's screenshot); scrolling still works. Same for the budget card.
+
 ## 1.23.1 — 2027-01-01
 
 - Keyboard no longer pushes the page up (Bryan's screenshot: writing a note shoved the whole form up and covered the Add button). The viewport now uses interactive-widget=resizes-visual so the layout stays fixed; the transaction card fits the visible area above the keyboard, fields scroll inside it, the submit button sticks to the card bottom, and the bottom nav hides while typing. Same fit applied to the budget form.

@@ -3138,3 +3138,8 @@ body.keyboard-open .mobile-floating-nav { display: none; }
 /* Same keyboard fit for the budget form, the other modal with typing */
 body.keyboard-open #budgetModal { top: var(--visual-viewport-top, 0px); bottom: auto; height: var(--visual-viewport-height, 100dvh); align-items: stretch; padding: 10px 16px; }
 body.keyboard-open #budgetModal .modal-card { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+/* No visible scrollbar inside the keyboard-fit form (Bryan) */
+#transactionModal.keyboard-open #transactionForm { scrollbar-width: none; }
+#transactionModal.keyboard-open #transactionForm::-webkit-scrollbar { display: none; }
+body.keyboard-open #budgetModal .modal-card { scrollbar-width: none; }
+body.keyboard-open #budgetModal .modal-card::-webkit-scrollbar { display: none; }
