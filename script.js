@@ -2554,6 +2554,58 @@ function renderDatePicker() {
     }
 }
 
+/* Left/right swipe on a picker card: grid follows the finger a little,
+   releasing past the threshold steps one unit (month or year), and the
+   click that follows a swipe is swallowed. Edge swipes stay system Back. */
+function attachHorizontalSwipe(card, grid, onDelta) {
+    if (!card) return;
+    let start = null, suppressClickUntil = 0;
+    card.addEventListener("touchstart", function (event) {
+        const touch = event.changedTouches[0];
+        if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) { start = null; return; }
+        start = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    card.addEventListener("touchmove", function (event) {
+        if (!start) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            event.preventDefault();
+            if (grid) { grid.style.transition = "none"; grid.style.transform = "translateX(" + dx * 0.35 + "px)"; }
+        }
+    }, { passive: false });
+    card.addEventListener("touchend", function (event) {
+        if (!start) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        start = null;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            suppressClickUntil = Date.now() + 350;
+            onDelta(dx < 0 ? 1 : -1);
+        } else if (grid) {
+            grid.style.transition = "transform .18s ease";
+            grid.style.transform = "";
+        }
+    }, { passive: true });
+    card.addEventListener("click", function (event) {
+        if (Date.now() < suppressClickUntil) { event.stopPropagation(); event.preventDefault(); }
+    }, true);
+}
+
+function slideGridIn(grid, delta) {
+    if (!grid) return;
+    grid.style.transition = "none";
+    grid.style.transform = "translateX(" + (delta > 0 ? 36 : -36) + "px)";
+    grid.style.opacity = "0";
+    requestAnimationFrame(function () {
+        grid.style.transition = "transform .2s ease, opacity .2s ease";
+        grid.style.transform = "";
+        grid.style.opacity = "";
+    });
+}
+
 function setupDatePicker() {
     const button = document.getElementById("datePickerButton");
     const modal = document.getElementById("datePickerModal");
@@ -2572,16 +2624,17 @@ function setupDatePicker() {
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !modal.classList.contains("hidden")) closeDatePicker();
     });
-    document.getElementById("datePickerPrev")?.addEventListener("click", function () {
-        datePickerViewMonth -= 1;
+    const shiftMonth = function (delta) {
+        datePickerViewMonth += delta;
         if (datePickerViewMonth < 0) { datePickerViewMonth = 11; datePickerViewYear -= 1; }
-        renderDatePicker();
-    });
-    document.getElementById("datePickerNext")?.addEventListener("click", function () {
-        datePickerViewMonth += 1;
         if (datePickerViewMonth > 11) { datePickerViewMonth = 0; datePickerViewYear += 1; }
         renderDatePicker();
-    });
+        slideGridIn(document.getElementById("datePickerGrid"), delta);
+    };
+    document.getElementById("datePickerPrev")?.addEventListener("click", function () { shiftMonth(-1); });
+    document.getElementById("datePickerNext")?.addEventListener("click", function () { shiftMonth(1); });
+    // Swipe left/right changes month, like the Analysis calendar (Bryan).
+    attachHorizontalSwipe(modal.querySelector(".modal-card") || modal, document.getElementById("datePickerGrid"), shiftMonth);
     document.getElementById("datePickerToday")?.addEventListener("click", function () { selectDatePickerDate(new Date()); });
     document.getElementById("datePickerYesterday")?.addEventListener("click", function () {
         const date = new Date(); date.setDate(date.getDate() - 1); selectDatePickerDate(date);
@@ -2948,8 +3001,10 @@ function setupTransactionFilterUI() {
     });
     document.getElementById("closeFilterMonth")?.addEventListener("click", function () { monthModal?.classList.add("hidden"); });
     monthModal?.addEventListener("click", function (event) { if (event.target === monthModal) monthModal.classList.add("hidden"); });
-    document.getElementById("filterMonthPrevYear")?.addEventListener("click", function () { filterMonthViewYear -= 1; renderFilterMonthPicker(); });
-    document.getElementById("filterMonthNextYear")?.addEventListener("click", function () { filterMonthViewYear += 1; renderFilterMonthPicker(); });
+    const shiftFilterYear = function (delta) { filterMonthViewYear += delta; renderFilterMonthPicker(); slideGridIn(document.getElementById("filterMonthGrid"), delta); };
+    document.getElementById("filterMonthPrevYear")?.addEventListener("click", function () { shiftFilterYear(-1); });
+    document.getElementById("filterMonthNextYear")?.addEventListener("click", function () { shiftFilterYear(1); });
+    attachHorizontalSwipe(monthModal?.querySelector(".modal-card") || monthModal, document.getElementById("filterMonthGrid"), shiftFilterYear);
     document.getElementById("filterMonthThisMonth")?.addEventListener("click", function () {
         state.transactionMonth = getMonthKey(new Date());
         monthModal?.classList.add("hidden");
@@ -4024,8 +4079,10 @@ function setupDashboardMonthControls() {
             grid.appendChild(btn);
         }
     };
-    document.getElementById("dashboardMonthPrevYear").addEventListener("click", function () { pickerYear--; renderDashboardMonthGrid(); });
-    document.getElementById("dashboardMonthNextYear").addEventListener("click", function () { pickerYear++; renderDashboardMonthGrid(); });
+    const shiftPickerYear = function (delta) { pickerYear += delta; renderDashboardMonthGrid(); slideGridIn(document.getElementById("dashboardMonthGrid"), delta); };
+    document.getElementById("dashboardMonthPrevYear").addEventListener("click", function () { shiftPickerYear(-1); });
+    document.getElementById("dashboardMonthNextYear").addEventListener("click", function () { shiftPickerYear(1); });
+    attachHorizontalSwipe(document.getElementById("dashboardMonthModal")?.querySelector(".modal-card"), document.getElementById("dashboardMonthGrid"), shiftPickerYear);
     document.getElementById("dashboardMonthThisMonth").addEventListener("click", function () { const now = new Date(); setSelectedMonth(now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")); pickerYear = null; close(); });
 }
 
@@ -5015,7 +5072,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.23.3";
+    base.src = "./mascot-cat.png?v=1.24.0";
 }
 
 function hexToHsl(hex) {
