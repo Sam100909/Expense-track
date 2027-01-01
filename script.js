@@ -2631,10 +2631,13 @@ function setupDatePicker() {
         renderDatePicker();
         slideGridIn(document.getElementById("datePickerGrid"), delta);
     };
-    document.getElementById("datePickerPrev")?.addEventListener("click", function () { shiftMonth(-1); });
-    document.getElementById("datePickerNext")?.addEventListener("click", function () { shiftMonth(1); });
     // Swipe left/right changes month, like the Analysis calendar (Bryan).
     attachHorizontalSwipe(modal.querySelector(".modal-card") || modal, document.getElementById("datePickerGrid"), shiftMonth);
+    document.addEventListener("keydown", function (event) {
+        if (modal.classList.contains("hidden")) return;
+        if (event.key === "ArrowLeft") shiftMonth(-1);
+        if (event.key === "ArrowRight") shiftMonth(1);
+    });
     document.getElementById("datePickerToday")?.addEventListener("click", function () { selectDatePickerDate(new Date()); });
     document.getElementById("datePickerYesterday")?.addEventListener("click", function () {
         const date = new Date(); date.setDate(date.getDate() - 1); selectDatePickerDate(date);
@@ -3002,8 +3005,6 @@ function setupTransactionFilterUI() {
     document.getElementById("closeFilterMonth")?.addEventListener("click", function () { monthModal?.classList.add("hidden"); });
     monthModal?.addEventListener("click", function (event) { if (event.target === monthModal) monthModal.classList.add("hidden"); });
     const shiftFilterYear = function (delta) { filterMonthViewYear += delta; renderFilterMonthPicker(); slideGridIn(document.getElementById("filterMonthGrid"), delta); };
-    document.getElementById("filterMonthPrevYear")?.addEventListener("click", function () { shiftFilterYear(-1); });
-    document.getElementById("filterMonthNextYear")?.addEventListener("click", function () { shiftFilterYear(1); });
     attachHorizontalSwipe(monthModal?.querySelector(".modal-card") || monthModal, document.getElementById("filterMonthGrid"), shiftFilterYear);
     document.getElementById("filterMonthThisMonth")?.addEventListener("click", function () {
         state.transactionMonth = getMonthKey(new Date());
@@ -4080,8 +4081,6 @@ function setupDashboardMonthControls() {
         }
     };
     const shiftPickerYear = function (delta) { pickerYear += delta; renderDashboardMonthGrid(); slideGridIn(document.getElementById("dashboardMonthGrid"), delta); };
-    document.getElementById("dashboardMonthPrevYear").addEventListener("click", function () { shiftPickerYear(-1); });
-    document.getElementById("dashboardMonthNextYear").addEventListener("click", function () { shiftPickerYear(1); });
     attachHorizontalSwipe(document.getElementById("dashboardMonthModal")?.querySelector(".modal-card"), document.getElementById("dashboardMonthGrid"), shiftPickerYear);
     document.getElementById("dashboardMonthThisMonth").addEventListener("click", function () { const now = new Date(); setSelectedMonth(now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0")); pickerYear = null; close(); });
 }
@@ -5072,7 +5071,7 @@ function recolorMascotOutfit() {
         mascotRecolorCache[key] = canvas.toDataURL("image/png");
         img.src = mascotRecolorCache[key];
     };
-    base.src = "./mascot-cat.png?v=1.24.0";
+    base.src = "./mascot-cat.png?v=1.24.1";
 }
 
 function hexToHsl(hex) {

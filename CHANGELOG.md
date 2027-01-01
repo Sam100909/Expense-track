@@ -2,6 +2,10 @@
 
 Every update bumps the build version (see README → Versioning).
 
+## 1.24.1 — 2027-01-01
+
+- Left/right arrows removed from the date picker and both year pickers (Bryan: swipe replaces them); month/year label sits centred. Keyboard arrow keys still step the date picker on desktop.
+
 ## 1.24.0 — 2027-01-01
 
 - Date picker swipes left/right to change month (Bryan's request), grid following the finger and the new month sliding in; arrows get the same slide. Same-kind sweep: the two year pickers (dashboard month, transactions month filter) swipe to change year the same way. Edge swipes still belong to system Back, and the click after a swipe cannot pick a day by accident.

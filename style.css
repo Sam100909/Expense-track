@@ -3147,3 +3147,6 @@ body.keyboard-open #budgetModal .modal-card::-webkit-scrollbar { display: none; 
 /* No visible scrollbars anywhere (Bryan, 2027-01-01) */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Picker month/year label centred now the arrows are gone (swipe steps) */
+.date-picker-nav { justify-content: center; }
